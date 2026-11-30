@@ -21,6 +21,10 @@ v7 (30.11.2026): новые ролики напитков (ИИ по заказ�
 25 роликов + 25 обложек в /media/app/v7/ из ~/kofe-design-export/media/video-v7/1080p48/, облегчены для мобильной сети
 (H.264 High CRF 25, все кадры 48 к/с, без звука, faststart); обложка — последний кадр ролика (ролик заканчивается обложкой).
 Папки v6/ нет (список v6 был только на v5/). Пределы те же, что у v4. v1–v5 не трогаем.
+v8 (30.11.2026): те же 25 роликов v7 из тех же мастер-копий, пережаты бережнее (владелец: v7 «качество такое себе», «пусть будет
+тяжелее») — H.264 High CRF 20 preset slow без maxrate, все кадры 48 к/с, без звука, faststart. Своя папка /media/app/v8/
+(новая версия — новая папка, обход кэша Cloudflare и телефонов). Обложки — копии v7 (тот же последний кадр мастера), кроме
+капучино (новый мастер «рука ставит чашку» — новая обложка). Свой предел MAX_BYTES_V8 = 10 МБ на ролик; v1–v7 не трогаем.
 menu-media.json (06.11.2026, задача M3 kofe-app «медиа приложения без iiko»): список «позиция меню → фото / ролик» в корне
 /media/app/, байт в байт из ~/kofe-design-export/media/menu-media/. Адрес постоянный, содержимое меняется — его будет читать
 сервер kofe-app. Формат 1 проверяется здесь своим кодом (как check.py «дизайна», он лежит вне репозитория и из тестов не
@@ -70,12 +74,16 @@ FILES_V7 = ['ays-amerikano.mp4', 'ays-kapuchino-v1.mp4', 'ays-kapuchino-v2.mp4',
             'kapuchino.mp4', 'kiwi-tonik.mp4', 'kold-bryu.mp4', 'latte-pechenye.mp4', 'matcha-latte-400.mp4', 'matcha-plombir.mp4',
             'mokkachino.mp4', 'purover-v60.mp4', 'raf-klassicheskii.mp4', 'raf-medovyi.mp4', 'raf-solenaya-karamel.mp4']
 POSTERS_V7 = [f[:-4] + '-poster.jpg' for f in FILES_V7]   # 25 роликов (у айс капучино и айс клубничного — по два варианта)
+V8 = os.path.join(APP, 'v8')
+FILES_V8 = list(FILES_V7)        # те же 25 роликов v7, пережаты бережнее (CRF 20 вместо 25, без maxrate)
+POSTERS_V8 = [f[:-4] + '-poster.jpg' for f in FILES_V8]
+MAX_BYTES_V8 = 10_000_000        # байт: ролик v8 до ~10 МБ («пусть будет тяжелее», владелец 30.11; сейчас 3,11–8,15 МБ)
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
-ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v7']   # состав корня media/app/ (новая папка v8/ — дописать сюда)
+ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v7', 'v8']   # состав корня media/app/ (новая папка v9/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
 MM_BASE = 'https://tap.delcappuccino.kz/media/app/'
 MM_PATH = re.compile(r'^[a-z0-9][a-z0-9/_-]*\.(mp4|jpg)$')    # относительный путь латиницей, без «..», без пробелов
-MM_MAX = {'mp4': 3_200_000, 'jpg': 500_000}                    # байт, как в check.py (с 09.11, под v4): ролик до ~3,2 МБ, фото до ~500 КБ
+MM_MAX = {'mp4': MAX_BYTES_V8, 'jpg': 500_000}                 # байт, как в check.py (с 30.11, под v8): ролик до ~10 МБ, фото до ~500 КБ
 IMMUTABLE = ('.mp4', '.jpg', '.jpeg')   # медиа под тем же именем не перезаписываем; JSON (списки) меняются на месте
 # sha256 (первые 16 hex) каждого медиафайла в media/app/ — правило kofe-app 06.11: файл под тем же именем никогда не меняется.
 # Новый файл → добавить хэш сюда в том же PR. Удаление старого — только с «да» владельца (на него ссылаются старые сборки).
@@ -202,6 +210,56 @@ PINNED = {
     'v7/raf-medovyi-poster.jpg': 'd02a3c1ffefd34fb',
     'v7/raf-solenaya-karamel.mp4': 'dcd18be938ddbd3e',
     'v7/raf-solenaya-karamel-poster.jpg': 'ea9ac5ce4a54b229',
+    'v8/ays-amerikano.mp4': '800b734046ba40bd',
+    'v8/ays-amerikano-poster.jpg': 'f0c9d7d5f4673190',
+    'v8/ays-kapuchino-v1.mp4': '8fbaf74101e6c19f',
+    'v8/ays-kapuchino-v1-poster.jpg': '14880294cbe58a65',
+    'v8/ays-kapuchino-v2.mp4': '6cce2692d2225883',
+    'v8/ays-kapuchino-v2-poster.jpg': '0e7e839f7edabd00',
+    'v8/ays-klubnichnyi-kapuchino-v1-oblet.mp4': 'b5effa94249965f7',
+    'v8/ays-klubnichnyi-kapuchino-v1-oblet-poster.jpg': 'e6ee9945ce6cac36',
+    'v8/ays-klubnichnyi-kapuchino-v2-sifon.mp4': 'd96b7f9e56c085cd',
+    'v8/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg': '982dfa427fffd2bf',
+    'v8/ays-latte.mp4': 'db72f5baf9b8f273',
+    'v8/ays-latte-poster.jpg': 'ec76ee93f06bf21a',
+    'v8/ays-matcha-malina-tonik.mp4': 'b7c473685715c6fa',
+    'v8/ays-matcha-malina-tonik-poster.jpg': '6737d798555892fa',
+    'v8/bambl-kofe.mp4': '9bcc761b7d405af8',
+    'v8/bambl-kofe-poster.jpg': '647f8dc598112ef5',
+    'v8/batch-bryu.mp4': '34e01e4900568fd0',
+    'v8/batch-bryu-poster.jpg': '0c9f62c9793eebd7',
+    'v8/espresso-tonik.mp4': '590c0a7c59ddb054',
+    'v8/espresso-tonik-poster.jpg': 'e897d9434cb09ca0',
+    'v8/flat-uayt.mp4': 'a98b660d5d380bb8',
+    'v8/flat-uayt-poster.jpg': 'a29208b984010cee',
+    'v8/frappuchino.mp4': '4c1ae79f67199f1b',
+    'v8/frappuchino-poster.jpg': 'd02056819b653401',
+    'v8/ginger-tonik.mp4': '4e98858e5a58a9ad',
+    'v8/ginger-tonik-poster.jpg': 'f4aac3a5b969a602',
+    'v8/ice-cream-cola.mp4': 'aae876ff969e77f9',
+    'v8/ice-cream-cola-poster.jpg': '679ff89376733a15',
+    'v8/kapuchino.mp4': '3d59ece5232a940a',
+    'v8/kapuchino-poster.jpg': 'd938b3bb43cf7baf',
+    'v8/kiwi-tonik.mp4': 'd45bddfe7c632b08',
+    'v8/kiwi-tonik-poster.jpg': '3b1fb607402db367',
+    'v8/kold-bryu.mp4': '67fdf0fb46746fe3',
+    'v8/kold-bryu-poster.jpg': '1f662b51a8ca7b0c',
+    'v8/latte-pechenye.mp4': 'f9f1a31955dd501c',
+    'v8/latte-pechenye-poster.jpg': 'fedc766fac0bc0de',
+    'v8/matcha-latte-400.mp4': 'e7ac9f79eff43377',
+    'v8/matcha-latte-400-poster.jpg': 'b3d29ad514105c11',
+    'v8/matcha-plombir.mp4': 'd7e16e4150f9217e',
+    'v8/matcha-plombir-poster.jpg': 'd2b43a11c7383ab0',
+    'v8/mokkachino.mp4': '55b08acffa2043c3',
+    'v8/mokkachino-poster.jpg': '169d1e41384a7d71',
+    'v8/purover-v60.mp4': '53e4ad92b55a4592',
+    'v8/purover-v60-poster.jpg': 'cb6464998ed105a3',
+    'v8/raf-klassicheskii.mp4': 'eb451e023e8e26ef',
+    'v8/raf-klassicheskii-poster.jpg': 'd799fc3a7719e418',
+    'v8/raf-medovyi.mp4': 'f5251577b7d98081',
+    'v8/raf-medovyi-poster.jpg': 'd02a3c1ffefd34fb',
+    'v8/raf-solenaya-karamel.mp4': '00a11752ae0e7d56',
+    'v8/raf-solenaya-karamel-poster.jpg': 'ea9ac5ce4a54b229',
 }
 REF = r'media/app'               # подпапки media/app/v2/, v3/, v4/ ловит тот же шаблон
 SKIP_DIRS = {'tests', 'docs', 'media', 'node_modules', '__pycache__'}   # не страницы сайта (docs описывает адреса)
@@ -420,6 +478,21 @@ class TestAppMediaFiles(unittest.TestCase):
             self.assertGreater(len(data), 10 * 1024, 'media/app/v7/%s подозрительно мала' % f)
             self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v7/%s: %d байт > ~500 КБ' % (f, len(data)))
 
+    def test_v8_present_and_small(self):
+        self.assertEqual(sorted(os.listdir(V8)), sorted(FILES_V8 + POSTERS_V8),
+                         'media/app/v8/: только 25 роликов и 25 обложек (без мастер-копий)')
+        for f in FILES_V8:
+            size = os.path.getsize(os.path.join(V8, f))
+            self.assertGreater(size, 1024 * 1024, 'media/app/v8/%s подозрительно мал для CRF 20 1080×1920' % f)
+            self.assertLessEqual(size, MAX_BYTES_V8, 'media/app/v8/%s: %d байт > ~10 МБ' % (f, size))
+        for f in POSTERS_V8:
+            with open(os.path.join(V8, f), 'rb') as fh:
+                data = fh.read()
+            self.assertTrue(data.startswith(b'\xff\xd8\xff'), 'media/app/v8/%s: не JPEG (нет сигнатуры FFD8)' % f)
+            self.assertTrue(data.endswith(b'\xff\xd9'), 'media/app/v8/%s: JPEG обрезан (нет FFD9 в конце)' % f)
+            self.assertGreater(len(data), 10 * 1024, 'media/app/v8/%s подозрительно мала' % f)
+            self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v8/%s: %d байт > ~500 КБ' % (f, len(data)))
+
     def test_v3_manifest(self):
         self.check_public_manifest(V3, 'v3', FILES_V3, LICENSE_V3)
 
@@ -428,7 +501,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_mp4_faststart_video_only(self):
         # moov до mdat (+faststart: iPhone начинает играть, не дожидаясь конца файла); дорожка видео есть, звука нет
-        for f in FILES + ['v2/' + x for x in FILES_V2] + ['v3/' + x for x in FILES_V3] + ['v4/' + x for x in FILES_V4] + ['v5/' + x for x in FILES_V5] + ['v7/' + x for x in FILES_V7]:
+        for f in FILES + ['v2/' + x for x in FILES_V2] + ['v3/' + x for x in FILES_V3] + ['v4/' + x for x in FILES_V4] + ['v5/' + x for x in FILES_V5] + ['v7/' + x for x in FILES_V7] + ['v8/' + x for x in FILES_V8]:
             with open(os.path.join(APP, f), 'rb') as fh:
                 data = fh.read()
             top = atoms(data)
@@ -445,7 +518,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_root_listing(self):
         self.assertEqual(sorted(os.listdir(APP)), sorted(ROOT_LIST),
-                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v7/ (новая папка v8/ — дописать в ROOT_LIST)')
+                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v7/, v8/ (новая папка v9/ — дописать в ROOT_LIST)')
 
 
 class TestAppMediaImmutable(unittest.TestCase):
@@ -549,6 +622,7 @@ class TestAppMediaHidden(unittest.TestCase):
                      '/media/app/v4/latte.mp4', '/media/app/v4/latte-poster.jpg', 'media/app/v4/manifest.json',
                      '/media/app/v5/latte.mp4', '/media/app/v5/latte-poster.jpg',
                      '/media/app/v7/kapuchino.mp4', '/media/app/v7/kapuchino-poster.jpg',
+                     '/media/app/v8/kapuchino.mp4', '/media/app/v8/kapuchino-poster.jpg',
                      MM_BASE + 'v4/glavnaya.mp4', MM_BASE + MENU_MEDIA, '/media/app/menu-media.json'):
             self.assertRegex(addr, REF, 'шаблон REF должен ловить и подпапки v2/–v5/, и menu-media.json')
         # сам menu-media.json называет base …/media/app/ — он лежит в media/ (SKIP_DIRS), страницей сайта не считается
@@ -572,7 +646,7 @@ class TestAppMediaHidden(unittest.TestCase):
         self.assertNotIn('media/app', precache, 'media/app/ не в PRECACHE')
         # v2, v3, v4 — подпапки: выход по префиксу '/media/app/' (indexOf === 0) покрывает и их, вместе с обложками .jpg и
         # manifest.json (без него SW взял бы .jpg в кэш, а .json — «сначала сеть»), и menu-media.json в корне;
-        # поведение в node — test_perf, app_v2_*, app_v3_*, app_v4_*, app_v5_*, app_v7_*, app_menu_media
+        # поведение в node — test_perf, app_v2_*, app_v3_*, app_v4_*, app_v5_*, app_v7_*, app_v8_*, app_menu_media
         self.assertNotRegex(src, r'media/app/v\d', 'sw.js: для v2/, v3/, v4/ отдельных правил не нужно')
 
     def test_documented(self):
@@ -645,6 +719,23 @@ class TestAppMediaHidden(unittest.TestCase):
         self.assertEqual(sorted(rows), sorted(FILES_V7 + POSTERS_V7), 'таблица v7: по строке на каждый файл папки')
         for name, line in rows.items():
             self.assertIn('свой ролик владельца', line, 'v7/%s: в таблице нет отметки «свой ролик владельца»' % name)
+
+    def test_documented_v8(self):
+        # таблица v8 — по строке на файл, как у v7; плюс параметры сжатия и предел
+        doc = read('docs', 'COORDINATION.md')
+        self.assertIn('### v8 — `/media/app/v8/` (30.11.2026)', doc, 'подраздел v8 в docs/COORDINATION.md')
+        sec = doc[doc.index('### v8 — `/media/app/v8/`'):]
+        self.assertIn('CRF 20', sec, 'v8: параметры сжатия не описаны')
+        self.assertIn('10 МБ', sec, 'v8: предел веса ролика (10 МБ) не описан')
+        rows = {}
+        for line in doc.splitlines():
+            m = re.match(r'\| `/media/app/v8/([^`]+)` \|', line)
+            if m:
+                self.assertNotIn(m.group(1), rows, 'v8/%s описан в таблице дважды' % m.group(1))
+                rows[m.group(1)] = line
+        self.assertEqual(sorted(rows), sorted(FILES_V8 + POSTERS_V8), 'таблица v8: по строке на каждый файл папки')
+        for name, line in rows.items():
+            self.assertIn('свой ролик владельца', line, 'v8/%s: в таблице нет отметки «свой ролик владельца»' % name)
 
 
 if __name__ == '__main__':
