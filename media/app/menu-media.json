@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -46,119 +46,134 @@
       "dark": false
     },
     "капучино": {
-      "photo": "v9/kapuchino-poster.jpg",
-      "video": "v9/kapuchino.mp4",
+      "photo": "v10/kapuchino-poster.jpg",
+      "video": "v10/kapuchino.mp4",
       "dark": false
     },
     "флэт уайт": {
-      "photo": "v9/flat-uayt-poster.jpg",
-      "video": "v9/flat-uayt.mp4",
+      "photo": "v10/flat-uayt-poster.jpg",
+      "video": "v10/flat-uayt.mp4",
       "dark": false
     },
     "раф классический": {
-      "photo": "v9/raf-klassicheskii-poster.jpg",
-      "video": "v9/raf-klassicheskii.mp4",
+      "photo": "v10/raf-klassicheskii-poster.jpg",
+      "video": "v10/raf-klassicheskii.mp4",
       "dark": false
     },
     "раф медовый": {
-      "photo": "v9/raf-medovyi-poster.jpg",
-      "video": "v9/raf-medovyi.mp4",
+      "photo": "v10/raf-medovyi-poster.jpg",
+      "video": "v10/raf-medovyi.mp4",
       "dark": false
     },
     "раф солёная карамель": {
-      "photo": "v9/raf-solenaya-karamel-poster.jpg",
-      "video": "v9/raf-solenaya-karamel.mp4",
+      "photo": "v10/raf-solenaya-karamel-poster.jpg",
+      "video": "v10/raf-solenaya-karamel.mp4",
       "dark": false
     },
     "моккачино": {
-      "photo": "v9/mokkachino-poster.jpg",
-      "video": "v9/mokkachino.mp4",
+      "photo": "v10/mokkachino-poster.jpg",
+      "video": "v10/mokkachino.mp4",
       "dark": false
     },
     "латте печенье": {
-      "photo": "v9/latte-pechenye-poster.jpg",
-      "video": "v9/latte-pechenye.mp4",
+      "photo": "v10/latte-pechenye-poster.jpg",
+      "video": "v10/latte-pechenye.mp4",
       "dark": false
     },
     "батч брю": {
-      "photo": "v9/batch-bryu-poster.jpg",
-      "video": "v9/batch-bryu.mp4",
+      "photo": "v10/batch-bryu-poster.jpg",
+      "video": "v10/batch-bryu.mp4",
       "dark": true
     },
     "пуровер v60": {
-      "photo": "v9/purover-v60-poster.jpg",
-      "video": "v9/purover-v60.mp4",
+      "photo": "v10/purover-v60-poster.jpg",
+      "video": "v10/purover-v60.mp4",
       "dark": true
     },
     "айс американо": {
-      "photo": "v9/ays-amerikano-poster.jpg",
-      "video": "v9/ays-amerikano.mp4",
+      "photo": "v10/ays-amerikano-poster.jpg",
+      "video": "v10/ays-amerikano.mp4",
       "dark": true
     },
     "айс латте": {
-      "photo": "v9/ays-latte-poster.jpg",
-      "video": "v9/ays-latte.mp4",
+      "photo": "v10/ays-latte-poster.jpg",
+      "video": "v10/ays-latte.mp4",
       "dark": false
     },
     "айс капучино": {
-      "photo": "v9/ays-kapuchino-v2-poster.jpg",
-      "video": "v9/ays-kapuchino-v2.mp4",
+      "photo": "v10/ays-kapuchino-v2-poster.jpg",
+      "video": "v10/ays-kapuchino-v2.mp4",
       "dark": false
     },
     "колд-брю": {
-      "photo": "v9/kold-bryu-poster.jpg",
-      "video": "v9/kold-bryu.mp4",
+      "photo": "v10/kold-bryu-poster.jpg",
+      "video": "v10/kold-bryu.mp4",
       "dark": true
     },
     "фраппучино": {
-      "photo": "v9/frappuchino-poster.jpg",
-      "video": "v9/frappuchino.mp4",
+      "photo": "v10/frappuchino-poster.jpg",
+      "video": "v10/frappuchino.mp4",
       "dark": false
     },
     "эспрессо-тоник": {
-      "photo": "v9/espresso-tonik-poster.jpg",
-      "video": "v9/espresso-tonik.mp4",
+      "photo": "v10/espresso-tonik-poster.jpg",
+      "video": "v10/espresso-tonik.mp4",
       "dark": true
     },
     "бамбл кофе": {
-      "photo": "v9/bambl-kofe-poster.jpg",
-      "video": "v9/bambl-kofe.mp4",
+      "photo": "v10/bambl-kofe-poster.jpg",
+      "video": "v10/bambl-kofe.mp4",
       "dark": false
     },
     "матча латте": {
-      "photo": "v9/matcha-latte-400-poster.jpg",
-      "video": "v9/matcha-latte-400.mp4",
+      "photo": "v10/matcha-latte-400-poster.jpg",
+      "video": "v10/matcha-latte-400.mp4",
       "dark": false
     },
     "айс матча малина тоник": {
-      "photo": "v9/ays-matcha-malina-tonik-poster.jpg",
-      "video": "v9/ays-matcha-malina-tonik.mp4",
+      "photo": "v10/ays-matcha-malina-tonik-poster.jpg",
+      "video": "v10/ays-matcha-malina-tonik.mp4",
       "dark": true
     },
     "матча пломбир": {
-      "photo": "v9/matcha-plombir-poster.jpg",
-      "video": "v9/matcha-plombir.mp4",
+      "photo": "v10/matcha-plombir-poster.jpg",
+      "video": "v10/matcha-plombir.mp4",
       "dark": false
     },
     "айс клубничный капучино": {
-      "photo": "v9/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg",
-      "video": "v9/ays-klubnichnyi-kapuchino-v2-sifon.mp4",
+      "photo": "v10/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg",
+      "video": "v10/ays-klubnichnyi-kapuchino-v2-sifon.mp4",
       "dark": false
     },
     "киви тоник": {
-      "photo": "v9/kiwi-tonik-poster.jpg",
-      "video": "v9/kiwi-tonik.mp4",
+      "photo": "v10/kiwi-tonik-poster.jpg",
+      "video": "v10/kiwi-tonik.mp4",
       "dark": true
     },
     "ginger тоник": {
-      "photo": "v9/ginger-tonik-poster.jpg",
-      "video": "v9/ginger-tonik.mp4",
+      "photo": "v10/ginger-tonik-poster.jpg",
+      "video": "v10/ginger-tonik.mp4",
       "dark": false
     },
     "ice cream cola": {
-      "photo": "v9/ice-cream-cola-poster.jpg",
-      "video": "v9/ice-cream-cola.mp4",
+      "photo": "v10/ice-cream-cola-poster.jpg",
+      "video": "v10/ice-cream-cola.mp4",
       "dark": true
+    },
+    "marshmallow flame": {
+      "photo": "v10/marshmallow-flame-poster.jpg",
+      "video": "v10/marshmallow-flame.mp4",
+      "dark": false
+    },
+    "matcha s'mores": {
+      "photo": "v10/matcha-smores-poster.jpg",
+      "video": "v10/matcha-smores.mp4",
+      "dark": false
+    },
+    "ходзича ваниль кардамон": {
+      "photo": "v10/hodzicha-vanil-kardamon-poster.jpg",
+      "video": "v10/hodzicha-vanil-kardamon.mp4",
+      "dark": false
     }
   }
 }
