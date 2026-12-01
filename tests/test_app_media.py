@@ -25,7 +25,8 @@ ffmpeg noise=c0s=10:c0f=t+u (временное равномерное зерн�
 держа за блюдце» — новая обложка). Свой предел MAX_BYTES_V9 = 15 МБ на ролик (владелец согласен на тяжёлые); v1–v8 не трогаем.
 v10 (01.12.2026): те же 25 роликов в 2K — 1440×2560, 48 к/с, то же зерно и CRF 20 (мастер-копии дизайна video-v7/2k48/), плюс
 3 новых напитка (marshmallow-flame, matcha-smores, hodzicha-vanil-kardamon — в iiko их ещё нет, названия в списке временные).
-Своя папка /media/app/v10/, 28 роликов + 28 обложек 1440×2560 (последний кадр мастера, без зерна). Свой предел
+Своя папка /media/app/v10/, 28 роликов + 28 обложек 1440×2560 (последний кадр мастера, без зерна) + обложка
+amerikano-poster.jpg 1080×1920 (последний кадр v5/amerikano.mp4 — обложка v5 была слишком крупным планом). Свой предел
 MAX_BYTES_V10 = 20 МБ на ролик (2K тяжелее: до 19,43 МБ); MM_MAX и check.py дизайна — тот же предел. v1–v9 не трогаем.
 menu-media.json (06.11.2026, задача M3 kofe-app «медиа приложения без iiko»): список «позиция меню → фото / ролик» в корне
 /media/app/, байт в байт из ~/kofe-design-export/media/menu-media/. Адрес постоянный, содержимое меняется — его будет читать
@@ -81,7 +82,8 @@ MAX_BYTES_V9 = 15_000_000        # байт: ролик v9 до ~15 МБ (зер
 V10 = os.path.join(APP, 'v10')
 FILES_V10 = sorted(FILES_V9 + ['hodzicha-vanil-kardamon.mp4', 'marshmallow-flame.mp4', 'matcha-smores.mp4'])
 # 28 роликов 2K (1440×2560, 48 к/с, зерно, CRF 20): 25 имён v9 + 3 новых напитка (01.12; в iiko их ещё нет)
-POSTERS_V10 = [f[:-4] + '-poster.jpg' for f in FILES_V10]
+# 29 обложек: 28 к роликам v10 + amerikano-poster.jpg (последний кадр v5/amerikano.mp4, 1080×1920, 01.12)
+POSTERS_V10 = sorted([f[:-4] + '-poster.jpg' for f in FILES_V10] + ['amerikano-poster.jpg'])
 MAX_BYTES_V10 = 20_000_000       # байт: ролик v10 (2K) до ~20 МБ (решение 01.12; сейчас 11,29–19,43 МБ)
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
 ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10']   # состав корня media/app/ (новая папка v11/ — дописать сюда)
@@ -215,6 +217,7 @@ PINNED = {
     'v9/raf-medovyi-poster.jpg': 'd02a3c1ffefd34fb',
     'v9/raf-solenaya-karamel.mp4': 'c7dbd1ce00abdf3a',
     'v9/raf-solenaya-karamel-poster.jpg': 'ea9ac5ce4a54b229',
+    'v10/amerikano-poster.jpg': 'a419e69cbc3625f9',
     'v10/ays-amerikano.mp4': '7a2a244fc7f7574b',
     'v10/ays-amerikano-poster.jpg': 'e42a3274e79ea4ed',
     'v10/ays-kapuchino-v1.mp4': '53d7f15e28236f05',
@@ -491,7 +494,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_v10_present_and_small(self):
         self.assertEqual(sorted(os.listdir(V10)), sorted(FILES_V10 + POSTERS_V10),
-                         'media/app/v10/: только 28 роликов и 28 обложек (без мастер-копий)')
+                         'media/app/v10/: только 28 роликов и 29 обложек (без мастер-копий)')
         for f in FILES_V10:
             size = os.path.getsize(os.path.join(V10, f))
             self.assertGreater(size, 4 * 1024 * 1024, 'media/app/v10/%s подозрительно мал для CRF 20 1440×2560 с зерном' % f)
