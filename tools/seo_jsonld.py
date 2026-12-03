@@ -1142,6 +1142,7 @@ def lang_page(html, lang):
     <a href="%(menu_page)s">%(footer_menu)s</a>
     <span class="f-legal"><a class="f-ugolok" href="/ugolok/" onclick="track('cta_ugolok')">%(footer_ugolok)s</a> <a href="/legal/offer.%(lang)s.html" onclick="track('legal_open',{doc:'offer'})">%(footer_offer)s</a> <a href="/legal/privacy.%(lang)s.html" onclick="track('legal_open',{doc:'privacy'})">%(footer_privacy)s</a> <a href="/legal/contacts.%(lang)s.html" onclick="track('legal_open',{doc:'contacts'})">%(footer_contacts)s</a></span>
     <span>© 2026 Del Cappuccino</span>
+    <span>%(footer_app)s</span>
   </div>
 </footer>
 <a class="fab-menu" href="%(menu_link)s" onclick="track('cta_menu',{src:'hbar_m'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>%(nav_menu)s</a>
@@ -1150,7 +1151,7 @@ def lang_page(html, lang):
 </html>
 ''' % dict({k: P[k] for k in ('hero_tag', 'hero_h1', 'hero_lead', 'book', 'menu', 'order', 'halal', 'badge_cafes', 'badge_days',
                                'about_h2', 'about_p', 'features_h2', 'loc_h2', 'loc_p', 'contact_h2',
-                               'footer_tag', 'footer_menu', 'footer_ugolok', 'footer_otzyv', 'footer_offer', 'footer_privacy', 'footer_contacts', 'nav_menu', 'nav_about', 'nav_features',
+                               'footer_tag', 'footer_menu', 'footer_ugolok', 'footer_otzyv', 'footer_offer', 'footer_privacy', 'footer_contacts', 'footer_app', 'nav_menu', 'nav_about', 'nav_features',
                                'nav_locations', 'nav_faq', 'pill_b', 'pill_s')},
            lang=lang, title=H.escape(P['title']), description=H.escape(P['description']), url=HOME[lang], hreflang=hreflang(HOME),
            locale=LOCALE[lang], og_image=OG_IMAGE, analytics=analytics_head(YM_ID) + HEAD_JS, fonts=fonts, css=css_subset(html),
