@@ -554,6 +554,47 @@ Polish может срезать XMP у jpg (решение владельца �
 | `/media/app/v11/speshl-poster.jpg` | свой ролик владельца, создано ИИ | обложка «тыквенная матча»; копия `v5/speshl-poster.jpg` + XMP; 98 КБ |
 | `/media/app/v11/speshl.mp4` | свой ролик владельца, создано ИИ | ролик «тыквенная матча»; копия `v5/speshl.mp4` + XMP; 825 КБ |
 
+### v12 — `/media/app/v12/` (07.12.2026)
+
+Задача `kadry-0712` (kofe-app), решение владельца 07.12 («фото окей», «пр делай»): горячие чаи, сезонные напитки и
+десерты с витрины получают свои фото раньше роликов. В `v12/` — **26 фото** `*-poster.jpg` 1440×2560 (как v10/v11),
+JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini, 1536×2752 → ширина 1440, обрезка по 10 px сверху и снизу),
+с той же меткой XMP `trainedAlgorithmicMedia` (`tools/xmp_ai.py`). Источник — `~/kofe-design-export/media/kadry-0712/v12-foto/`,
+байт в байт. Роликов пока нет: придут — лягут сюда же как `<имя>.mp4`; другая обложка — только под новым именем.
+В `menu-media.json` — 26 записей «только фото» с `"ai": true`; ключи — имена позиций живого меню (сверено 07.12 с
+`api.delcappuccino.kz/api/v1/points/p1…p5/menu`: все 26 есть во всех пяти точках). `dark` false у всех (яркость верхних
+25 % кадра 0,84–0,89). v1–v11 не трогали. Охраняет `tests/test_app_media.py`: `test_v12_present_marked_ai`,
+`test_documented_v12`, `test_ai_flag_matches_files`.
+
+| Адрес | Лицензия | Заметка |
+|---|---|---|
+| `/media/app/v12/chai-ananas-marakuiya-apelsin-poster.jpg` | своё фото владельца, создано ИИ | фото «чай ананас-маракуйя-апельсин»; ★-кадр `kadry-0712/ananas-marakuiya-apelsin-a.jpg` (Gemini) → 1440×2560 + XMP; 270 КБ |
+| `/media/app/v12/chai-assam-poster.jpg` | своё фото владельца, создано ИИ | фото «чай ассам»; ★-кадр `kadry-0712/assam-c.jpg` (Gemini) → 1440×2560 + XMP; 379 КБ |
+| `/media/app/v12/chai-grusha-myata-poster.jpg` | своё фото владельца, создано ИИ | фото «чай груша-мята»; ★-кадр `kadry-0712/grusha-myata-a.jpg` (Gemini) → 1440×2560 + XMP; 297 КБ |
+| `/media/app/v12/chai-imbir-citrus-med-poster.jpg` | своё фото владельца, создано ИИ | фото «чай имбирь-цитрус-мёд»; ★-кадр `kadry-0712/imbir-citrus-med-a.jpg` (Gemini) → 1440×2560 + XMP; 285 КБ |
+| `/media/app/v12/chai-malina-rozmarin-limon-poster.jpg` | своё фото владельца, создано ИИ | фото «чай малина-розмарин-лимон»; ★-кадр `kadry-0712/malina-rozmarin-limon-a.jpg` (Gemini) → 1440×2560 + XMP; 294 КБ |
+| `/media/app/v12/chai-marokkanskii-poster.jpg` | своё фото владельца, создано ИИ | фото «чай марокканский»; ★-кадр `kadry-0712/marokkanskii-a.jpg` (Gemini) → 1440×2560 + XMP; 301 КБ |
+| `/media/app/v12/chai-molochnyi-ulun-poster.jpg` | своё фото владельца, создано ИИ | фото «чай молочный улун»; ★-кадр `kadry-0712/molochnyi-ulun-b.jpg` (Gemini) → 1440×2560 + XMP; 351 КБ |
+| `/media/app/v12/chai-oblepikha-med-apelsin-poster.jpg` | своё фото владельца, создано ИИ | фото «чай облепиха-мёд-апельсин»; ★-кадр `kadry-0712/oblepikha-med-apelsin-b-steklo.jpg` (Gemini) → 1440×2560 + XMP; 222 КБ |
+| `/media/app/v12/chai-po-kazakhski-poster.jpg` | своё фото владельца, создано ИИ | фото «чай по-казахски»; ★-кадр `kadry-0712/chai-po-kazakhski-a.jpg` (Gemini) → 1440×2560 + XMP; 279 КБ |
+| `/media/app/v12/chai-tashkentskii-poster.jpg` | своё фото владельца, создано ИИ | фото «чай ташкентский»; ★-кадр `kadry-0712/tashkentskii-a.jpg` (Gemini) → 1440×2560 + XMP; 261 КБ |
+| `/media/app/v12/chai-zhasmin-poster.jpg` | своё фото владельца, создано ИИ | фото «чай жасмин»; ★-кадр `kadry-0712/zhasmin-b.jpg` (Gemini) → 1440×2560 + XMP; 257 КБ |
+| `/media/app/v12/chizkeik-po-kazakhski-poster.jpg` | своё фото владельца, создано ИИ | фото «чизкейк по-казахски»; ★-кадр `kadry-0712/chizkeik-po-kazakhski-a.jpg` (Gemini) → 1440×2560 + XMP; 273 КБ |
+| `/media/app/v12/fistashka-malina-poster.jpg` | своё фото владельца, создано ИИ | фото «фисташка-малина»; ★-кадр `kadry-0712/fistashka-malina-b.jpg` (Gemini) → 1440×2560 + XMP; 307 КБ |
+| `/media/app/v12/glintvein-apelsin-oblepikha-poster.jpg` | своё фото владельца, создано ИИ | фото «глинтвейн апельсин-облепиха»; ★-кадр `kadry-0712/glintvein-apelsin-oblepikha-b.jpg` (Gemini) → 1440×2560 + XMP; 337 КБ |
+| `/media/app/v12/glintvein-vishnevyi-poster.jpg` | своё фото владельца, создано ИИ | фото «глинтвейн вишнёвый»; ★-кадр `kadry-0712/glintvein-vishnevyi-b.jpg` (Gemini) → 1440×2560 + XMP; 364 КБ |
+| `/media/app/v12/glintvein-yablochnyi-poster.jpg` | своё фото владельца, создано ИИ | фото «глинтвейн яблочный»; ★-кадр `kadry-0712/glintvein-yablochnyi-b.jpg` (Gemini) → 1440×2560 + XMP; 390 КБ |
+| `/media/app/v12/goryachii-shokolad-poster.jpg` | своё фото владельца, создано ИИ | фото «горячий шоколад»; ★-кадр `kadry-0712/goryachii-shokolad-a.jpg` (Gemini) → 1440×2560 + XMP; 254 КБ |
+| `/media/app/v12/ispanskii-chizkeik-poster.jpg` | своё фото владельца, создано ИИ | фото «испанский чизкейк»; ★-кадр `kadry-0712/ispanskii-chizkeik-a.jpg` (Gemini) → 1440×2560 + XMP; 300 КБ |
+| `/media/app/v12/kartoshka-poster.jpg` | своё фото владельца, создано ИИ | фото «картошка»; ★-кадр `kadry-0712/kartoshka-b.jpg` (Gemini) → 1440×2560 + XMP; 324 КБ |
+| `/media/app/v12/maffin-poster.jpg` | своё фото владельца, создано ИИ | фото «маффин»; ★-кадр `kadry-0712/maffin-a.jpg` (Gemini) → 1440×2560 + XMP; 318 КБ |
+| `/media/app/v12/medovik-poster.jpg` | своё фото владельца, создано ИИ | фото «медовик»; ★-кадр `kadry-0712/medovik-a-tarelka.jpg` (Gemini) → 1440×2560 + XMP; 323 КБ |
+| `/media/app/v12/merengovyi-rulet-poster.jpg` | своё фото владельца, создано ИИ | фото «меренговый рулет»; ★-кадр `kadry-0712/merengovyi-rulet-a.jpg` (Gemini) → 1440×2560 + XMP; 314 КБ |
+| `/media/app/v12/molochnaya-devochka-poster.jpg` | своё фото владельца, создано ИИ | фото «молочная девочка»; ★-кадр `kadry-0712/molochnaya-devochka-b.jpg` (Gemini) → 1440×2560 + XMP; 296 КБ |
+| `/media/app/v12/napoleon-poster.jpg` | своё фото владельца, создано ИИ | фото «наполеон»; ★-кадр `kadry-0712/napoleon-a.jpg` (Gemini) → 1440×2560 + XMP; 353 КБ |
+| `/media/app/v12/sinnabon-klassicheskii-poster.jpg` | своё фото владельца, создано ИИ | фото «синнабон классический»; ★-кадр `kadry-0712/sinnabon-klassicheskii-a.jpg` (Gemini) → 1440×2560 + XMP; 318 КБ |
+| `/media/app/v12/snikers-poster.jpg` | своё фото владельца, создано ИИ | фото «сникерс»; ★-кадр `kadry-0712/snikers-d.jpg` (Gemini) → 1440×2560 + XMP; 328 КБ |
+
 ### Список медиа меню — `/media/app/menu-media.json` (06.11.2026)
 
 Задача M3 kofe-app («медиа приложения без iiko», «да» владельца 06.11: «пусть на сайте лежит»). Один файл-список:
@@ -605,6 +646,9 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 - С 07.12 (`ai-pometka-0712`) — те же 33 позиции, 66 файлов переведены с `v5/` и `v10/` на `v11/` (те же файлы + XMP-метка
   «создано ИИ»), у каждой записи `"ai": true` (признак «сделано ИИ»: `true` или поля нет; так же у `home`, у `default` сервер его не читает),
   `dark` не менялись, `updated` 2026-12-07. Прежний список — `menu-media.json` до PR (пути `v5/`, `v10/`) — для отката.
+- С 07.12 (`media-v12-foto-0712`) — +26 позиций «только фото» из `v12/` (чаи, сезонное, десерты; ключи сверены с живым
+  меню p1–p5), у каждой `"ai": true`, `dark` false; прежние 33 записи не менялись, `updated` 2026-12-07. Всего 59 позиций.
+  Прежний список — `menu-media.json` до PR — для отката.
 
 ### Правило: медиа не перезаписывать (06.11.2026)
 
@@ -615,9 +659,9 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 постоянном адресе.
 
 Сторож — `tests/test_app_media.py`, `TestAppMediaImmutable`: словарь `PINNED` (sha256, первые 16 hex) для каждого
-mp4/jpg под `media/app/` (сейчас 245 файлов: v1, v2, v3, v4, v5, v9, v10, v11; v7 и v8 удалены 30.11, PR #85). Тест падает, если закреплённый файл изменился или пропал и если
+mp4/jpg под `media/app/` (сейчас 271 файл: v1, v2, v3, v4, v5, v9, v10, v11, v12; v7 и v8 удалены 30.11, PR #85). Тест падает, если закреплённый файл изменился или пропал и если
 в папке есть mp4/jpg без хэша — новый файл добавляем в `PINNED` в том же PR. Состав корня `media/app/` — `ROOT_LIST`
-(`v4/` дописана 09.11, `v5/` — 25.11, `v9/` — 30.11, `v10/` — 01.12, `v11/` — 07.12; новая папка `v12/` — дописать туда).
+(`v4/` дописана 09.11, `v5/` — 25.11, `v9/` — 30.11, `v10/` — 01.12, `v11/` и `v12/` — 07.12; новая папка `v13/` — дописать туда).
 
 **Cloudflare Polish для `/media/app/*` — решение владельца, не трогаем.** Сейчас Polish пережимает обложки на лету
 (README design: `cf-polished: ok`, 90 335 → 62 980 байт), поэтому размер на сайте меньше, чем в репозитории, и кадр 0
@@ -715,3 +759,4 @@ mp4/jpg под `media/app/` (сейчас 245 файлов: v1, v2, v3, v4, v5, 
 | 2026-12-01 | `amerikano-poster` — новая обложка для «американо» (владелец 01.12: старая `v5/` — слишком крупный план, чашку не видно): `/media/app/v10/amerikano-poster.jpg` — последний кадр `v5/amerikano.mp4`, 1080×1920, 55 315 байт (~54 КБ), sha256 `a419e69cbc3625f9`, чашка видна целиком; в `menu-media.json` у «американо» `photo` → `v10/amerikano-poster.jpg` (`video` прежний `v5/amerikano.mp4`, `dark` false — яркость верха 0,73, `updated` 2026-12-01); `PINNED` 179, `POSTERS_V10` 29; v5 не тронут | `amerikano-poster` | — | сдано, ждёт приёмки главным |
 | 2026-12-03 | `podval-too` — строка с юрлицом приложения в подвале /, /kk/, /en/: «Приложение — ТОО «диси трейд» (DISI TREID, TOO)» (владелец 03.12 «да»: Google Pay вернул заявку — сайт должен быть связан с компанией). kk/en — ключ `page.footer_app` в tools/pages_i18n.json, генератор и kk_review пересобраны; JSON-LD не менялся (юрлиц в разметке нет). Тесты 362/0, вид проверен на 390 и 1100 px | `podval-too-0312` | — | главный kofe-app по поручению владельца |
 | 2026-12-07 | `ai-pometka-0712` — метка «создано ИИ» (решение владельца 07.12, закон РК «Об ИИ», ст. 21): `/media/app/v11/` — 33 ролика и 33 обложки из списка (копии `v5/`, `v10/`) с XMP DigitalSourceType = trainedAlgorithmicMedia без перекодирования (`tools/xmp_ai.py`), список на `v11/` и `"ai": true` у 33 записей; оферта приложения, редакция 07.12.2026 (владелец 07.12 «ок»): п. 4.6 об иллюстрациях ИИ на трёх языках — `legal/offer.html` / `.kk.html` / `.en.html` собраны `site/legal/publish.py` kofe-app (main 9c4e171) с реквизитами владельца, sha256 77697af7 / ec4b12b4 / 2aa83ae4; политика, контакты и `legal/style.css` не тронуты; тесты 366/0. Merge = выкладка, вливает главный | `ai-pometka-0712` | #89 | сдано, ждёт приёмки главным |
+| 2026-12-07 | `media-v12-foto-0712` — фото 26 новых позиций меню приложения до роликов (задача `kadry-0712` kofe-app, владелец 07.12 «фото окей», «пр делай»): `/media/app/v12/` — 26 `*-poster.jpg` 1440×2560, 222–390 КБ, ★-кадры дизайна (ИИ) с XMP «создано ИИ»; в `menu-media.json` +26 записей «только фото» с `"ai": true` (ключи сверены с живым меню p1–p5), всего 59; тест v12 (ROOT_LIST, PINNED, предел 500 КБ, таблица); тесты 368/0. Merge = выкладка, вливает главный | `media-v12-foto-0712` | #90 | сдано, ждёт приёмки главным |

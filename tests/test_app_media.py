@@ -33,6 +33,9 @@ v11 (07.12.2026, задача ai-pometka-0712 kofe-app): все фото и ро
 Iptc4xmpExt:DigitalSourceType = trainedAlgorithmicMedia (tools/xmp_ai.py, без перекодирования: JPEG — сегмент APP1, MP4 —
 блок uuid XMP в конце файла, байты исходника — целиком в начале); в menu-media.json у записей — «ai»: true (по нему
 приложение ставит видимую пометку «AI»). Предел — как у v10. v1–v10 не трогаем.
+v12 (07.12.2026, задача kadry-0712 kofe-app): 26 фото *-poster.jpg 1440×2560 новых позиций (чаи, сезонное, десерты) —
+★-кадры дизайна (ИИ, Gemini) с той же XMP-меткой; роликов пока нет, в menu-media.json — записи «только фото» с «ai»: true.
+Фото ≤ ~500 КБ. v1–v11 не трогаем.
 menu-media.json (06.11.2026, задача M3 kofe-app «медиа приложения без iiko»): список «позиция меню → фото / ролик» в корне
 /media/app/, байт в байт из ~/kofe-design-export/media/menu-media/. Адрес постоянный, содержимое меняется — его будет читать
 сервер kofe-app. Формат 1 проверяется здесь своим кодом (как check.py «дизайна», он лежит вне репозитория и из тестов не
@@ -100,8 +103,17 @@ FILES_V11 = ['amerikano.mp4', 'ays-amerikano.mp4', 'ays-kapuchino-v2.mp4', 'ays-
              'matcha-smores.mp4', 'mokkachino.mp4', 'neizvestnyi.mp4', 'purover-v60.mp4', 'raf-klassicheskii.mp4',
              'raf-medovyi.mp4', 'raf-solenaya-karamel.mp4', 'speshl.mp4']
 POSTERS_V11 = [f[:-4] + '-poster.jpg' for f in FILES_V11]
+V12 = os.path.join(APP, 'v12')
+# 26 фото новых позиций (07.12, kadry-0712): ★-кадры дизайна с XMP «создано ИИ»; роликов пока нет
+V12_NAMES = ['chai-ananas-marakuiya-apelsin', 'chai-assam', 'chai-grusha-myata', 'chai-imbir-citrus-med',
+             'chai-malina-rozmarin-limon', 'chai-marokkanskii', 'chai-molochnyi-ulun', 'chai-oblepikha-med-apelsin',
+             'chai-po-kazakhski', 'chai-tashkentskii', 'chai-zhasmin', 'chizkeik-po-kazakhski', 'fistashka-malina',
+             'glintvein-apelsin-oblepikha', 'glintvein-vishnevyi', 'glintvein-yablochnyi', 'goryachii-shokolad',
+             'ispanskii-chizkeik', 'kartoshka', 'maffin', 'medovik', 'merengovyi-rulet', 'molochnaya-devochka',
+             'napoleon', 'sinnabon-klassicheskii', 'snikers']
+POSTERS_V12 = [n + '-poster.jpg' for n in V12_NAMES]
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
-ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11']   # состав корня media/app/ (новая папка v12/ — дописать сюда)
+ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12']   # состав корня media/app/ (новая папка v13/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
 MM_BASE = 'https://tap.delcappuccino.kz/media/app/'
 MM_PATH = re.compile(r'^[a-z0-9][a-z0-9/_-]*\.(mp4|jpg)$')    # относительный путь латиницей, без «..», без пробелов
@@ -355,6 +367,32 @@ PINNED = {
     'v11/raf-solenaya-karamel.mp4': '533675cdf2d942a7',
     'v11/speshl-poster.jpg': '456bdad755a1a4f3',
     'v11/speshl.mp4': '722978c5e0b3d273',
+    'v12/chai-ananas-marakuiya-apelsin-poster.jpg': 'a7b916d61a5e6c8c',
+    'v12/chai-assam-poster.jpg': '2c83eef91313679d',
+    'v12/chai-grusha-myata-poster.jpg': '523203f1888ada35',
+    'v12/chai-imbir-citrus-med-poster.jpg': '03af3127bdcd9812',
+    'v12/chai-malina-rozmarin-limon-poster.jpg': '371e67052b0e88bd',
+    'v12/chai-marokkanskii-poster.jpg': '869a785e6d1b5e9d',
+    'v12/chai-molochnyi-ulun-poster.jpg': '09b4f8e205578a86',
+    'v12/chai-oblepikha-med-apelsin-poster.jpg': 'df4b5b2bc8ba08f8',
+    'v12/chai-po-kazakhski-poster.jpg': 'bed1d3ebd15cb17c',
+    'v12/chai-tashkentskii-poster.jpg': 'b30b4e6cad31e30d',
+    'v12/chai-zhasmin-poster.jpg': '29f4833ebf7e592d',
+    'v12/chizkeik-po-kazakhski-poster.jpg': '2b6f3cf65f996c04',
+    'v12/fistashka-malina-poster.jpg': '8a83f4194cac93ac',
+    'v12/glintvein-apelsin-oblepikha-poster.jpg': '536d693015d11155',
+    'v12/glintvein-vishnevyi-poster.jpg': '69b99a5fce241451',
+    'v12/glintvein-yablochnyi-poster.jpg': 'ec3e9946d1fd2421',
+    'v12/goryachii-shokolad-poster.jpg': '7a6e365b726a879c',
+    'v12/ispanskii-chizkeik-poster.jpg': '239d60e50d33ba6c',
+    'v12/kartoshka-poster.jpg': 'a7d459bb55c6e911',
+    'v12/maffin-poster.jpg': 'ffa60a0b4c9bc533',
+    'v12/medovik-poster.jpg': '0e50324a58e9de4d',
+    'v12/merengovyi-rulet-poster.jpg': '0905d1b49f2f7060',
+    'v12/molochnaya-devochka-poster.jpg': 'd20baea2f2b9cf3e',
+    'v12/napoleon-poster.jpg': 'a2ddeb1ae5f8a077',
+    'v12/sinnabon-klassicheskii-poster.jpg': '3f4b422445c18918',
+    'v12/snikers-poster.jpg': '8abb1fb3ba2bbd98',
 }
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import xmp_ai  # noqa: E402  — метка «создано ИИ» в файлах (v11)
@@ -613,6 +651,18 @@ class TestAppMediaFiles(unittest.TestCase):
                 self.assertTrue(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), 'media/app/v11/%s: не JPEG или обрезан' % f)
                 self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v11/%s: %d байт > ~500 КБ' % (f, len(data)))
 
+    def test_v12_present_marked_ai(self):
+        # v12 — фото новых позиций (07.12): только обложки, у каждой XMP «создано ИИ», JPEG 1440×2560 до ~500 КБ
+        self.assertEqual(sorted(os.listdir(V12)), sorted(POSTERS_V12), 'media/app/v12/: только 26 фото *-poster.jpg')
+        for f in POSTERS_V12:
+            with open(os.path.join(V12, f), 'rb') as fh:
+                data = fh.read()
+            self.assertEqual(xmp_ai.source_type(data), xmp_ai.SOURCE_TYPE, 'media/app/v12/%s: нет XMP-метки «создано ИИ»' % f)
+            self.assertTrue(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), 'media/app/v12/%s: не JPEG или обрезан' % f)
+            self.assertGreater(len(data), 10 * 1024, 'media/app/v12/%s подозрительно мала' % f)
+            self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v12/%s: %d байт > ~500 КБ' % (f, len(data)))
+            self.assertIn(struct.pack('>HH', 2560, 1440), data[:4096], 'media/app/v12/%s: не 1440×2560' % f)
+
     def test_xmp_tool(self):
         # метка дописывается без порчи: JPEG — после SOI, MP4 — блоком в конец (moov до mdat остаётся); второй раз — отказ
         jpeg = b'\xff\xd8\xff\xdb\x00\x04\x00\x00\xff\xd9'
@@ -652,7 +702,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_root_listing(self):
         self.assertEqual(sorted(os.listdir(APP)), sorted(ROOT_LIST),
-                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v11/ (новая папка v12/ — дописать в ROOT_LIST)')
+                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v12/ (новая папка v13/ — дописать в ROOT_LIST)')
 
 
 class TestAppMediaImmutable(unittest.TestCase):
@@ -907,6 +957,23 @@ class TestAppMediaHidden(unittest.TestCase):
         self.assertEqual(sorted(rows), sorted(FILES_V11 + POSTERS_V11), 'таблица v11: по строке на каждый файл папки')
         for name, line in rows.items():
             self.assertIn('создано ИИ', line, 'v11/%s: в таблице нет отметки «создано ИИ»' % name)
+
+    def test_documented_v12(self):
+        # таблица v12 — по строке на фото; у каждой — отметка «создано ИИ»; описано, что роликов пока нет
+        doc = read('docs', 'COORDINATION.md')
+        self.assertIn('### v12 — `/media/app/v12/` (07.12.2026)', doc, 'подраздел v12 в docs/COORDINATION.md')
+        sec = doc[doc.index('### v12 — `/media/app/v12/`'):]
+        self.assertIn('trainedAlgorithmicMedia', sec, 'v12: XMP-метка не описана')
+        self.assertIn('"ai": true', sec, 'v12: признак в списке не описан')
+        rows = {}
+        for line in doc.splitlines():
+            m = re.match(r'\| `/media/app/v12/([^`]+)` \|', line)
+            if m:
+                self.assertNotIn(m.group(1), rows, 'v12/%s описан в таблице дважды' % m.group(1))
+                rows[m.group(1)] = line
+        self.assertEqual(sorted(rows), sorted(POSTERS_V12), 'таблица v12: по строке на каждый файл папки')
+        for name, line in rows.items():
+            self.assertIn('создано ИИ', line, 'v12/%s: в таблице нет отметки «создано ИИ»' % name)
 
 
 if __name__ == '__main__':
