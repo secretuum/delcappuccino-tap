@@ -469,6 +469,91 @@ v1–v8 не трогали. Охраняет `tests/test_app_media.py` (+ `test
 | `/media/app/v10/raf-solenaya-karamel.mp4` | свой ролик владельца | «раф солёная карамель»; 5,2 с, 15,05 МБ |
 | `/media/app/v10/raf-solenaya-karamel-poster.jpg` | свой ролик владельца | обложка 1440×2560 (последний кадр мастера 2K, без зерна) |
 
+### v11 — `/media/app/v11/` (07.12.2026)
+
+Задача `ai-pometka-0712` (kofe-app), решение владельца 07.12: все фото и ролики меню сейчас сделаны ИИ; закон РК «Об
+искусственном интеллекте», ст. 21 — у такого содержимого машиночитаемая и видимая пометка, закон о рекламе — не вводить
+в заблуждение. В `v11/` — **33 ролика и 33 обложки, на которые ссылался список** (из `v5/` и `v10/`), с меткой XMP
+`Iptc4xmpExt:DigitalSourceType` = `http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia` (словарь IPTC
+Digital Source Type). Метку ставит `tools/xmp_ai.py` (только stdlib; exiftool на машине нет) **без перекодирования**: JPEG —
+сегмент APP1 XMP сразу после SOI, пиксели те же; MP4 — блок `uuid` XMP (BE7ACFCB-97A9-42E8-9C71-999491E3AFAC) в конце
+файла, байты исходника целиком в начале, `moov` до `mdat` (+faststart) и дорожки те же (ffprobe совпадает). Новая папка —
+по правилу «не перезаписывать под тем же именем» (кэш Cloudflare и телефонов). 66 файлов, 379 019 560 байт; пределы — как у v10.
+Список `menu-media.json` переведён на `v11/`, у каждой из 33 записей `"ai": true` — по нему сервер kofe-app отдаёт
+`media_ai`, приложение ставит пометку «AI». Придут свои фото — у их записей `ai` снимают, код не трогают. Метку в файле
+проверка: `python3 -I tools/xmp_ai.py --check <файл>`; после выкладки — то же на скачанной с сайта обложке: Cloudflare
+Polish может срезать XMP у jpg (решение владельца — отключить Polish для `/media/app/*`). v1–v10 не трогали.
+Охраняет `tests/test_app_media.py`: `test_v11_present_marked_ai`, `test_xmp_tool`, `test_ai_flag_matches_files`.
+
+| Адрес | Лицензия | Заметка |
+|---|---|---|
+| `/media/app/v11/amerikano-poster.jpg` | свой ролик владельца, создано ИИ | обложка «американо»; копия `v10/amerikano-poster.jpg` + XMP; 54 КБ |
+| `/media/app/v11/amerikano.mp4` | свой ролик владельца, создано ИИ | ролик «американо»; копия `v5/amerikano.mp4` + XMP; 1,38 МБ |
+| `/media/app/v11/ays-amerikano-poster.jpg` | свой ролик владельца, создано ИИ | обложка «айс американо»; копия `v10/ays-amerikano-poster.jpg` + XMP; 401 КБ |
+| `/media/app/v11/ays-amerikano.mp4` | свой ролик владельца, создано ИИ | ролик «айс американо»; копия `v10/ays-amerikano.mp4` + XMP; 16,40 МБ |
+| `/media/app/v11/ays-kapuchino-v2-poster.jpg` | свой ролик владельца, создано ИИ | обложка «айс капучино»; копия `v10/ays-kapuchino-v2-poster.jpg` + XMP; 169 КБ |
+| `/media/app/v11/ays-kapuchino-v2.mp4` | свой ролик владельца, создано ИИ | ролик «айс капучино»; копия `v10/ays-kapuchino-v2.mp4` + XMP; 12,85 МБ |
+| `/media/app/v11/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg` | свой ролик владельца, создано ИИ | обложка «айс клубничный капучино»; копия `v10/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg` + XMP; 157 КБ |
+| `/media/app/v11/ays-klubnichnyi-kapuchino-v2-sifon.mp4` | свой ролик владельца, создано ИИ | ролик «айс клубничный капучино»; копия `v10/ays-klubnichnyi-kapuchino-v2-sifon.mp4` + XMP; 12,18 МБ |
+| `/media/app/v11/ays-latte-poster.jpg` | свой ролик владельца, создано ИИ | обложка «айс латте»; копия `v10/ays-latte-poster.jpg` + XMP; 161 КБ |
+| `/media/app/v11/ays-latte.mp4` | свой ролик владельца, создано ИИ | ролик «айс латте»; копия `v10/ays-latte.mp4` + XMP; 12,46 МБ |
+| `/media/app/v11/ays-matcha-malina-tonik-poster.jpg` | свой ролик владельца, создано ИИ | обложка «айс матча малина тоник»; копия `v10/ays-matcha-malina-tonik-poster.jpg` + XMP; 218 КБ |
+| `/media/app/v11/ays-matcha-malina-tonik.mp4` | свой ролик владельца, создано ИИ | ролик «айс матча малина тоник»; копия `v10/ays-matcha-malina-tonik.mp4` + XMP; 13,35 МБ |
+| `/media/app/v11/bambl-kofe-poster.jpg` | свой ролик владельца, создано ИИ | обложка «бамбл кофе»; копия `v10/bambl-kofe-poster.jpg` + XMP; 189 КБ |
+| `/media/app/v11/bambl-kofe.mp4` | свой ролик владельца, создано ИИ | ролик «бамбл кофе»; копия `v10/bambl-kofe.mp4` + XMP; 11,83 МБ |
+| `/media/app/v11/batch-bryu-poster.jpg` | свой ролик владельца, создано ИИ | обложка «батч брю»; копия `v10/batch-bryu-poster.jpg` + XMP; 482 КБ |
+| `/media/app/v11/batch-bryu.mp4` | свой ролик владельца, создано ИИ | ролик «батч брю»; копия `v10/batch-bryu.mp4` + XMP; 19,43 МБ |
+| `/media/app/v11/doppio-poster.jpg` | свой ролик владельца, создано ИИ | обложка «эспрессо двойной»; копия `v5/doppio-poster.jpg` + XMP; 54 КБ |
+| `/media/app/v11/doppio.mp4` | свой ролик владельца, создано ИИ | ролик «эспрессо двойной»; копия `v5/doppio.mp4` + XMP; 692 КБ |
+| `/media/app/v11/espresso-poster.jpg` | свой ролик владельца, создано ИИ | обложка «эспрессо»; копия `v5/espresso-poster.jpg` + XMP; 55 КБ |
+| `/media/app/v11/espresso-tonik-poster.jpg` | свой ролик владельца, создано ИИ | обложка «эспрессо-тоник»; копия `v10/espresso-tonik-poster.jpg` + XMP; 281 КБ |
+| `/media/app/v11/espresso-tonik.mp4` | свой ролик владельца, создано ИИ | ролик «эспрессо-тоник»; копия `v10/espresso-tonik.mp4` + XMP; 15,33 МБ |
+| `/media/app/v11/espresso.mp4` | свой ролик владельца, создано ИИ | ролик «эспрессо»; копия `v5/espresso.mp4` + XMP; 868 КБ |
+| `/media/app/v11/flat-uayt-poster.jpg` | свой ролик владельца, создано ИИ | обложка «флэт уайт»; копия `v10/flat-uayt-poster.jpg` + XMP; 192 КБ |
+| `/media/app/v11/flat-uayt.mp4` | свой ролик владельца, создано ИИ | ролик «флэт уайт»; копия `v10/flat-uayt.mp4` + XMP; 11,29 МБ |
+| `/media/app/v11/frappuchino-poster.jpg` | свой ролик владельца, создано ИИ | обложка «фраппучино»; копия `v10/frappuchino-poster.jpg` + XMP; 195 КБ |
+| `/media/app/v11/frappuchino.mp4` | свой ролик владельца, создано ИИ | ролик «фраппучино»; копия `v10/frappuchino.mp4` + XMP; 13,13 МБ |
+| `/media/app/v11/ginger-tonik-poster.jpg` | свой ролик владельца, создано ИИ | обложка «ginger тоник»; копия `v10/ginger-tonik-poster.jpg` + XMP; 291 КБ |
+| `/media/app/v11/ginger-tonik.mp4` | свой ролик владельца, создано ИИ | ролик «ginger тоник»; копия `v10/ginger-tonik.mp4` + XMP; 16,81 МБ |
+| `/media/app/v11/hodzicha-vanil-kardamon-poster.jpg` | свой ролик владельца, создано ИИ | обложка «ходзича ваниль кардамон»; копия `v10/hodzicha-vanil-kardamon-poster.jpg` + XMP; 199 КБ |
+| `/media/app/v11/hodzicha-vanil-kardamon.mp4` | свой ролик владельца, создано ИИ | ролик «ходзича ваниль кардамон»; копия `v10/hodzicha-vanil-kardamon.mp4` + XMP; 13,11 МБ |
+| `/media/app/v11/ice-cream-cola-poster.jpg` | свой ролик владельца, создано ИИ | обложка «ice cream cola»; копия `v10/ice-cream-cola-poster.jpg` + XMP; 257 КБ |
+| `/media/app/v11/ice-cream-cola.mp4` | свой ролик владельца, создано ИИ | ролик «ice cream cola»; копия `v10/ice-cream-cola.mp4` + XMP; 14,45 МБ |
+| `/media/app/v11/kapuchino-poster.jpg` | свой ролик владельца, создано ИИ | обложка «капучино»; копия `v10/kapuchino-poster.jpg` + XMP; 241 КБ |
+| `/media/app/v11/kapuchino.mp4` | свой ролик владельца, создано ИИ | ролик «капучино»; копия `v10/kapuchino.mp4` + XMP; 13,03 МБ |
+| `/media/app/v11/kiwi-tonik-poster.jpg` | свой ролик владельца, создано ИИ | обложка «киви тоник»; копия `v10/kiwi-tonik-poster.jpg` + XMP; 229 КБ |
+| `/media/app/v11/kiwi-tonik.mp4` | свой ролик владельца, создано ИИ | ролик «киви тоник»; копия `v10/kiwi-tonik.mp4` + XMP; 12,65 МБ |
+| `/media/app/v11/kofeinyi-glintvein-poster.jpg` | свой ролик владельца, создано ИИ | обложка «кофейный глинтвейн»; копия `v5/kofeinyi-glintvein-poster.jpg` + XMP; 121 КБ |
+| `/media/app/v11/kofeinyi-glintvein.mp4` | свой ролик владельца, создано ИИ | ролик «кофейный глинтвейн»; копия `v5/kofeinyi-glintvein.mp4` + XMP; 1,02 МБ |
+| `/media/app/v11/kold-bryu-poster.jpg` | свой ролик владельца, создано ИИ | обложка «колд-брю»; копия `v10/kold-bryu-poster.jpg` + XMP; 203 КБ |
+| `/media/app/v11/kold-bryu.mp4` | свой ролик владельца, создано ИИ | ролик «колд-брю»; копия `v10/kold-bryu.mp4` + XMP; 16,09 МБ |
+| `/media/app/v11/latte-pechenye-poster.jpg` | свой ролик владельца, создано ИИ | обложка «латте печенье»; копия `v10/latte-pechenye-poster.jpg` + XMP; 196 КБ |
+| `/media/app/v11/latte-pechenye.mp4` | свой ролик владельца, создано ИИ | ролик «латте печенье»; копия `v10/latte-pechenye.mp4` + XMP; 12,81 МБ |
+| `/media/app/v11/latte-steklo-poster.jpg` | свой ролик владельца, создано ИИ | обложка «латте»; копия `v5/latte-steklo-poster.jpg` + XMP; 59 КБ |
+| `/media/app/v11/latte-steklo.mp4` | свой ролик владельца, создано ИИ | ролик «латте»; копия `v5/latte-steklo.mp4` + XMP; 888 КБ |
+| `/media/app/v11/marshmallow-flame-poster.jpg` | свой ролик владельца, создано ИИ | обложка «marshmallow flame»; копия `v10/marshmallow-flame-poster.jpg` + XMP; 199 КБ |
+| `/media/app/v11/marshmallow-flame.mp4` | свой ролик владельца, создано ИИ | ролик «marshmallow flame»; копия `v10/marshmallow-flame.mp4` + XMP; 15,47 МБ |
+| `/media/app/v11/matcha-latte-400-poster.jpg` | свой ролик владельца, создано ИИ | обложка «матча латте»; копия `v10/matcha-latte-400-poster.jpg` + XMP; 210 КБ |
+| `/media/app/v11/matcha-latte-400.mp4` | свой ролик владельца, создано ИИ | ролик «матча латте»; копия `v10/matcha-latte-400.mp4` + XMP; 12,53 МБ |
+| `/media/app/v11/matcha-plombir-poster.jpg` | свой ролик владельца, создано ИИ | обложка «матча пломбир»; копия `v10/matcha-plombir-poster.jpg` + XMP; 157 КБ |
+| `/media/app/v11/matcha-plombir.mp4` | свой ролик владельца, создано ИИ | ролик «матча пломбир»; копия `v10/matcha-plombir.mp4` + XMP; 11,82 МБ |
+| `/media/app/v11/matcha-smores-poster.jpg` | свой ролик владельца, создано ИИ | обложка «matcha s'mores»; копия `v10/matcha-smores-poster.jpg` + XMP; 182 КБ |
+| `/media/app/v11/matcha-smores.mp4` | свой ролик владельца, создано ИИ | ролик «matcha s'mores»; копия `v10/matcha-smores.mp4` + XMP; 16,18 МБ |
+| `/media/app/v11/mokkachino-poster.jpg` | свой ролик владельца, создано ИИ | обложка «моккачино»; копия `v10/mokkachino-poster.jpg` + XMP; 188 КБ |
+| `/media/app/v11/mokkachino.mp4` | свой ролик владельца, создано ИИ | ролик «моккачино»; копия `v10/mokkachino.mp4` + XMP; 12,39 МБ |
+| `/media/app/v11/neizvestnyi-poster.jpg` | свой ролик владельца, создано ИИ | обложка «ходзича банан»; копия `v5/neizvestnyi-poster.jpg` + XMP; 93 КБ |
+| `/media/app/v11/neizvestnyi.mp4` | свой ролик владельца, создано ИИ | ролик «ходзича банан»; копия `v5/neizvestnyi.mp4` + XMP; 1,33 МБ |
+| `/media/app/v11/purover-v60-poster.jpg` | свой ролик владельца, создано ИИ | обложка «пуровер v60»; копия `v10/purover-v60-poster.jpg` + XMP; 365 КБ |
+| `/media/app/v11/purover-v60.mp4` | свой ролик владельца, создано ИИ | ролик «пуровер v60»; копия `v10/purover-v60.mp4` + XMP; 18,56 МБ |
+| `/media/app/v11/raf-klassicheskii-poster.jpg` | свой ролик владельца, создано ИИ | обложка «раф классический»; копия `v10/raf-klassicheskii-poster.jpg` + XMP; 181 КБ |
+| `/media/app/v11/raf-klassicheskii.mp4` | свой ролик владельца, создано ИИ | ролик «раф классический»; копия `v10/raf-klassicheskii.mp4` + XMP; 12,74 МБ |
+| `/media/app/v11/raf-medovyi-poster.jpg` | свой ролик владельца, создано ИИ | обложка «раф медовый»; копия `v10/raf-medovyi-poster.jpg` + XMP; 195 КБ |
+| `/media/app/v11/raf-medovyi.mp4` | свой ролик владельца, создано ИИ | ролик «раф медовый»; копия `v10/raf-medovyi.mp4` + XMP; 13,26 МБ |
+| `/media/app/v11/raf-solenaya-karamel-poster.jpg` | свой ролик владельца, создано ИИ | обложка «раф солёная карамель»; копия `v10/raf-solenaya-karamel-poster.jpg` + XMP; 313 КБ |
+| `/media/app/v11/raf-solenaya-karamel.mp4` | свой ролик владельца, создано ИИ | ролик «раф солёная карамель»; копия `v10/raf-solenaya-karamel.mp4` + XMP; 15,05 МБ |
+| `/media/app/v11/speshl-poster.jpg` | свой ролик владельца, создано ИИ | обложка «тыквенная матча»; копия `v5/speshl-poster.jpg` + XMP; 98 КБ |
+| `/media/app/v11/speshl.mp4` | свой ролик владельца, создано ИИ | ролик «тыквенная матча»; копия `v5/speshl.mp4` + XMP; 825 КБ |
+
 ### Список медиа меню — `/media/app/menu-media.json` (06.11.2026)
 
 Задача M3 kofe-app («медиа приложения без iiko», «да» владельца 06.11: «пусть на сайте лежит»). Один файл-список:
@@ -485,7 +570,8 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
   выкладывать». Ошибки — не правим JSON сами, возвращаем design. `--online` смотрит живой сайт: файлы, на которые
   ссылается список, должны быть выложены раньше него.
 - **Формат 1:** `format`, `updated` (ГГГГ-ММ-ДД), `base` = `https://tap.delcappuccino.kz/media/app/`, `home` {`video`,
-  `poster`, `dark`, `drink`}, `default` {`video`, `dark`} или `null`, `items` «название позиции → {`photo`, `video`, `dark`}».
+  `poster`, `dark`, `drink`}, `default` {`video`, `dark`} или `null`, `items` «название позиции → {`photo`, `video`, `dark`}»;
+  у записи и `home` — необязательное `"ai": true` (фото и ролик созданы ИИ, 07.12; у `default` формат его допускает, сервер не читает).
   Пути — относительно `base`, латиницей, без `..`, только `.mp4` / `.jpg`. Описание полей — README design.
 - **Тесты:** `tests/test_app_media.py`, `TestMenuMedia` — формат 1 своим кодом (те же правила, что check.py; сам
   check.py из тестов не вызывается — он вне репозитория) и офлайн-аналог `--online`: каждый упомянутый файл лежит в
@@ -516,6 +602,9 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 - С 01.12 (`amerikano-poster`) — у «американо» `photo` переведён с `v5/amerikano-poster.jpg` на `v10/amerikano-poster.jpg`
   (последний кадр `v5/amerikano.mp4`, 1080×1920, 54 КБ; чашка видна целиком); `video` остаётся `v5/amerikano.mp4`,
   `dark` false (средняя яркость верхних 25 % кадра 0,73), `updated` 2026-12-01.
+- С 07.12 (`ai-pometka-0712`) — те же 33 позиции, 66 файлов переведены с `v5/` и `v10/` на `v11/` (те же файлы + XMP-метка
+  «создано ИИ»), у каждой записи `"ai": true` (признак «сделано ИИ»: `true` или поля нет; так же у `home`, у `default` сервер его не читает),
+  `dark` не менялись, `updated` 2026-12-07. Прежний список — `menu-media.json` до PR (пути `v5/`, `v10/`) — для отката.
 
 ### Правило: медиа не перезаписывать (06.11.2026)
 
@@ -526,9 +615,9 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 постоянном адресе.
 
 Сторож — `tests/test_app_media.py`, `TestAppMediaImmutable`: словарь `PINNED` (sha256, первые 16 hex) для каждого
-mp4/jpg под `media/app/` (сейчас 179 файлов: v1, v2, v3, v4, v5, v9, v10; v7 и v8 удалены 30.11, PR #85). Тест падает, если закреплённый файл изменился или пропал и если
+mp4/jpg под `media/app/` (сейчас 245 файлов: v1, v2, v3, v4, v5, v9, v10, v11; v7 и v8 удалены 30.11, PR #85). Тест падает, если закреплённый файл изменился или пропал и если
 в папке есть mp4/jpg без хэша — новый файл добавляем в `PINNED` в том же PR. Состав корня `media/app/` — `ROOT_LIST`
-(`v4/` дописана 09.11, `v5/` — 25.11, `v9/` — 30.11, `v10/` — 01.12; новая папка `v11/` — дописать туда).
+(`v4/` дописана 09.11, `v5/` — 25.11, `v9/` — 30.11, `v10/` — 01.12, `v11/` — 07.12; новая папка `v12/` — дописать туда).
 
 **Cloudflare Polish для `/media/app/*` — решение владельца, не трогаем.** Сейчас Polish пережимает обложки на лету
 (README design: `cf-polished: ok`, 90 335 → 62 980 байт), поэтому размер на сайте меньше, чем в репозитории, и кадр 0
@@ -625,3 +714,4 @@ mp4/jpg под `media/app/` (сейчас 179 файлов: v1, v2, v3, v4, v5, 
 | 2026-12-01 | `menu-media-v10` — ролики меню приложения в 2K: `/media/app/v10/`, 28 роликов 1440×2560, 48 к/с, зерно, CRF 20 (25 имён v9 из мастер-копий 2K дизайна байт в байт + 3 новых напитка: `marshmallow-flame`, `matcha-smores`, `hodzicha-vanil-kardamon` — последний перекодирован CRF 21, 21,56 → 13,10 МБ) и 28 обложек 1440×2560 (последний кадр мастера, без зерна); 11,29–19,43 МБ, 56 файлов, 395 899 709 байт; предел ролика v10 — 20 МБ (`MAX_BYTES_V10`, `MM_MAX`, check.py дизайна); `menu-media.json` = `menu-media.v10-draft.json` дизайна: 33 позиции, 66 файлов — 23 напитка `v9/` → `v10/`, + 3 новых (в iiko их ещё нет, названия временные — сверить с iiko после заведения); v1–v9 не тронуты | `menu-media-v10` | #86 | сдано, ждёт приёмки главным |
 | 2026-12-01 | `amerikano-poster` — новая обложка для «американо» (владелец 01.12: старая `v5/` — слишком крупный план, чашку не видно): `/media/app/v10/amerikano-poster.jpg` — последний кадр `v5/amerikano.mp4`, 1080×1920, 55 315 байт (~54 КБ), sha256 `a419e69cbc3625f9`, чашка видна целиком; в `menu-media.json` у «американо» `photo` → `v10/amerikano-poster.jpg` (`video` прежний `v5/amerikano.mp4`, `dark` false — яркость верха 0,73, `updated` 2026-12-01); `PINNED` 179, `POSTERS_V10` 29; v5 не тронут | `amerikano-poster` | — | сдано, ждёт приёмки главным |
 | 2026-12-03 | `podval-too` — строка с юрлицом приложения в подвале /, /kk/, /en/: «Приложение — ТОО «диси трейд» (DISI TREID, TOO)» (владелец 03.12 «да»: Google Pay вернул заявку — сайт должен быть связан с компанией). kk/en — ключ `page.footer_app` в tools/pages_i18n.json, генератор и kk_review пересобраны; JSON-LD не менялся (юрлиц в разметке нет). Тесты 362/0, вид проверен на 390 и 1100 px | `podval-too-0312` | — | главный kofe-app по поручению владельца |
+| 2026-12-07 | `ai-pometka-0712` — метка «создано ИИ» (решение владельца 07.12, закон РК «Об ИИ», ст. 21): `/media/app/v11/` — 33 ролика и 33 обложки из списка (копии `v5/`, `v10/`) с XMP DigitalSourceType = trainedAlgorithmicMedia без перекодирования (`tools/xmp_ai.py`), список на `v11/` и `"ai": true` у 33 записей; оферта приложения, редакция 07.12.2026 (владелец 07.12 «ок»): п. 4.6 об иллюстрациях ИИ на трёх языках — `legal/offer.html` / `.kk.html` / `.en.html` собраны `site/legal/publish.py` kofe-app (main 9c4e171) с реквизитами владельца, sha256 77697af7 / ec4b12b4 / 2aa83ae4; политика, контакты и `legal/style.css` не тронуты; тесты 366/0. Merge = выкладка, вливает главный | `ai-pometka-0712` | #89 | сдано, ждёт приёмки главным |
