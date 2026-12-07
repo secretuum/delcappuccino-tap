@@ -207,6 +207,136 @@
       "video": "v11/hodzicha-vanil-kardamon.mp4",
       "dark": false,
       "ai": true
+    },
+    "чай облепиха-мёд-апельсин": {
+      "photo": "v12/chai-oblepikha-med-apelsin-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "медовик": {
+      "photo": "v12/medovik-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай ассам": {
+      "photo": "v12/chai-assam-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай жасмин": {
+      "photo": "v12/chai-zhasmin-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай молочный улун": {
+      "photo": "v12/chai-molochnyi-ulun-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай по-казахски": {
+      "photo": "v12/chai-po-kazakhski-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай ташкентский": {
+      "photo": "v12/chai-tashkentskii-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай марокканский": {
+      "photo": "v12/chai-marokkanskii-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай груша-мята": {
+      "photo": "v12/chai-grusha-myata-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай имбирь-цитрус-мёд": {
+      "photo": "v12/chai-imbir-citrus-med-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай малина-розмарин-лимон": {
+      "photo": "v12/chai-malina-rozmarin-limon-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чай ананас-маракуйя-апельсин": {
+      "photo": "v12/chai-ananas-marakuiya-apelsin-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "горячий шоколад": {
+      "photo": "v12/goryachii-shokolad-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "глинтвейн яблочный": {
+      "photo": "v12/glintvein-yablochnyi-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "глинтвейн вишнёвый": {
+      "photo": "v12/glintvein-vishnevyi-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "глинтвейн апельсин-облепиха": {
+      "photo": "v12/glintvein-apelsin-oblepikha-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "картошка": {
+      "photo": "v12/kartoshka-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "маффин": {
+      "photo": "v12/maffin-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "молочная девочка": {
+      "photo": "v12/molochnaya-devochka-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "синнабон классический": {
+      "photo": "v12/sinnabon-klassicheskii-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "испанский чизкейк": {
+      "photo": "v12/ispanskii-chizkeik-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чизкейк по-казахски": {
+      "photo": "v12/chizkeik-po-kazakhski-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "сникерс": {
+      "photo": "v12/snikers-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "наполеон": {
+      "photo": "v12/napoleon-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "меренговый рулет": {
+      "photo": "v12/merengovyi-rulet-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "фисташка-малина": {
+      "photo": "v12/fistashka-malina-poster.jpg",
+      "dark": false,
+      "ai": true
     }
   }
 }
