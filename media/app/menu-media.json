@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-07",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -11,169 +11,202 @@
   "default": null,
   "items": {
     "эспрессо": {
-      "photo": "v5/espresso-poster.jpg",
-      "video": "v5/espresso.mp4",
-      "dark": true
+      "photo": "v11/espresso-poster.jpg",
+      "video": "v11/espresso.mp4",
+      "dark": true,
+      "ai": true
     },
     "эспрессо двойной": {
-      "photo": "v5/doppio-poster.jpg",
-      "video": "v5/doppio.mp4",
-      "dark": true
+      "photo": "v11/doppio-poster.jpg",
+      "video": "v11/doppio.mp4",
+      "dark": true,
+      "ai": true
     },
     "американо": {
-      "photo": "v10/amerikano-poster.jpg",
-      "video": "v5/amerikano.mp4",
-      "dark": false
+      "photo": "v11/amerikano-poster.jpg",
+      "video": "v11/amerikano.mp4",
+      "dark": false,
+      "ai": true
     },
     "латте": {
-      "photo": "v5/latte-steklo-poster.jpg",
-      "video": "v5/latte-steklo.mp4",
-      "dark": true
+      "photo": "v11/latte-steklo-poster.jpg",
+      "video": "v11/latte-steklo.mp4",
+      "dark": true,
+      "ai": true
     },
     "ходзича банан": {
-      "photo": "v5/neizvestnyi-poster.jpg",
-      "video": "v5/neizvestnyi.mp4",
-      "dark": false
+      "photo": "v11/neizvestnyi-poster.jpg",
+      "video": "v11/neizvestnyi.mp4",
+      "dark": false,
+      "ai": true
     },
     "тыквенная матча": {
-      "photo": "v5/speshl-poster.jpg",
-      "video": "v5/speshl.mp4",
-      "dark": false
+      "photo": "v11/speshl-poster.jpg",
+      "video": "v11/speshl.mp4",
+      "dark": false,
+      "ai": true
     },
     "кофейный глинтвейн": {
-      "photo": "v5/kofeinyi-glintvein-poster.jpg",
-      "video": "v5/kofeinyi-glintvein.mp4",
-      "dark": false
+      "photo": "v11/kofeinyi-glintvein-poster.jpg",
+      "video": "v11/kofeinyi-glintvein.mp4",
+      "dark": false,
+      "ai": true
     },
     "капучино": {
-      "photo": "v10/kapuchino-poster.jpg",
-      "video": "v10/kapuchino.mp4",
-      "dark": false
+      "photo": "v11/kapuchino-poster.jpg",
+      "video": "v11/kapuchino.mp4",
+      "dark": false,
+      "ai": true
     },
     "флэт уайт": {
-      "photo": "v10/flat-uayt-poster.jpg",
-      "video": "v10/flat-uayt.mp4",
-      "dark": false
+      "photo": "v11/flat-uayt-poster.jpg",
+      "video": "v11/flat-uayt.mp4",
+      "dark": false,
+      "ai": true
     },
     "раф классический": {
-      "photo": "v10/raf-klassicheskii-poster.jpg",
-      "video": "v10/raf-klassicheskii.mp4",
-      "dark": false
+      "photo": "v11/raf-klassicheskii-poster.jpg",
+      "video": "v11/raf-klassicheskii.mp4",
+      "dark": false,
+      "ai": true
     },
     "раф медовый": {
-      "photo": "v10/raf-medovyi-poster.jpg",
-      "video": "v10/raf-medovyi.mp4",
-      "dark": false
+      "photo": "v11/raf-medovyi-poster.jpg",
+      "video": "v11/raf-medovyi.mp4",
+      "dark": false,
+      "ai": true
     },
     "раф солёная карамель": {
-      "photo": "v10/raf-solenaya-karamel-poster.jpg",
-      "video": "v10/raf-solenaya-karamel.mp4",
-      "dark": false
+      "photo": "v11/raf-solenaya-karamel-poster.jpg",
+      "video": "v11/raf-solenaya-karamel.mp4",
+      "dark": false,
+      "ai": true
     },
     "моккачино": {
-      "photo": "v10/mokkachino-poster.jpg",
-      "video": "v10/mokkachino.mp4",
-      "dark": false
+      "photo": "v11/mokkachino-poster.jpg",
+      "video": "v11/mokkachino.mp4",
+      "dark": false,
+      "ai": true
     },
     "латте печенье": {
-      "photo": "v10/latte-pechenye-poster.jpg",
-      "video": "v10/latte-pechenye.mp4",
-      "dark": false
+      "photo": "v11/latte-pechenye-poster.jpg",
+      "video": "v11/latte-pechenye.mp4",
+      "dark": false,
+      "ai": true
     },
     "батч брю": {
-      "photo": "v10/batch-bryu-poster.jpg",
-      "video": "v10/batch-bryu.mp4",
-      "dark": true
+      "photo": "v11/batch-bryu-poster.jpg",
+      "video": "v11/batch-bryu.mp4",
+      "dark": true,
+      "ai": true
     },
     "пуровер v60": {
-      "photo": "v10/purover-v60-poster.jpg",
-      "video": "v10/purover-v60.mp4",
-      "dark": true
+      "photo": "v11/purover-v60-poster.jpg",
+      "video": "v11/purover-v60.mp4",
+      "dark": true,
+      "ai": true
     },
     "айс американо": {
-      "photo": "v10/ays-amerikano-poster.jpg",
-      "video": "v10/ays-amerikano.mp4",
-      "dark": true
+      "photo": "v11/ays-amerikano-poster.jpg",
+      "video": "v11/ays-amerikano.mp4",
+      "dark": true,
+      "ai": true
     },
     "айс латте": {
-      "photo": "v10/ays-latte-poster.jpg",
-      "video": "v10/ays-latte.mp4",
-      "dark": false
+      "photo": "v11/ays-latte-poster.jpg",
+      "video": "v11/ays-latte.mp4",
+      "dark": false,
+      "ai": true
     },
     "айс капучино": {
-      "photo": "v10/ays-kapuchino-v2-poster.jpg",
-      "video": "v10/ays-kapuchino-v2.mp4",
-      "dark": false
+      "photo": "v11/ays-kapuchino-v2-poster.jpg",
+      "video": "v11/ays-kapuchino-v2.mp4",
+      "dark": false,
+      "ai": true
     },
     "колд-брю": {
-      "photo": "v10/kold-bryu-poster.jpg",
-      "video": "v10/kold-bryu.mp4",
-      "dark": true
+      "photo": "v11/kold-bryu-poster.jpg",
+      "video": "v11/kold-bryu.mp4",
+      "dark": true,
+      "ai": true
     },
     "фраппучино": {
-      "photo": "v10/frappuchino-poster.jpg",
-      "video": "v10/frappuchino.mp4",
-      "dark": false
+      "photo": "v11/frappuchino-poster.jpg",
+      "video": "v11/frappuchino.mp4",
+      "dark": false,
+      "ai": true
     },
     "эспрессо-тоник": {
-      "photo": "v10/espresso-tonik-poster.jpg",
-      "video": "v10/espresso-tonik.mp4",
-      "dark": true
+      "photo": "v11/espresso-tonik-poster.jpg",
+      "video": "v11/espresso-tonik.mp4",
+      "dark": true,
+      "ai": true
     },
     "бамбл кофе": {
-      "photo": "v10/bambl-kofe-poster.jpg",
-      "video": "v10/bambl-kofe.mp4",
-      "dark": false
+      "photo": "v11/bambl-kofe-poster.jpg",
+      "video": "v11/bambl-kofe.mp4",
+      "dark": false,
+      "ai": true
     },
     "матча латте": {
-      "photo": "v10/matcha-latte-400-poster.jpg",
-      "video": "v10/matcha-latte-400.mp4",
-      "dark": false
+      "photo": "v11/matcha-latte-400-poster.jpg",
+      "video": "v11/matcha-latte-400.mp4",
+      "dark": false,
+      "ai": true
     },
     "айс матча малина тоник": {
-      "photo": "v10/ays-matcha-malina-tonik-poster.jpg",
-      "video": "v10/ays-matcha-malina-tonik.mp4",
-      "dark": true
+      "photo": "v11/ays-matcha-malina-tonik-poster.jpg",
+      "video": "v11/ays-matcha-malina-tonik.mp4",
+      "dark": true,
+      "ai": true
     },
     "матча пломбир": {
-      "photo": "v10/matcha-plombir-poster.jpg",
-      "video": "v10/matcha-plombir.mp4",
-      "dark": false
+      "photo": "v11/matcha-plombir-poster.jpg",
+      "video": "v11/matcha-plombir.mp4",
+      "dark": false,
+      "ai": true
     },
     "айс клубничный капучино": {
-      "photo": "v10/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg",
-      "video": "v10/ays-klubnichnyi-kapuchino-v2-sifon.mp4",
-      "dark": false
+      "photo": "v11/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg",
+      "video": "v11/ays-klubnichnyi-kapuchino-v2-sifon.mp4",
+      "dark": false,
+      "ai": true
     },
     "киви тоник": {
-      "photo": "v10/kiwi-tonik-poster.jpg",
-      "video": "v10/kiwi-tonik.mp4",
-      "dark": true
+      "photo": "v11/kiwi-tonik-poster.jpg",
+      "video": "v11/kiwi-tonik.mp4",
+      "dark": true,
+      "ai": true
     },
     "ginger тоник": {
-      "photo": "v10/ginger-tonik-poster.jpg",
-      "video": "v10/ginger-tonik.mp4",
-      "dark": false
+      "photo": "v11/ginger-tonik-poster.jpg",
+      "video": "v11/ginger-tonik.mp4",
+      "dark": false,
+      "ai": true
     },
     "ice cream cola": {
-      "photo": "v10/ice-cream-cola-poster.jpg",
-      "video": "v10/ice-cream-cola.mp4",
-      "dark": true
+      "photo": "v11/ice-cream-cola-poster.jpg",
+      "video": "v11/ice-cream-cola.mp4",
+      "dark": true,
+      "ai": true
     },
     "marshmallow flame": {
-      "photo": "v10/marshmallow-flame-poster.jpg",
-      "video": "v10/marshmallow-flame.mp4",
-      "dark": false
+      "photo": "v11/marshmallow-flame-poster.jpg",
+      "video": "v11/marshmallow-flame.mp4",
+      "dark": false,
+      "ai": true
     },
     "matcha s'mores": {
-      "photo": "v10/matcha-smores-poster.jpg",
-      "video": "v10/matcha-smores.mp4",
-      "dark": false
+      "photo": "v11/matcha-smores-poster.jpg",
+      "video": "v11/matcha-smores.mp4",
+      "dark": false,
+      "ai": true
     },
     "ходзича ваниль кардамон": {
-      "photo": "v10/hodzicha-vanil-kardamon-poster.jpg",
-      "video": "v10/hodzicha-vanil-kardamon.mp4",
-      "dark": false
+      "photo": "v11/hodzicha-vanil-kardamon-poster.jpg",
+      "video": "v11/hodzicha-vanil-kardamon.mp4",
+      "dark": false,
+      "ai": true
     }
   }
 }

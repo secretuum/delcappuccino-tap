@@ -28,6 +28,11 @@ v10 (01.12.2026): те же 25 роликов в 2K — 1440×2560, 48 к/с, т
 Своя папка /media/app/v10/, 28 роликов + 28 обложек 1440×2560 (последний кадр мастера, без зерна) + обложка
 amerikano-poster.jpg 1080×1920 (последний кадр v5/amerikano.mp4 — обложка v5 была слишком крупным планом). Свой предел
 MAX_BYTES_V10 = 20 МБ на ролик (2K тяжелее: до 19,43 МБ); MM_MAX и check.py дизайна — тот же предел. v1–v9 не трогаем.
+v11 (07.12.2026, задача ai-pometka-0712 kofe-app): все фото и ролики меню сделаны ИИ (решение владельца 07.12; закон РК
+«Об ИИ», ст. 21 — машиночитаемая пометка). В /media/app/v11/ — 33 ролика и 33 обложки из списка (v5/ и v10/) с меткой XMP
+Iptc4xmpExt:DigitalSourceType = trainedAlgorithmicMedia (tools/xmp_ai.py, без перекодирования: JPEG — сегмент APP1, MP4 —
+блок uuid XMP в конце файла, байты исходника — целиком в начале); в menu-media.json у записей — «ai»: true (по нему
+приложение ставит видимую пометку «AI»). Предел — как у v10. v1–v10 не трогаем.
 menu-media.json (06.11.2026, задача M3 kofe-app «медиа приложения без iiko»): список «позиция меню → фото / ролик» в корне
 /media/app/, байт в байт из ~/kofe-design-export/media/menu-media/. Адрес постоянный, содержимое меняется — его будет читать
 сервер kofe-app. Формат 1 проверяется здесь своим кодом (как check.py «дизайна», он лежит вне репозитория и из тестов не
@@ -36,7 +41,7 @@ menu-media.json (06.11.2026, задача M3 kofe-app «медиа прилож�
 получает новое имя или папку v4/ (иначе телефоны и Cloudflare показывают старое). Сторож — PINNED (sha256 каждого файла).
 JSON (menu-media.json, v3/manifest.json) не закрепляем: адрес постоянный, содержимое меняется.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
-import collections, hashlib, json, os, re, struct, unittest
+import collections, hashlib, json, os, re, struct, sys, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, 'media', 'app')
@@ -85,8 +90,18 @@ FILES_V10 = sorted(FILES_V9 + ['hodzicha-vanil-kardamon.mp4', 'marshmallow-flame
 # 29 обложек: 28 к роликам v10 + amerikano-poster.jpg (последний кадр v5/amerikano.mp4, 1080×1920, 01.12)
 POSTERS_V10 = sorted([f[:-4] + '-poster.jpg' for f in FILES_V10] + ['amerikano-poster.jpg'])
 MAX_BYTES_V10 = 20_000_000       # байт: ролик v10 (2K) до ~20 МБ (решение 01.12; сейчас 11,29–19,43 МБ)
+V11 = os.path.join(APP, 'v11')
+# 33 ролика и 33 обложки из списка (07.12) — копии v5/ и v10/ с XMP «создано ИИ» (tools/xmp_ai.py)
+FILES_V11 = ['amerikano.mp4', 'ays-amerikano.mp4', 'ays-kapuchino-v2.mp4', 'ays-klubnichnyi-kapuchino-v2-sifon.mp4', 'ays-latte.mp4',
+             'ays-matcha-malina-tonik.mp4', 'bambl-kofe.mp4', 'batch-bryu.mp4', 'doppio.mp4', 'espresso-tonik.mp4',
+             'espresso.mp4', 'flat-uayt.mp4', 'frappuchino.mp4', 'ginger-tonik.mp4', 'hodzicha-vanil-kardamon.mp4',
+             'ice-cream-cola.mp4', 'kapuchino.mp4', 'kiwi-tonik.mp4', 'kofeinyi-glintvein.mp4', 'kold-bryu.mp4',
+             'latte-pechenye.mp4', 'latte-steklo.mp4', 'marshmallow-flame.mp4', 'matcha-latte-400.mp4', 'matcha-plombir.mp4',
+             'matcha-smores.mp4', 'mokkachino.mp4', 'neizvestnyi.mp4', 'purover-v60.mp4', 'raf-klassicheskii.mp4',
+             'raf-medovyi.mp4', 'raf-solenaya-karamel.mp4', 'speshl.mp4']
+POSTERS_V11 = [f[:-4] + '-poster.jpg' for f in FILES_V11]
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
-ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10']   # состав корня media/app/ (новая папка v11/ — дописать сюда)
+ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11']   # состав корня media/app/ (новая папка v12/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
 MM_BASE = 'https://tap.delcappuccino.kz/media/app/'
 MM_PATH = re.compile(r'^[a-z0-9][a-z0-9/_-]*\.(mp4|jpg)$')    # относительный путь латиницей, без «..», без пробелов
@@ -274,7 +289,76 @@ PINNED = {
     'v10/raf-medovyi-poster.jpg': 'cb86ae3d09505d43',
     'v10/raf-solenaya-karamel.mp4': 'cbdefc71043c0c32',
     'v10/raf-solenaya-karamel-poster.jpg': '13b5a13b04f41d32',
+    'v11/amerikano-poster.jpg': '506ff819c0ae99eb',
+    'v11/amerikano.mp4': '32a682c5dbd46e4c',
+    'v11/ays-amerikano-poster.jpg': 'd067642639cbf863',
+    'v11/ays-amerikano.mp4': '3f9e80eb1216136d',
+    'v11/ays-kapuchino-v2-poster.jpg': 'e41800d6981bdde0',
+    'v11/ays-kapuchino-v2.mp4': 'b4b2bc5103d5fbfa',
+    'v11/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg': 'd5a2a291d84243ab',
+    'v11/ays-klubnichnyi-kapuchino-v2-sifon.mp4': '8b5be61305c22dca',
+    'v11/ays-latte-poster.jpg': 'b6a9194c8789779b',
+    'v11/ays-latte.mp4': '18bc07669e0992b7',
+    'v11/ays-matcha-malina-tonik-poster.jpg': '8360b2165b1c2f8b',
+    'v11/ays-matcha-malina-tonik.mp4': '72e76e0621348b41',
+    'v11/bambl-kofe-poster.jpg': '02fe08d4b36ba9b5',
+    'v11/bambl-kofe.mp4': '3804cad365f3c273',
+    'v11/batch-bryu-poster.jpg': '732c1f7c00861b7e',
+    'v11/batch-bryu.mp4': '0d2e728dc2cb5376',
+    'v11/doppio-poster.jpg': '97264a7f534f7d7e',
+    'v11/doppio.mp4': '5c53be09ec4eff30',
+    'v11/espresso-poster.jpg': '84c19109de8f81bc',
+    'v11/espresso-tonik-poster.jpg': '944458709f1c3568',
+    'v11/espresso-tonik.mp4': 'dc66c5fbabe81e86',
+    'v11/espresso.mp4': 'b81c75427755b1df',
+    'v11/flat-uayt-poster.jpg': '676af44d32b9cddb',
+    'v11/flat-uayt.mp4': 'beec9209f8e76ab3',
+    'v11/frappuchino-poster.jpg': '639b6e7b349557f1',
+    'v11/frappuchino.mp4': '0c1f640598d9c00c',
+    'v11/ginger-tonik-poster.jpg': 'b74181e002152b50',
+    'v11/ginger-tonik.mp4': 'ec13f143b15a1a98',
+    'v11/hodzicha-vanil-kardamon-poster.jpg': '3aaee8f58220d892',
+    'v11/hodzicha-vanil-kardamon.mp4': 'b9582dc15e77ef9f',
+    'v11/ice-cream-cola-poster.jpg': '24e7f722f267dbe5',
+    'v11/ice-cream-cola.mp4': '838f5593e1d7cbfa',
+    'v11/kapuchino-poster.jpg': 'b53880db684fea40',
+    'v11/kapuchino.mp4': '81e5d538a879e9b8',
+    'v11/kiwi-tonik-poster.jpg': '8c62da2b4b07cf2c',
+    'v11/kiwi-tonik.mp4': 'e5aebcfba6dacde6',
+    'v11/kofeinyi-glintvein-poster.jpg': 'b85b80bc63beccfc',
+    'v11/kofeinyi-glintvein.mp4': '9a2c90bb8be9fdc2',
+    'v11/kold-bryu-poster.jpg': '68ddfeb55dca3363',
+    'v11/kold-bryu.mp4': '773d880e8a669d4c',
+    'v11/latte-pechenye-poster.jpg': '0c75d50134aeb18b',
+    'v11/latte-pechenye.mp4': 'cdfd657cbcae0c41',
+    'v11/latte-steklo-poster.jpg': '8058cc27e4f45911',
+    'v11/latte-steklo.mp4': '601b707ab817d2a0',
+    'v11/marshmallow-flame-poster.jpg': '6883b0ad98c101e0',
+    'v11/marshmallow-flame.mp4': '301f4cc674b9bbed',
+    'v11/matcha-latte-400-poster.jpg': '0d31f391a2569d0c',
+    'v11/matcha-latte-400.mp4': 'c8c0bd33e0f71f34',
+    'v11/matcha-plombir-poster.jpg': '0413de2c82593ef6',
+    'v11/matcha-plombir.mp4': 'e9c0bb33fa8ff24f',
+    'v11/matcha-smores-poster.jpg': '448de173b84f9c59',
+    'v11/matcha-smores.mp4': '52c83a71506ba626',
+    'v11/mokkachino-poster.jpg': '0c839adb7186dbdd',
+    'v11/mokkachino.mp4': '462f344390310f28',
+    'v11/neizvestnyi-poster.jpg': '1086a445e690abe1',
+    'v11/neizvestnyi.mp4': 'ddbda38011afbbce',
+    'v11/purover-v60-poster.jpg': 'aa13e3e0036f6b8c',
+    'v11/purover-v60.mp4': '695ef62ecbe529c5',
+    'v11/raf-klassicheskii-poster.jpg': '2770c2a79a186bf2',
+    'v11/raf-klassicheskii.mp4': 'fb4d2dc93e77f570',
+    'v11/raf-medovyi-poster.jpg': 'e0c06fd940b8e632',
+    'v11/raf-medovyi.mp4': '28e31fb6fe408c82',
+    'v11/raf-solenaya-karamel-poster.jpg': 'bf73ca5ef2a8f9d8',
+    'v11/raf-solenaya-karamel.mp4': '533675cdf2d942a7',
+    'v11/speshl-poster.jpg': '456bdad755a1a4f3',
+    'v11/speshl.mp4': '722978c5e0b3d273',
 }
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import xmp_ai  # noqa: E402  — метка «создано ИИ» в файлах (v11)
+
 REF = r'media/app'               # подпапки media/app/v2/, v3/, v4/ ловит тот же шаблон
 SKIP_DIRS = {'tests', 'docs', 'media', 'node_modules', '__pycache__'}   # не страницы сайта (docs описывает адреса)
 SKIP_FILES = {'sw.js'}           # service worker сам называет /media/app/ — чтобы их пропускать (проверка ниже)
@@ -322,6 +406,11 @@ def menu_media_errors(doc):
         if not isinstance(v, bool):
             errors.append('%s.dark: нужно true или false' % where)
 
+    def ai(where, m):
+        # «ai»: true — фото и ролик записи созданы ИИ (07.12); иначе поля нет
+        if 'ai' in m and m['ai'] is not True:
+            errors.append('%s.ai: только true (создано ИИ) или поля нет' % where)
+
     if not isinstance(doc, dict):
         return ['корень: нужен объект'], []
     if doc.get('format') != 1:
@@ -341,6 +430,7 @@ def menu_media_errors(doc):
             errors.append('home: без home.video нужен home.drink — иначе главная пустая')
         path('home.poster', home.get('poster'), 'jpg', need=False)
         dark('home', home.get('dark'))
+        ai('home', home)
         if home.get('drink') is not None and not isinstance(home.get('drink'), str):
             errors.append('home.drink: название напитка строкой или null')
     default = doc.get('default')
@@ -350,6 +440,7 @@ def menu_media_errors(doc):
         else:
             path('default.video', default.get('video'), 'mp4')
             dark('default', default.get('dark'))
+            ai('default', default)
     items = doc.get('items')
     if not isinstance(items, dict) or not items:
         errors.append('items: нужен непустой объект «название → медиа»')
@@ -366,7 +457,8 @@ def menu_media_errors(doc):
         path('items «%s».photo' % name, m.get('photo'), 'jpg', need=False)
         path('items «%s».video' % name, m.get('video'), 'mp4', need=False)
         dark('items «%s»' % name, m.get('dark'))
-        extra = set(m) - {'photo', 'video', 'dark'}
+        ai('items «%s»' % name, m)
+        extra = set(m) - {'photo', 'video', 'dark', 'ai'}
         if extra:
             errors.append('items «%s»: лишние поля %s' % (name, sorted(extra)))
     hd = home.get('drink')
@@ -507,6 +599,34 @@ class TestAppMediaFiles(unittest.TestCase):
             self.assertGreater(len(data), 10 * 1024, 'media/app/v10/%s подозрительно мала' % f)
             self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v10/%s: %d байт > ~500 КБ' % (f, len(data)))
 
+    def test_v11_present_marked_ai(self):
+        # v11 — копии файлов списка с XMP DigitalSourceType = trainedAlgorithmicMedia (машиночитаемая пометка ИИ, 07.12)
+        self.assertEqual(sorted(os.listdir(V11)), sorted(FILES_V11 + POSTERS_V11), 'media/app/v11/: только 33 ролика и 33 обложки')
+        for f in FILES_V11 + POSTERS_V11:
+            with open(os.path.join(V11, f), 'rb') as fh:
+                data = fh.read()
+            self.assertEqual(xmp_ai.source_type(data), xmp_ai.SOURCE_TYPE, 'media/app/v11/%s: нет XMP-метки «создано ИИ»' % f)
+            if f.endswith('.mp4'):
+                self.assertGreater(len(data), 100 * 1024, 'media/app/v11/%s подозрительно мал' % f)
+                self.assertLessEqual(len(data), MAX_BYTES_V10, 'media/app/v11/%s: %d байт > ~20 МБ' % (f, len(data)))
+            else:
+                self.assertTrue(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), 'media/app/v11/%s: не JPEG или обрезан' % f)
+                self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v11/%s: %d байт > ~500 КБ' % (f, len(data)))
+
+    def test_xmp_tool(self):
+        # метка дописывается без порчи: JPEG — после SOI, MP4 — блоком в конец (moov до mdat остаётся); второй раз — отказ
+        jpeg = b'\xff\xd8\xff\xdb\x00\x04\x00\x00\xff\xd9'
+        box = lambda kind, body: struct.pack('>I', 8 + len(body)) + kind + body
+        mp4 = box(b'ftyp', b'isom') + box(b'moov', b'x' * 8) + box(b'mdat', b'y' * 16)
+        for raw in (jpeg, mp4):
+            self.assertIsNone(xmp_ai.source_type(raw))
+            out = xmp_ai.stamp(raw)
+            self.assertEqual(xmp_ai.source_type(out), xmp_ai.SOURCE_TYPE)
+            self.assertRaises(ValueError, xmp_ai.stamp, out)
+        self.assertTrue(xmp_ai.stamp(mp4).startswith(mp4))
+        self.assertEqual([k for k, _, _ in atoms(xmp_ai.stamp(mp4))], ['ftyp', 'moov', 'mdat', 'uuid'])
+        self.assertRaises(ValueError, xmp_ai.stamp, box(b'ftyp', b'isom') + struct.pack('>I', 0) + b'mdat' + b'y' * 16)
+
     def test_v3_manifest(self):
         self.check_public_manifest(V3, 'v3', FILES_V3, LICENSE_V3)
 
@@ -515,7 +635,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_mp4_faststart_video_only(self):
         # moov до mdat (+faststart: iPhone начинает играть, не дожидаясь конца файла); дорожка видео есть, звука нет
-        for f in FILES + ['v2/' + x for x in FILES_V2] + ['v3/' + x for x in FILES_V3] + ['v4/' + x for x in FILES_V4] + ['v5/' + x for x in FILES_V5] + ['v9/' + x for x in FILES_V9] + ['v10/' + x for x in FILES_V10]:
+        for f in FILES + ['v2/' + x for x in FILES_V2] + ['v3/' + x for x in FILES_V3] + ['v4/' + x for x in FILES_V4] + ['v5/' + x for x in FILES_V5] + ['v9/' + x for x in FILES_V9] + ['v10/' + x for x in FILES_V10] + ['v11/' + x for x in FILES_V11]:
             with open(os.path.join(APP, f), 'rb') as fh:
                 data = fh.read()
             top = atoms(data)
@@ -532,7 +652,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_root_listing(self):
         self.assertEqual(sorted(os.listdir(APP)), sorted(ROOT_LIST),
-                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/, v10/ (новая папка v11/ — дописать в ROOT_LIST)')
+                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v11/ (новая папка v12/ — дописать в ROOT_LIST)')
 
 
 class TestAppMediaImmutable(unittest.TestCase):
@@ -597,6 +717,17 @@ class TestMenuMedia(unittest.TestCase):
                 self.assertEqual(head[4:8], b'ftyp', '%s: не MP4' % f)
             self.assertLessEqual(os.path.getsize(p), MM_MAX[ext], '%s: больше, чем пропустит check.py' % f)
 
+    def test_ai_flag_matches_files(self):
+        # «ai»: true у записи — и в её файлах XMP-метка «создано ИИ» (видимая пометка в приложении и машиночитаемая совпадают)
+        doc = self.doc()
+        for name, m in doc['items'].items():
+            if m.get('ai') is True:
+                for key in ('photo', 'video'):
+                    if m.get(key):
+                        with open(os.path.join(APP, *m[key].split('/')), 'rb') as fh:
+                            self.assertEqual(xmp_ai.source_type(fh.read()), xmp_ai.SOURCE_TYPE,
+                                             '«%s»: ai true, а в %s нет XMP-метки' % (name, m[key]))
+
     def test_checker_catches_errors(self):
         # своя проверка не пустая: каждая порча находится
         good = self.doc()
@@ -618,6 +749,7 @@ class TestMenuMedia(unittest.TestCase):
             ('jpg вместо mp4', lambda d: d.update(default={'video': 'v3/latte-poster.jpg', 'dark': False})),
             ('dark строкой', lambda d: d['items'][name].update(dark='true')),
             ('лишнее поле', lambda d: d['items'][name].update(url='x')),
+            ('ai не true', lambda d: d['items'][name].update(ai='да')),
             ('запись без photo и video', lambda d: d['items'].update({name: {'dark': False}})),
             ('повтор после нормализации', lambda d: d['items'].update({name.upper(): d['items'][name]})),
             ('home.drink без записи', lambda d: d['home'].update(drink='нет такого')),
@@ -757,6 +889,24 @@ class TestAppMediaHidden(unittest.TestCase):
         self.assertEqual(sorted(rows), sorted(FILES_V10 + POSTERS_V10), 'таблица v10: по строке на каждый файл папки')
         for name, line in rows.items():
             self.assertIn('свой ролик владельца', line, 'v10/%s: в таблице нет отметки «свой ролик владельца»' % name)
+
+    def test_documented_v11(self):
+        # таблица v11 — по строке на файл; у каждой — откуда копия; метка XMP и признак «ai» описаны
+        doc = read('docs', 'COORDINATION.md')
+        self.assertIn('### v11 — `/media/app/v11/` (07.12.2026)', doc, 'подраздел v11 в docs/COORDINATION.md')
+        sec = doc[doc.index('### v11 — `/media/app/v11/`'):]
+        self.assertIn('trainedAlgorithmicMedia', sec, 'v11: XMP-метка не описана')
+        self.assertIn('tools/xmp_ai.py', sec, 'v11: инструмент метки не описан')
+        self.assertIn('"ai": true', sec, 'v11: признак в списке не описан')
+        rows = {}
+        for line in doc.splitlines():
+            m = re.match(r'\| `/media/app/v11/([^`]+)` \|', line)
+            if m:
+                self.assertNotIn(m.group(1), rows, 'v11/%s описан в таблице дважды' % m.group(1))
+                rows[m.group(1)] = line
+        self.assertEqual(sorted(rows), sorted(FILES_V11 + POSTERS_V11), 'таблица v11: по строке на каждый файл папки')
+        for name, line in rows.items():
+            self.assertIn('создано ИИ', line, 'v11/%s: в таблице нет отметки «создано ИИ»' % name)
 
 
 if __name__ == '__main__':
