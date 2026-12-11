@@ -21,7 +21,7 @@
 </nav>
 <main>
 <h1>Privacy Policy</h1>
-<p class="edition">of the del Cappuccino app. Version of 08.12.2026.</p>
+<p class="edition">of the del Cappuccino app. Version of 11.12.2026.</p>
 <p class="notice">This translation is provided for convenience. In case of any discrepancy, the Russian text prevails.</p>
 <p>This policy explains what personal data of guests we collect, why, where we store it and how a guest can manage it. The policy is drawn up under the Law of the Republic of Kazakhstan No. 94-V of 21 May 2013 “On Personal Data and Their Protection” (the “Law”).</p>
 
@@ -31,15 +31,15 @@
 <h2 id="kakie">2. What data we collect</h2>
 <ul>
   <li><b>Mobile phone number</b> — to sign in to the App, to hand over orders and to contact the guest about an order.</li>
-  <li><b>Number confirmation data</b> — the number is confirmed via WhatsApp or Telegram (the available methods are shown on the sign-in screen). When signing in via WhatsApp — the number from which the guest sent us the message with a one-time code, and the time it was sent. When signing in via Telegram — the phone number the guest shared with the bot, the time and the Telegram user ID in hashed form (an irreversible transformation). We do not store the profile name or other information the messenger sends along with the message. This data is needed only to make sure the number belongs to the guest.</li>
+  <li><b>Number confirmation data</b> — the number is confirmed via WhatsApp or Telegram (the available methods are shown on the sign-in screen). When signing in via WhatsApp — the number from which the guest sent us the message with a one-time code, and the time it was sent. When signing in via Telegram, there are two methods: through our bot (the phone number the guest shared with the bot, the time and the Telegram user ID in hashed form — an irreversible transformation) or via the “Sign in with Telegram” button (Telegram passes the phone number after the guest’s permission). We do not store the Telegram profile (name, username, messages) or other information the messenger sends during sign-in. This data is needed only to make sure the number belongs to the guest.</li>
   <li><b>Name</b> — optional, to address the guest in the App and at the coffee shop when handing over the order.</li>
   <li><b>Order and subscription history</b> — what was ordered, at which coffee shop, when, the amount, the payment status and the remaining subscription cups.</li>
   <li><b>Order comment</b> — optional: a short note with the order (up to 140 characters), for example a request about the drink. It is sent to the coffee shop together with the order.</li>
-  <li><b>Payment information from the bank</b> — the amount, the payment status, its reference at the bank and, if the bank provides them, the masked card number (for example, the first 6 and last 4 digits) and the card type. We do not receive or store the full card number, expiry date or CVV/CVC, and if the guest paid by card in the App, for one-tap payments we keep a card reference issued by the bank and the last 4 digits of the card number, in encrypted form; they are deleted with the button in the profile and together with the account.</li>
-  <li><b>Technical data</b> — a device identifier created by the App (to protect sign-in), the IP address, server error logs, App crash reports and, if the guest allowed notifications, the device token for push notifications (section 6). They are needed for the App to work and to be secure.</li>
+  <li><b>Payment information from the payment provider and bank</b> — the amount, the payment status, its reference and, if provided, the masked card number (for example, the first 6 and last 4 digits) and the card type. We do not receive or store the full card number, expiry date or CVV/CVC, and if the guest paid by card in the App, for one-tap payments we keep a card reference issued by the payment provider and the last 4 digits of the card number, in encrypted form; they are deleted with the button in the profile and together with the account.</li>
+  <li><b>Technical data</b> — a device identifier created by the App (to protect sign-in), the IP address, server error logs, App crash reports and, if the guest allowed notifications, the device token for push notifications (section 6). In addition, the App sends depersonalised usage statistics to our server — order-step events: screen opened (menu, drink, cart, checkout, payment, order), coffee shop, time, App version, platform (Android / iOS) and a random installation identifier not linked to the phone number or account; the statistics are kept for 90 days and then deleted. This data is needed for the App to work and stay secure, as well as for analytics and improving the App.</li>
 </ul>
 <h3>Phone location</h3>
-<p>With the guest’s permission, the App determines the phone’s approximate location — only while the App is in use — to show the nearest coffee shop. Distances to coffee shops are calculated on the phone itself: we do not receive the coordinates, they are not sent to our server or to third parties and are not stored anywhere. The guest may decline the permission — the coffee shop can be chosen manually — and may withdraw it at any time in the phone settings.</p>
+<p>With the guest’s permission, the App determines the phone’s approximate location — only while the App is in use — to show the nearest coffee shop. Distances to coffee shops are calculated on the phone itself: we do not receive the coordinates — they do not leave the phone, are not sent to our server or to third parties and are not stored anywhere. Our server receives only the selected coffee shop — the App may select it automatically as the nearest one; this coffee shop is also included in the depersonalised usage statistics. The guest may decline the permission — the coffee shop can be chosen manually — and may withdraw it at any time in the phone settings.</p>
 <h3>What we do not collect</h3>
 <p>We do not receive or read the guest’s other chats or their WhatsApp and Telegram contacts. We do not request phone contacts, photos, identity document details or the IIN. If new data is needed in the future, we will update this policy and, where the Law requires, ask for separate consent.</p>
 
@@ -50,7 +50,8 @@
   <li>accepting payments, refunds, keeping track of subscriptions and deducting cups;</li>
   <li>responding to guests’ enquiries;</li>
   <li>complying with legal requirements (accounting and tax records);</li>
-  <li>fraud prevention and keeping the App running.</li>
+  <li>fraud prevention and keeping the App running;</li>
+  <li>analytics and improving the App.</li>
 </ul>
 <p>We do not send advertising messages without the guest’s separate consent.</p>
 
@@ -65,12 +66,13 @@
 <ul>
   <li><b>the coffee shops’ accounting system (iiko)</b> — each order: items, coffee shop, pickup time, amount, payment method (card or subscription), the guest’s phone number, name, if provided, and the guest’s comment on the order, if any — for handing over the order. In the order the guest is passed as a one-time guest. iiko keeps the orders received as sales records of the coffee shop;</li>
   <li><b>the iiko loyalty system (iikoCard)</b> — every guest who signs in to the App is registered there as a guest: phone number and name (if provided). If the guest has bought a subscription, an account with the cup balance and its transactions is also kept there (credit at the start of the subscription term, deduction of a cup for an order, return of a cup, write-off of the balance at the end of the term). iiko processes and stores this data on behalf of the Seller — to keep records of guests in the coffee shops’ system and of subscription cups. iikoCard advertising and informational messages are not enabled for the guest. The subscription term and its payment are recorded in our database;</li>
-  <li><b>the partner bank shown on the payment page</b> — the amount and order number for payment and refunds; the guest enters card details directly on the bank’s page;</li>
+  <li><b>the payment provider TipTop Pay (and the partner bank shown on the payment page)</b> — on behalf of the Seller to accept payments and process refunds. TipTop Pay receives the amount, order number, the guest’s IP address, a pseudonymous guest identifier (not the phone number) and, when paying with a saved card, the card token. The guest enters card details on the secure payment page. When paying via <b>Google Pay</b>, Google processes the card data under its own rules; the App receives an encrypted payment token from Google and passes it to the payment provider without reading it;</li>
   <li><b>WhatsApp (Meta Platforms)</b> — if the guest signs in via WhatsApp. WhatsApp is connected directly through the Meta WhatsApp Business Platform (Cloud API), without intermediaries. When signing in, the guest writes to our WhatsApp Business number themselves. Meta sees the guest’s number, the message with the code, the time and what the guest wrote to our number, and processes this under its own rules on its own servers. We reply to the guest in the same chat only about sign-in (including the “STOP” reply);</li>
-  <li><b>Telegram</b> — if the guest signs in via Telegram: when signing in through our bot, Telegram sees the guest’s chat with the bot and the number the guest shared;</li>
-  <li><b>the App update service (Expo)</b> — when checking for updates, the App contacts Expo servers; they see the IP address and technical device data. The number, name and orders are not sent there;</li>
+  <li><b>Telegram</b> — if the guest signs in via Telegram: when signing in through our bot, Telegram sees the guest’s chat with the bot and the number the guest shared; when signing in via the “Sign in with Telegram” button, Telegram passes the phone number to us after the guest’s permission, and we do not store the Telegram profile (name, username, messages);</li>
+  <li><b>the App update service (Expo Updates)</b> — when checking for updates, the App contacts Expo servers; they receive the IP address, technical device data, a random installation identifier and information about failed updates (to fix errors). The number, name and orders are not sent there;</li>
   <li><b>the crash reporting service (Sentry)</b> — the App sends Sentry technical reports: on a crash or error — the type, text and location of the error and technical events before it (launch, going to the background, network changes). The reports include the device model, memory and storage size, system and App versions, and the device language and time zone. The phone number, name, orders, Telegram identifier, request addresses and contents are not included; the reports are not linked to the guest's account (Sentry adds its own random installation identifier to a crash report, which is not linked to the account either), and Sentry does not store the IP address. Sentry's servers are located outside the Republic of Kazakhstan. The reports help us find and fix errors in the App;</li>
-  <li><b>the Expo push notification service (650 Industries, USA)</b> — if the guest allows notifications in the phone settings, the App receives a device token from Expo (an identifier of the App installation for notifications) and sends it to our server. To notify the guest about an order, the server sends Expo the token, the order number, the coffee shop name and the order's internal identifier; the name, phone number, amount and order contents are not sent. Expo delivers the notification via Google Firebase Cloud Messaging (Android) or the Apple Push Notification service (iOS). The servers of Expo, Google and Apple are located outside the Republic of Kazakhstan. We store the token encrypted and delete it on sign-out, on account deletion and when the device stops accepting notifications. Notifications can be turned off in the phone settings;</li>
+  <li><b>the Expo push notification service (650 Industries, USA)</b> — if the guest allows notifications in the phone settings, the App receives a device token from Expo (an identifier of the App installation for notifications) and sends it to our server. To notify the guest about an order, the server sends Expo the token, the order number, the coffee shop name and the order's internal identifier; the name, phone number, amount and order contents are not sent. In addition to order notifications, the App sends subscription notifications: “subscription ends in 3 days” and “you can still get a cup today”. Subscription reminders are enabled by default and can be turned off on the subscription screen; all notifications can be turned off in the phone settings. Expo delivers notifications via Google Firebase Cloud Messaging (Android) or the Apple Push Notification service (iOS). The servers of Expo, Google and Apple are located outside the Republic of Kazakhstan. We store the token encrypted and delete it on sign-out, on account deletion and when the device stops accepting notifications;</li>
+  <li><b>Google Firebase Cloud Messaging (Google)</b> — used on our behalf to deliver push notifications on Android: the device token is sent to the service, and Google also uses a Firebase installation identifier. Google’s servers are located outside the Republic of Kazakhstan;</li>
   <li><b>the hosting provider ps.kz</b> — the servers on which our database is stored, in the Republic of Kazakhstan;</li>
   <li><b>government authorities</b> — only in cases expressly provided for by the legislation of the Republic of Kazakhstan.</li>
 </ul>
@@ -82,6 +84,7 @@
   <li>After the account is deleted, the number, name, sign-in data and order comments are deleted, and the order and subscription history is depersonalised (section 9).</li>
   <li>Payment records and receipts that we are required to keep under tax and accounting legislation are kept for 5 years and then deleted.</li>
   <li>Technical logs — no longer than 90 days. Phone numbers, names, order comments and sign-in codes are not written to them in plain form.</li>
+  <li>Depersonalised usage statistics — 90 days, then deleted.</li>
   <li>Crash reports in Sentry — no longer than 30 days.</li>
 </ul>
 
@@ -129,7 +132,7 @@
     <a href="privacy.en.html" aria-current="page">Privacy policy</a>
     <a href="contacts.en.html">Contacts &amp; legal details</a>
   </nav>
-  <p>ТОО «диси трейд» · Version of 08.12.2026</p>
+  <p>ТОО «диси трейд» · Version of 11.12.2026</p>
 </footer>
 </body>
 </html>
