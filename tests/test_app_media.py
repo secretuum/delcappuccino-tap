@@ -105,11 +105,12 @@ FILES_V11 = ['amerikano.mp4', 'ays-amerikano.mp4', 'ays-kapuchino-v2.mp4', 'ays-
 POSTERS_V11 = [f[:-4] + '-poster.jpg' for f in FILES_V11]
 V12 = os.path.join(APP, 'v12')
 # 26 фото новых позиций (07.12, kadry-0712): ★-кадры дизайна с XMP «создано ИИ»; роликов пока нет
+# + kapuchino-c (14.12, владелец выбрал вариант C: капучино без ролика, новое фото вместо v11/kapuchino-poster.jpg)
 V12_NAMES = ['chai-ananas-marakuiya-apelsin', 'chai-assam', 'chai-grusha-myata', 'chai-imbir-citrus-med',
              'chai-malina-rozmarin-limon', 'chai-marokkanskii', 'chai-molochnyi-ulun', 'chai-oblepikha-med-apelsin',
              'chai-po-kazakhski', 'chai-tashkentskii', 'chai-zhasmin', 'chizkeik-po-kazakhski', 'fistashka-malina',
              'glintvein-apelsin-oblepikha', 'glintvein-vishnevyi', 'glintvein-yablochnyi', 'goryachii-shokolad',
-             'ispanskii-chizkeik', 'kartoshka', 'maffin', 'medovik', 'merengovyi-rulet', 'molochnaya-devochka',
+             'ispanskii-chizkeik', 'kapuchino-c', 'kartoshka', 'maffin', 'medovik', 'merengovyi-rulet', 'molochnaya-devochka',
              'napoleon', 'sinnabon-klassicheskii', 'snikers']
 POSTERS_V12 = [n + '-poster.jpg' for n in V12_NAMES]
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
@@ -387,6 +388,7 @@ PINNED = {
     'v12/ispanskii-chizkeik-poster.jpg': '239d60e50d33ba6c',
     'v12/kartoshka-poster.jpg': 'a7d459bb55c6e911',
     'v12/maffin-poster.jpg': 'ffa60a0b4c9bc533',
+    'v12/kapuchino-c-poster.jpg': '13e0e69b0727774a',
     'v12/medovik-poster.jpg': '0e50324a58e9de4d',
     'v12/merengovyi-rulet-poster.jpg': '0905d1b49f2f7060',
     'v12/molochnaya-devochka-poster.jpg': 'd20baea2f2b9cf3e',
@@ -653,7 +655,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_v12_present_marked_ai(self):
         # v12 — фото новых позиций (07.12): только обложки, у каждой XMP «создано ИИ», JPEG 1440×2560 до ~500 КБ
-        self.assertEqual(sorted(os.listdir(V12)), sorted(POSTERS_V12), 'media/app/v12/: только 26 фото *-poster.jpg')
+        self.assertEqual(sorted(os.listdir(V12)), sorted(POSTERS_V12), 'media/app/v12/: только 27 фото *-poster.jpg')
         for f in POSTERS_V12:
             with open(os.path.join(V12, f), 'rb') as fh:
                 data = fh.read()

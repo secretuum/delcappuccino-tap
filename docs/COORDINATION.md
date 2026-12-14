@@ -557,7 +557,7 @@ Polish может срезать XMP у jpg (решение владельца �
 ### v12 — `/media/app/v12/` (07.12.2026)
 
 Задача `kadry-0712` (kofe-app), решение владельца 07.12 («фото окей», «пр делай»): горячие чаи, сезонные напитки и
-десерты с витрины получают свои фото раньше роликов. В `v12/` — **26 фото** `*-poster.jpg` 1440×2560 (как v10/v11),
+десерты с витрины получают свои фото раньше роликов. В `v12/` — **27 фото** (26 от 07.12 + капучино 14.12) `*-poster.jpg` 1440×2560 (как v10/v11),
 JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini, 1536×2752 → ширина 1440, обрезка по 10 px сверху и снизу),
 с той же меткой XMP `trainedAlgorithmicMedia` (`tools/xmp_ai.py`). Источник — `~/kofe-design-export/media/kadry-0712/v12-foto/`,
 байт в байт. Роликов пока нет: придут — лягут сюда же как `<имя>.mp4`; другая обложка — только под новым именем.
@@ -586,6 +586,7 @@ JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini
 | `/media/app/v12/glintvein-yablochnyi-poster.jpg` | своё фото владельца, создано ИИ | фото «глинтвейн яблочный»; ★-кадр `kadry-0712/glintvein-yablochnyi-b.jpg` (Gemini) → 1440×2560 + XMP; 390 КБ |
 | `/media/app/v12/goryachii-shokolad-poster.jpg` | своё фото владельца, создано ИИ | фото «горячий шоколад»; ★-кадр `kadry-0712/goryachii-shokolad-a.jpg` (Gemini) → 1440×2560 + XMP; 254 КБ |
 | `/media/app/v12/ispanskii-chizkeik-poster.jpg` | своё фото владельца, создано ИИ | фото «испанский чизкейк»; ★-кадр `kadry-0712/ispanskii-chizkeik-a.jpg` (Gemini) → 1440×2560 + XMP; 300 КБ |
+| `/media/app/v12/kapuchino-c-poster.jpg` | фото, создано ИИ (14.12) | фото «капучино» вместо `v11/kapuchino-poster.jpg` и без ролика (владелец 14.12 выбрал вариант C: прежнее «слишком ИИшное»); Gemini → 1440×2560 + XMP; 376 КБ |
 | `/media/app/v12/kartoshka-poster.jpg` | своё фото владельца, создано ИИ | фото «картошка»; ★-кадр `kadry-0712/kartoshka-b.jpg` (Gemini) → 1440×2560 + XMP; 324 КБ |
 | `/media/app/v12/maffin-poster.jpg` | своё фото владельца, создано ИИ | фото «маффин»; ★-кадр `kadry-0712/maffin-a.jpg` (Gemini) → 1440×2560 + XMP; 318 КБ |
 | `/media/app/v12/medovik-poster.jpg` | своё фото владельца, создано ИИ | фото «медовик»; ★-кадр `kadry-0712/medovik-a-tarelka.jpg` (Gemini) → 1440×2560 + XMP; 323 КБ |

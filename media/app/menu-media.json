@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-07",
+  "updated": "2026-12-14",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -53,8 +53,7 @@
       "ai": true
     },
     "капучино": {
-      "photo": "v11/kapuchino-poster.jpg",
-      "video": "v11/kapuchino.mp4",
+      "photo": "v12/kapuchino-c-poster.jpg",
       "dark": false,
       "ai": true
     },
