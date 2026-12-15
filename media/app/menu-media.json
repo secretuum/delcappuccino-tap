@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -334,6 +334,461 @@
     },
     "фисташка-малина": {
       "photo": "v12/fistashka-malina-poster.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "алматинский завтрак": {
+      "photo": "v13/almatinskij-zavtrak.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "английский завтрак": {
+      "photo": "v13/anglijskij-zavtrak.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "бургер бриошь с куриной котлетой и омлетом": {
+      "photo": "v13/burger-briosh-s-kurinoj-kotletoj-i-omletom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "вафли из цукини с малосольным лососем": {
+      "photo": "v13/vafli-iz-cukini-s-malosolnym-lososem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "датский завтрак": {
+      "photo": "v13/datskij-zavtrak.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "деревенский завтрак": {
+      "photo": "v13/derevenskij-zavtrak.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "картофельные драники с лососем и соусом голландез": {
+      "photo": "v13/kartofelnye-draniki-s-lososem-i-sousom-gollandez.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "завтрак с лососем": {
+      "photo": "v13/zavtrak-s-lososem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "каша овсяная с гранолой и персиком": {
+      "photo": "v13/kasha-ovsyanaya-s-granoloj-i-persikom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "каша рисовая с гранолой и бананом": {
+      "photo": "v13/kasha-risovaya-s-granoloj-i-bananom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "крок мадам с копчёной индейкой": {
+      "photo": "v13/krok-madam-s-kopchenoj-indejkoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "круассан спайси с креветками и скрэмблом": {
+      "photo": "v13/kruassan-spajsi-s-krevetkami-i-skremblom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "стейк-омлет": {
+      "photo": "v13/stejk-omlet.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "шакшука с тартином": {
+      "photo": "v13/shakshuka-s-tartinom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "яичница-глазунья с сосисками и соусом релиш": {
+      "photo": "v13/yaichnica-glazunya-s-sosiskami-i-sousom-relish.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "бельгийские вафли": {
+      "photo": "v13/belgijskie-vafli.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "блины с бананом и шоколадом": {
+      "photo": "v13/bliny-s-bananom-i-s-shokoladom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "блины со сметаной и мёдом": {
+      "photo": "v13/bliny-so-smetanoj-i-medom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "мини-панкейки": {
+      "photo": "v13/mini-pankejki.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "боул с креветками": {
+      "photo": "v13/boul-s-krevetkami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "боул с курицей": {
+      "photo": "v13/boul-s-kuricej.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "боул с сёмгой": {
+      "photo": "v13/boul-s-semgoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "греческий салат": {
+      "photo": "v13/grecheskij-salat.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "салат с запечённой сёмгой в соусе терияки": {
+      "photo": "v13/salat-s-zapechennoj-semgoj-v-souse-teriyaki.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "салат с цыплёнком гриль": {
+      "photo": "v13/salat-s-cyplenkom-gril.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "салат со стейком": {
+      "photo": "v13/salat-so-stejkom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "тёплый салат из баклажана с соусом ассай": {
+      "photo": "v13/teplyj-salat-iz-baklazhana-s-sousom-assaj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "борщ с говядиной и бородинским хлебом": {
+      "photo": "v13/borsch-s-govyadinoj-i-borodinskim-hlebom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чучвара (пельмени с говядиной)": {
+      "photo": "v13/chuchvara-pelmeni-s-govyadinoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "суп лапша куриная": {
+      "photo": "v13/sup-lapsha-kurinaya.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "суп с фрикадельками": {
+      "photo": "v13/sup-s-frikadelkami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "тыквенный крем-суп": {
+      "photo": "v13/tykvennyj-krem-sup.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чечевичный крем-суп": {
+      "photo": "v13/chechevichnyj-krem-sup.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "альфредо с курицей и грибами": {
+      "photo": "v13/alfredo-s-kuricej-i-gribami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "паста с креветками": {
+      "photo": "v13/pasta-s-krevetkami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "спагетти болоньезе": {
+      "photo": "v13/spagetti-boloneze.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "фарфалле с лососем": {
+      "photo": "v13/farfalle-s-lososem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "фарфалле с томлёной говядиной": {
+      "photo": "v13/farfalle-s-tomlenoj-govyadinoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "говядина с овощами": {
+      "photo": "v13/govyadina-s-ovoschami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "жареный рис с хрустящей курочкой": {
+      "photo": "v13/zharenyj-ris-s-hrustyaschej-kurochkoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "курица терияки с рисом": {
+      "photo": "v13/kurica-teriyaki-s-risom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "курица по-тайски с рисом": {
+      "photo": "v13/kurica-po-tajski-s-risom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "рамен сливочный": {
+      "photo": "v13/ramen-slivochnyj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "том ям с креветками": {
+      "photo": "v13/tom-yam-s-krevetkami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "том ям с курицей": {
+      "photo": "v13/tom-yam-s-kuricej.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "люля из говядины с салатом и питой": {
+      "photo": "v13/lyulya-iz-govyadiny-s-salatom-i-pitoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "стейк лосося с молодым картофелем": {
+      "photo": "v13/stejk-lososya-s-molodym-kartofelem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "ти-бон стейк с молодым картофелем": {
+      "photo": "v13/ti-bon-stejk-s-molodym-kartofelem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "шашлычки из говядины с питой": {
+      "photo": "v13/shashlychki-iz-govyadiny-s-pitoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "манты с рубленой говядиной и тыквой": {
+      "photo": "v13/manty-s-rublenoj-govyadinoj-i-tykvoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "мясной сет": {
+      "photo": "v13/myasnoj-set.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "говяжий шницель": {
+      "photo": "v13/govyazhij-shnicel.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "котлеты говяжьи по-домашнему с пюре": {
+      "photo": "v13/kotlety-govyazhi-po-domashnemu-s-pyure.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "котлеты пожарские": {
+      "photo": "v13/kotlety-pozharskie.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "куриный рулет с моцареллой и рисом в соусе терияки": {
+      "photo": "v13/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "куриное филе со шпинатом в сливочном соусе": {
+      "photo": "v13/kurinoe-file-so-shpinatom-v-slivochnom-souse.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "курица карри с рисом и лепёшкой": {
+      "photo": "v13/kurica-karri-s-risom-i-lepeshkoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "курочка в сливочном соусе с грибами и рисом": {
+      "photo": "v13/kurochka-v-slivochnom-souse-s-gribami-i-risom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "томлёные рёбра": {
+      "photo": "v13/tomlenye-rebra.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "томлёная говядина с картофельным пюре": {
+      "photo": "v13/tomlenaya-govyadina-s-kartofelnym-pyure.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "цезарь с куриным шницелем": {
+      "photo": "v13/cezar-s-kurinym-shnicelem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "пицца 4 сезона": {
+      "photo": "v13/chetyre-sezona.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "пицца болоньезе": {
+      "photo": "v13/boloneze.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "пицца маргарита": {
+      "photo": "v13/margarita.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "пицца пепперони": {
+      "photo": "v13/pepperoni.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "пицца с курицей и грибами": {
+      "photo": "v13/s-kuricej-i-gribami.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "бургер классический с картофелем фри": {
+      "photo": "v13/burger-klassicheskij-s-kartofelem-fri.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "бургер с томлёной говядиной": {
+      "photo": "v13/burger-s-tomlenoj-govyadinoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "кесадилья с курицей": {
+      "photo": "v13/kesadilya-s-kuricej.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "клаб сэндвич с курицей и картофелем фри": {
+      "photo": "v13/klab-sendvich-s-kuricej-i-kartofelem-fri.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "лепёшка с пюре и сыром": {
+      "photo": "v13/lepeshka-s-pyure-i-syrom.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "наггетсы": {
+      "photo": "v13/naggetsy.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "сэндвич с куриным шницелем": {
+      "photo": "v13/sendvich-s-kurinym-shnicelem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чебуреки с фаршем": {
+      "photo": "v13/chebureki-s-farshem.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "картофель фри": {
+      "photo": "v13/kartofel-fri.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "картофельное пюре": {
+      "photo": "v13/kartofelnoe-pyure.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "картофельные дольки": {
+      "photo": "v13/kartofelnye-dolki.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "овощи на гриле": {
+      "photo": "v13/ovoschi-na-grile.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "рис": {
+      "photo": "v13/ris.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "хашбраун со сметаной": {
+      "photo": "v13/hashbraun-so-smetanoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "sweet chili": {
+      "photo": "v13/sweet-chili.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "горчичный соус": {
+      "photo": "v13/gorchichnyj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "соус дзадзики": {
+      "photo": "v13/dzadziki.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "кетчуп": {
+      "photo": "v13/ketchup.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "соус цезарь": {
+      "photo": "v13/cezar.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "сырный соус": {
+      "photo": "v13/syrnyj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "соус шрирача": {
+      "photo": "v13/shriracha.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "багет": {
+      "photo": "v13/baget.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "хлебная корзина": {
+      "photo": "v13/hlebnaya-korzina.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "чесночный хлеб": {
+      "photo": "v13/chesnochnyj-hleb.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "микс гриль на 5–6 персон": {
+      "photo": "v13/miks-gril-na-5-6-person.jpg",
       "dark": false,
       "ai": true
     }
