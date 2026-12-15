@@ -113,8 +113,9 @@ V12_NAMES = ['chai-ananas-marakuiya-apelsin', 'chai-assam', 'chai-grusha-myata',
              'ispanskii-chizkeik', 'kapuchino-c', 'kartoshka', 'maffin', 'medovik', 'merengovyi-rulet', 'molochnaya-devochka',
              'napoleon', 'sinnabon-klassicheskii', 'snikers']
 POSTERS_V12 = [n + '-poster.jpg' for n in V12_NAMES]
+V13 = os.path.join(APP, 'v13')   # 91 фото блюд кухни (15.12, kuhnya-foto-1512): имена файлов — слаги блюд; состав — по menu-media.json
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
-ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12']   # состав корня media/app/ (новая папка v13/ — дописать сюда)
+ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12', 'v13']   # состав корня media/app/ (новая папка v14/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
 MM_BASE = 'https://tap.delcappuccino.kz/media/app/'
 MM_PATH = re.compile(r'^[a-z0-9][a-z0-9/_-]*\.(mp4|jpg)$')    # относительный путь латиницей, без «..», без пробелов
@@ -395,6 +396,97 @@ PINNED = {
     'v12/napoleon-poster.jpg': 'a2ddeb1ae5f8a077',
     'v12/sinnabon-klassicheskii-poster.jpg': '3f4b422445c18918',
     'v12/snikers-poster.jpg': '8abb1fb3ba2bbd98',
+    'v13/alfredo-s-kuricej-i-gribami.jpg': 'bb073993a34e2a18',
+    'v13/almatinskij-zavtrak.jpg': '8aaac85e757a2f6f',
+    'v13/anglijskij-zavtrak.jpg': '434a2e8eff7e4868',
+    'v13/baget.jpg': '6bda44b8794c11d8',
+    'v13/belgijskie-vafli.jpg': '58fe3fd7b8959961',
+    'v13/bliny-s-bananom-i-s-shokoladom.jpg': '51f71e4915b00521',
+    'v13/bliny-so-smetanoj-i-medom.jpg': '937b1a9d85c99893',
+    'v13/boloneze.jpg': 'fd9b8fd1aecb1f8c',
+    'v13/borsch-s-govyadinoj-i-borodinskim-hlebom.jpg': 'edee8065062de0e8',
+    'v13/boul-s-krevetkami.jpg': '916d6560a737e41e',
+    'v13/boul-s-kuricej.jpg': '2527bcb2a3e90c78',
+    'v13/boul-s-semgoj.jpg': 'b6c8bec4087701a7',
+    'v13/burger-briosh-s-kurinoj-kotletoj-i-omletom.jpg': '9e1ff687021655e2',
+    'v13/burger-klassicheskij-s-kartofelem-fri.jpg': '38c5fa084756033f',
+    'v13/burger-s-tomlenoj-govyadinoj.jpg': 'd210a4a6b84f4f51',
+    'v13/cezar-s-kurinym-shnicelem.jpg': '7878eb3135f9dcad',
+    'v13/cezar.jpg': '710afb29e9d17936',
+    'v13/chebureki-s-farshem.jpg': 'c89f8ea30278f090',
+    'v13/chechevichnyj-krem-sup.jpg': '5d594056a821f86b',
+    'v13/chesnochnyj-hleb.jpg': '79294d1cd625ddfa',
+    'v13/chetyre-sezona.jpg': '2bcdd724f576da99',
+    'v13/chuchvara-pelmeni-s-govyadinoj.jpg': 'bc944e2c7d815c9b',
+    'v13/datskij-zavtrak.jpg': '5267a44e661d43ce',
+    'v13/derevenskij-zavtrak.jpg': 'e14fd440c5508c37',
+    'v13/dzadziki.jpg': 'ff4c65490d7f3ba4',
+    'v13/farfalle-s-lososem.jpg': '3facc5ec6fe68a77',
+    'v13/farfalle-s-tomlenoj-govyadinoj.jpg': '246076bf2122998e',
+    'v13/gorchichnyj.jpg': '285a3e605b1d4e7e',
+    'v13/govyadina-s-ovoschami.jpg': 'f9bfb5599cdd93ce',
+    'v13/govyazhij-shnicel.jpg': 'e9cb68ad5353f0a0',
+    'v13/grecheskij-salat.jpg': '945ad1bf684529de',
+    'v13/hashbraun-so-smetanoj.jpg': 'e57e1269b288096f',
+    'v13/hlebnaya-korzina.jpg': 'f54ceb9a2aa65fa5',
+    'v13/kartofel-fri.jpg': 'f3dcf434e9ae7d85',
+    'v13/kartofelnoe-pyure.jpg': '879da667ad8e85a1',
+    'v13/kartofelnye-dolki.jpg': '973c7301215b1cb5',
+    'v13/kartofelnye-draniki-s-lososem-i-sousom-gollandez.jpg': '5724be305c3a10ec',
+    'v13/kasha-ovsyanaya-s-granoloj-i-persikom.jpg': '9d996445d161ffe1',
+    'v13/kasha-risovaya-s-granoloj-i-bananom.jpg': 'b723727d682365b9',
+    'v13/kesadilya-s-kuricej.jpg': 'd1b98ced54a986eb',
+    'v13/ketchup.jpg': 'c796e4cfaf610df5',
+    'v13/klab-sendvich-s-kuricej-i-kartofelem-fri.jpg': '56605365a3505385',
+    'v13/kotlety-govyazhi-po-domashnemu-s-pyure.jpg': '4a23da2f1a50f6f0',
+    'v13/kotlety-pozharskie.jpg': '2a61ff9d3ca08d7b',
+    'v13/krok-madam-s-kopchenoj-indejkoj.jpg': '20ad52d08ea31840',
+    'v13/kruassan-spajsi-s-krevetkami-i-skremblom.jpg': '37434ed9211372d8',
+    'v13/kurica-karri-s-risom-i-lepeshkoj.jpg': 'e1ff995a5b14c2f5',
+    'v13/kurica-po-tajski-s-risom.jpg': 'd690080173704d99',
+    'v13/kurica-teriyaki-s-risom.jpg': '339f6b539184da7e',
+    'v13/kurinoe-file-so-shpinatom-v-slivochnom-souse.jpg': '9bb7d7bdf0cd9e63',
+    'v13/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki.jpg': '97359e2758bb1434',
+    'v13/kurochka-v-slivochnom-souse-s-gribami-i-risom.jpg': 'dfbb9b775946fa40',
+    'v13/lepeshka-s-pyure-i-syrom.jpg': '847277c4bf97630e',
+    'v13/lyulya-iz-govyadiny-s-salatom-i-pitoj.jpg': 'd364b39fc2f7df3f',
+    'v13/manty-s-rublenoj-govyadinoj-i-tykvoj.jpg': '8802c95effacb5c3',
+    'v13/margarita.jpg': 'a523f58fc4f172c3',
+    'v13/miks-gril-na-5-6-person.jpg': '4736ffc2c66d3c56',
+    'v13/mini-pankejki.jpg': '282405807da977ef',
+    'v13/myasnoj-set.jpg': '59f036ae6d9a9b57',
+    'v13/naggetsy.jpg': '0a61a4f8ddc26b0f',
+    'v13/ovoschi-na-grile.jpg': 'e61c490d7a8e6337',
+    'v13/pasta-s-krevetkami.jpg': '6478bd024dd30c28',
+    'v13/pepperoni.jpg': '90807d3bd2b5037b',
+    'v13/ramen-slivochnyj.jpg': '36995698f860b7b3',
+    'v13/ris.jpg': '883216eedf8193a4',
+    'v13/s-kuricej-i-gribami.jpg': '967a9d6c6348b408',
+    'v13/salat-s-cyplenkom-gril.jpg': 'acfb352d66e5b237',
+    'v13/salat-s-zapechennoj-semgoj-v-souse-teriyaki.jpg': 'b295172a82764bea',
+    'v13/salat-so-stejkom.jpg': '06e6643742069aa7',
+    'v13/sendvich-s-kurinym-shnicelem.jpg': '0c93aa0b46b0c4c1',
+    'v13/shakshuka-s-tartinom.jpg': '497d9e6b15eb6f5f',
+    'v13/shashlychki-iz-govyadiny-s-pitoj.jpg': '59550054c84bb149',
+    'v13/shriracha.jpg': '1c223ec7ebe4c101',
+    'v13/spagetti-boloneze.jpg': '88d8e2f0246df5d9',
+    'v13/stejk-lososya-s-molodym-kartofelem.jpg': '640baf4f5342fb14',
+    'v13/stejk-omlet.jpg': '90dd2ffeb97e5ab9',
+    'v13/sup-lapsha-kurinaya.jpg': 'b129a5b673b96fae',
+    'v13/sup-s-frikadelkami.jpg': '8bfb09fce346b8fd',
+    'v13/sweet-chili.jpg': 'e78b1f7bf54797aa',
+    'v13/syrnyj.jpg': '88c23a05385ad009',
+    'v13/teplyj-salat-iz-baklazhana-s-sousom-assaj.jpg': 'a620d3eca4d3e054',
+    'v13/ti-bon-stejk-s-molodym-kartofelem.jpg': '4fea7d2b36b20bba',
+    'v13/tom-yam-s-krevetkami.jpg': '06ebb0aaad60761b',
+    'v13/tom-yam-s-kuricej.jpg': '61e40bf17727845e',
+    'v13/tomlenaya-govyadina-s-kartofelnym-pyure.jpg': '389a296db7db88b9',
+    'v13/tomlenye-rebra.jpg': '7befd6ec9b7fa29a',
+    'v13/tykvennyj-krem-sup.jpg': 'd395a4598288412e',
+    'v13/vafli-iz-cukini-s-malosolnym-lososem.jpg': '90deebf5e1fbe3db',
+    'v13/yaichnica-glazunya-s-sosiskami-i-sousom-relish.jpg': 'f3a59557bfb1bbb5',
+    'v13/zavtrak-s-lososem.jpg': 'cb89d35eb8ef9d50',
+    'v13/zharenyj-ris-s-hrustyaschej-kurochkoj.jpg': '0d597db53acb6a78',
 }
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import xmp_ai  # noqa: E402  — метка «создано ИИ» в файлах (v11)
@@ -665,6 +757,22 @@ class TestAppMediaFiles(unittest.TestCase):
             self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v12/%s: %d байт > ~500 КБ' % (f, len(data)))
             self.assertIn(struct.pack('>HH', 2560, 1440), data[:4096], 'media/app/v12/%s: не 1440×2560' % f)
 
+    def test_v13_present_marked_ai(self):
+        # v13 — фото блюд кухни (15.12): только JPEG 1440×2560 до ~500 КБ с XMP «создано ИИ»; файлы = записи списка с v13/
+        with open(os.path.join(APP, MENU_MEDIA), encoding='utf-8') as fh:
+            listed = sorted(m['photo'][len('v13/'):] for m in json.load(fh)['items'].values()
+                            if m.get('photo', '').startswith('v13/'))
+        self.assertEqual(sorted(os.listdir(V13)), listed, 'media/app/v13/: ровно файлы, которые названы в menu-media.json')
+        self.assertEqual(len(listed), 91, 'media/app/v13/: 91 фото блюд')
+        for f in listed:
+            with open(os.path.join(V13, f), 'rb') as fh:
+                data = fh.read()
+            self.assertEqual(xmp_ai.source_type(data), xmp_ai.SOURCE_TYPE, 'media/app/v13/%s: нет XMP-метки «создано ИИ»' % f)
+            self.assertTrue(data.startswith(b'\xff\xd8\xff') and data.endswith(b'\xff\xd9'), 'media/app/v13/%s: не JPEG или обрезан' % f)
+            self.assertGreater(len(data), 10 * 1024, 'media/app/v13/%s подозрительно мала' % f)
+            self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v13/%s: %d байт > ~500 КБ' % (f, len(data)))
+            self.assertIn(struct.pack('>HH', 2560, 1440), data[:4096], 'media/app/v13/%s: не 1440×2560' % f)
+
     def test_xmp_tool(self):
         # метка дописывается без порчи: JPEG — после SOI, MP4 — блоком в конец (moov до mdat остаётся); второй раз — отказ
         jpeg = b'\xff\xd8\xff\xdb\x00\x04\x00\x00\xff\xd9'
@@ -704,7 +812,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_root_listing(self):
         self.assertEqual(sorted(os.listdir(APP)), sorted(ROOT_LIST),
-                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v12/ (новая папка v13/ — дописать в ROOT_LIST)')
+                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v13/ (новая папка v14/ — дописать в ROOT_LIST)')
 
 
 class TestAppMediaImmutable(unittest.TestCase):
