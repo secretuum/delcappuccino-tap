@@ -791,6 +791,11 @@
       "photo": "v13/miks-gril-na-5-6-person.jpg",
       "dark": false,
       "ai": true
+    },
+    "рибай на кости": {
+      "photo": "v13/ribaj-na-kosti.jpg",
+      "dark": false,
+      "ai": true
     }
   }
 }
