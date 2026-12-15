@@ -598,9 +598,9 @@ JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini
 
 ### v13 — `/media/app/v13/` (15.12.2026)
 
-Фото блюд кухни (задача kuhnya-foto-1512 kofe-app). 91 файл `<слаг блюда>.jpg`, JPEG 1440×2560, прогрессивный, до ~475 КБ,
+Фото блюд кухни (задача kuhnya-foto-1512 kofe-app). 92 файла `<слаг блюда>.jpg` (91 от 15.12 + `ribaj-na-kosti` позже в тот же день, владелец одобрил), JPEG 1440×2560, прогрессивный, до ~475 КБ,
 с XMP `trainedAlgorithmicMedia` (`tools/xmp_ai.py`); источник — ИИ-фото `~/Загрузки/kuhnya-foto-1412/v2/` (PNG 1530×2720, 9:16),
-без `ribaj-na-kosti` (владелец не решил) и `mini-samsa-iz-pelmenej` (фото нет). В `menu-media.json` — 91 запись «только фото»
+без `mini-samsa-iz-pelmenej` (фото нет). В `menu-media.json` — 92 записи «только фото»
 (`photo`, `dark`: false, `ai`: true); ключ записи — гостевое имя блюда из `backend/app/menu_info.json` (его сервер сравнивает с
 записью после `menu_info.mix`), не имя из iiko. Блок `default` в списке пуст, поэтому блюдо без ролика не получает чужой ролик.
 v1–v12 не трогали. Охраняет `tests/test_app_media.py`: `test_v13_present_marked_ai`, `PINNED`, `ROOT_LIST`.

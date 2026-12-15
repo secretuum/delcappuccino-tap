@@ -113,7 +113,7 @@ V12_NAMES = ['chai-ananas-marakuiya-apelsin', 'chai-assam', 'chai-grusha-myata',
              'ispanskii-chizkeik', 'kapuchino-c', 'kartoshka', 'maffin', 'medovik', 'merengovyi-rulet', 'molochnaya-devochka',
              'napoleon', 'sinnabon-klassicheskii', 'snikers']
 POSTERS_V12 = [n + '-poster.jpg' for n in V12_NAMES]
-V13 = os.path.join(APP, 'v13')   # 91 фото блюд кухни (15.12, kuhnya-foto-1512): имена файлов — слаги блюд; состав — по menu-media.json
+V13 = os.path.join(APP, 'v13')   # 92 фото блюд кухни (15.12, kuhnya-foto-1512): имена файлов — слаги блюд; состав — по menu-media.json
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
 ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12', 'v13']   # состав корня media/app/ (новая папка v14/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
@@ -460,6 +460,7 @@ PINNED = {
     'v13/pasta-s-krevetkami.jpg': '6478bd024dd30c28',
     'v13/pepperoni.jpg': '90807d3bd2b5037b',
     'v13/ramen-slivochnyj.jpg': '36995698f860b7b3',
+    'v13/ribaj-na-kosti.jpg': 'b9db4b364cc27974',
     'v13/ris.jpg': '883216eedf8193a4',
     'v13/s-kuricej-i-gribami.jpg': '967a9d6c6348b408',
     'v13/salat-s-cyplenkom-gril.jpg': 'acfb352d66e5b237',
@@ -763,7 +764,7 @@ class TestAppMediaFiles(unittest.TestCase):
             listed = sorted(m['photo'][len('v13/'):] for m in json.load(fh)['items'].values()
                             if m.get('photo', '').startswith('v13/'))
         self.assertEqual(sorted(os.listdir(V13)), listed, 'media/app/v13/: ровно файлы, которые названы в menu-media.json')
-        self.assertEqual(len(listed), 91, 'media/app/v13/: 91 фото блюд')
+        self.assertEqual(len(listed), 92, 'media/app/v13/: 92 фото блюд')
         for f in listed:
             with open(os.path.join(V13, f), 'rb') as fh:
                 data = fh.read()
