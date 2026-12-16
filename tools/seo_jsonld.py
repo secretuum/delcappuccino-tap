@@ -611,7 +611,7 @@ def btn_css(html, sel, light=''):
              w + ':active{' + re.search(r':where\([^)]*\):active\{([^}]*)\}', css).group(1) + '}',
              '@media(hover:hover){%s:hover{%s}}' % (w, re.search(r':where\([^)]*\):hover\{([^}]*)\}', css).group(1))]
     if light:
-        rules.append(light + '{' + re.search(r'(?:^|\})\.btn\.ghost,[^{]*\{([^}]*)\}', css).group(1) + '}')
+        rules.append(light + '{' + re.search(r'(?:^|\})\.btn\.secondary,[^{]*\{([^}]*)\}', css).group(1) + '}')
     return '\n'.join(rules)
 
 
@@ -715,7 +715,7 @@ def menu_page(html, lang='ru'):
 <style>
 %(fonts)s
 %(tokens)s
-/* меню текстом (этап 2 редизайна): токены v5 главной, Geologica — заголовки, Montserrat — текст, фон белый; без JS и фото */
+/* меню текстом (этап 2 редизайна): токены :root главной (owner 16.12: app style — Onest, cobalt), фон белый; без JS и фото */
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none}
 ::-webkit-scrollbar{display:none}   /* полос прокрутки нет нигде (11.11), прокрутка работает */
 body{background:var(--c-bg);color:var(--c-text);font:15px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
@@ -731,15 +731,15 @@ a{color:var(--c-accent);font-weight:600}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
 .logo{display:inline-flex;margin-right:4px}
 .logo img{display:block;height:36px;width:auto;border-radius:8px}
-/* чипы как в приложении (Chip.tsx): 40, поля 16, Montserrat 500 14px; касание 48 — псевдоэлементом по 4px сверху и снизу;
-   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — зелёный */
+/* чипы как в приложении (Chip.tsx): 40, поля 16, Onest 500 14px; касание 48 — псевдоэлементом по 4px сверху и снизу;
+   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — акцент */
 %(btn)s
 .pill,.toc a,.lang a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:500;text-decoration:none;white-space:nowrap}
 .pill::after,.toc a::after,.lang a::after{content:'';position:absolute;inset:-4px 0}
 .lang{display:flex;gap:4px;margin-left:auto}
 .lang a{min-width:44px;padding:0 8px;font-size:var(--fs-caption)}
-.lang a[aria-current]{--tone-bg:var(--btn-green);--tone-p:var(--btn-green-p);color:var(--c-on-accent)}
-h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;text-transform:lowercase;line-height:1.2}
+.lang a[aria-current]{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;text-transform:lowercase;line-height:1.2}
 h1{font-size:var(--fs-heading);margin:16px 0 8px}
 .lead{color:var(--c-muted)}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
@@ -750,7 +750,7 @@ h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font
 h4 small{display:inline-flex;align-items:center;min-height:22px;margin-left:6px;padding:0 8px;border-radius:var(--r-pill);background:var(--c-bg);font-family:var(--font-body);font-weight:600;text-transform:none;vertical-align:2px}
 .note{font-size:13px;color:var(--c-muted);margin:2px 0}
 ul{list-style:none}
-li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(36,28,21,.06);font-size:15px;line-height:1.4}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(22,22,40,.06);font-size:15px;line-height:1.4}
 li:last-child{border-bottom:0}
 @media(min-width:700px){.sec{padding:20px 24px}}
 li .n{font-weight:500}
@@ -803,7 +803,8 @@ CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-tran
                       r'icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|'
                       r'story|story-grid|story-photo|stats|features|f-head|f-grid|f-ic|'
                       r'locations|loc-head|loc-grid|loc-card|loc-meta|loc-about|loc-amen|loc-links|faq|faq-box|faq-sum|faq-more|faq-head|faq-list|faq-a|contact|contact-actions|'
-                      r'f-row|f-otzyv|hide-mobile|vt-in|vt-out))(?![\w-])')
+                      r'f-row|f-otzyv|hide-mobile|vt-in|vt-out|'
+                      r'glass|glass-dark|sticker|seg|seg-btn|card|ph|t-name|t-price|t-big))(?![\w-])')   # app pieces (owner 16.12: app style)
 CSS_KEYFRAMES = ('moped-in', 'fade-in', 'intro-out', 'drop', 'vt-in')     # анимации заставки, списка языков, смены страницы
 
 
@@ -929,7 +930,7 @@ def font_faces(html, which=('display', 'body')):
 
 
 def font_var(html, which):
-    """значение переменной --font-<which> из :root главной: «'Montserrat',system-ui,…»"""
+    """значение переменной --font-<which> из :root главной: «'Onest',system-ui,…»"""
     return re.search(r'--font-%s:([^;]+);' % which, re.search(r':root\{(.*?)\}', html, re.S).group(1)).group(1).strip()
 
 
@@ -972,7 +973,7 @@ def lang_page(html, lang):
     e = lambda s: H.escape(s, quote=False)
     bs = branches(html)
     home, menu_link = '/%s/' % lang, '/' + MENU_HASH[lang]
-    fonts = font_faces(html)        # казахские буквы — в cyrillic + cyrillic-ext обоих шрифтов (проверено), отдельный шрифт для kk не нужен
+    fonts = font_faces(html)        # казахские буквы и ₸ — в cyrillic, cyrillic-ext и tenge Onest (tests/test_redesign.py), отдельный шрифт для kk не нужен
     cur = {'ru': 'РУС', 'kk': 'ҚАЗ', 'en': 'ENG'}[lang]
     sw = '\n'.join('      <a href="%s" lang="%s"%s>%s</a>' % ('/' if l == 'ru' else '/%s/' % l, l,
                                                     ' aria-current="page"' if l == lang else
@@ -1075,9 +1076,9 @@ def lang_page(html, lang):
       <h1>%(hero_h1)s</h1>
       <p class="lead">%(hero_lead)s</p>
       <div class="actions">
-        <a class="btn olive" href="#locations" onclick="track('cta_book')">%(book)s</a>
+        <a class="btn highlight" href="#locations" onclick="track('cta_book')">%(book)s</a>
         <a class="btn" href="%(order_url)s" target="_blank" rel="noopener" onclick="track('cta_order')">%(order)s</a>
-        <a class="btn ghost" href="%(menu_link)s" onclick="track('cta_menu')">%(menu)s</a>
+        <a class="btn secondary" href="%(menu_link)s" onclick="track('cta_menu')">%(menu)s</a>
       </div>
       <div class="halal-badge">
         %(halal_img)s
@@ -1135,7 +1136,7 @@ def lang_page(html, lang):
 %(social)s</section>
 
 <footer class="shell">
-  <div class="f-otzyv"><a class="btn ghost" href="%(otzyv)s" onclick="track('feedback_open')">%(footer_otzyv)s</a></div>
+  <div class="f-otzyv"><a class="btn secondary" href="%(otzyv)s" onclick="track('feedback_open')">%(footer_otzyv)s</a></div>
   <div class="f-row">
     <a href="%(home)s" aria-label="%(home_label)s">%(mono)s</a>
     <span>%(footer_tag)s</span>

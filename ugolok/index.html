@@ -14,8 +14,7 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 <!-- переход между страницами без view transitions — собирает tools/seo_jsonld.py -->
 <script>(function(){var d=document.documentElement;if('CSSViewTransitionRule'in window||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('vt-in');addEventListener('pageshow',function(e){if(e.persisted)d.classList.remove('vt-out')});addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.pathname===location.pathname)return;e.preventDefault();d.classList.add('vt-out');setTimeout(function(){location.href=a.href},160);setTimeout(function(){d.classList.remove('vt-out')},3000)})})();</script>
 <script>var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?$/.exec(o.hash),a;addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);else try{a=document.querySelector('link[hreflang='+dcLang+']').href.replace('https://tap.delcappuccino.kz','');a!=o.pathname&&(d.hidden=1,o.replace(a+o.search+o.hash))}catch(e){}})();</script>
-<link rel="preload" href="/assets/fonts/montserrat-400-700-cyrillic.a187b077.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/geologica-700-cyrillic.646d6acf.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/onest-300-600-cyrillic.68e5e01d.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#426349">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
@@ -29,31 +28,27 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="767">
 <style>
-/* Шрифты self-host — те же файлы и подмножества, что у главной (tools/fetch_fonts.py geologica montserrat): latin, cyrillic,
-   cyrillic-ext (казахские буквы), ₸ */
-@font-face{font-family:'Geologica';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/geologica-700-cyrillic-ext.7b1b699d.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
-@font-face{font-family:'Geologica';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/geologica-700-cyrillic.646d6acf.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
-@font-face{font-family:'Geologica';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/geologica-700-latin.7f7f79c5.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Geologica';font-style:normal;font-weight:700;font-display:swap;src:url(/assets/fonts/geologica-700-tenge.b368a258.woff2) format('woff2');unicode-range:U+20B8}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/montserrat-400-700-cyrillic-ext.0f7f5f2f.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/montserrat-400-700-cyrillic.a187b077.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/montserrat-400-700-latin.06b16db7.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-@font-face{font-family:'Montserrat';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/montserrat-400-700-tenge.cc6138d5.woff2) format('woff2');unicode-range:U+20B8}
-/* ── ТОКЕНЫ v5 — копия токенов главной (index.html, тема приложения kofe-app v5; этап 3 редизайна, 1.11.2026):
-   белый фон, мягкие подложки surface, скругления и пилюли — как на главной. Меняются вместе с главной. ── */
+/* Self-hosted fonts — the same files and subsets as the home page (tools/fetch_fonts.py): Onest 300–600, latin, cyrillic,
+   cyrillic-ext (Kazakh letters), ₸ */
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-cyrillic-ext.268f0369.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-cyrillic.68e5e01d.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-latin.052df745.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-tenge.bd1e0b62.woff2) format('woff2');unicode-range:U+20B8}
+/* ── TOKENS — a copy of the home page :root (index.html; owner 16.12: app style): white background, soft surface plates,
+   radii and pills as on the home page; only what this page uses, values word for word (tests/test_redesign_base.py) ── */
 :root{
-  --font-display:'Geologica',system-ui,sans-serif;
-  --font-body:'Montserrat',system-ui,-apple-system,sans-serif;
-  --c-bg:#FFFFFF; --c-surface:#F5F5F3; --c-raised:#ECEBE8; --c-border:rgba(66,99,73,.18);
-  --c-text:#241C15; --c-muted:#5C5245; --c-accent:#426349; --c-accent-dk:#31492F; --c-on-accent:#FFFFFF; --c-olive:#849E29; --c-olive-text:#627122;
-  --r-sm:12px; --r-md:16px; --r-lg:22px; --r-pill:999px;
+  --font-display:'Onest',system-ui,sans-serif;
+  --font-body:'Onest',system-ui,-apple-system,sans-serif;
+  --c-bg:#FFFFFF; --c-surface:#F5F5F3; --c-raised:#ECEBE8; --c-border:rgba(22,22,40,.12);
+  --c-text:#161628; --c-muted:#68676F; --c-accent:#170EB2; --c-accent-dk:#0E0C82; --c-on-accent:#FFFFFF; --c-focus:var(--c-accent);
+  --r-sm:12px; --r-md:20px; --r-lg:28px; --r-pill:999px;
   --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-24:24px; --s-32:32px;
   --fs-caption:12px; --fs-small:14px; --fs-body:16px; --fs-title:22px; --fs-heading:28px;
   --h-button:56px; --h-touch:48px;
-  /* кнопки — плоские: копия токенов из :root главной (талон — зелёная, языки и «на главную» — светлые); что они равны главной — проверяет tests/test_glass.py */
-  --btn-green:var(--c-accent); --btn-green-p:#3A5A40;
+  /* buttons — flat: a copy of the home page tokens (talon — primary accent, languages and «home» — light); tests/test_glass.py */
+  --btn-accent:var(--c-accent); --btn-accent-p:var(--c-accent-dk);
   --btn-light:var(--c-surface); --btn-light-p:var(--c-raised);
-  --h-btn:52px;
+  --h-btn:var(--h-button);
   --btn-font:var(--font-display);
 }
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none}
@@ -78,12 +73,9 @@ body{
 }
 a{color:inherit}
 /* заголовки — строчными, шрифтом заголовков, как на главной */
-h1,h2,h3{font-family:var(--font-display);font-weight:700;text-transform:lowercase;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--font-display);font-weight:600;text-transform:lowercase;letter-spacing:-.01em}
 .shell{max-width:960px;margin:0 auto;padding:0 24px}
-:focus-visible{outline:2px solid var(--c-olive);outline-offset:2px}
-/* контраст: светлая олива на подложке — 2,8:1, на белом — 3,0:1; рамка фокуса (≥3:1) и мелкие подписи (≥4,5:1) —
-   --c-olive-text (токен главной): 5,0:1 на подложке, 5,4:1 на белом */
-:focus-visible{outline-color:var(--c-olive-text)}
+:focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
 
 /* ── ШАПКА (как на главной): сплошной белый фон и линия снизу (плоско, 11.11), «← на главную» пилюлей · логотип · языки пилюлями ── */
 .topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:64px}
@@ -102,11 +94,11 @@ h1,h2,h3{font-family:var(--font-display);font-weight:700;text-transform:lowercas
 .uk-hero{padding:32px 0 8px}
 .uk-hero h1{font-size:34px;line-height:1.08;margin-top:4px}
 .uk-sub{margin-top:12px;font-size:var(--fs-small);color:var(--c-muted);line-height:1.5}
-.uk-sub .dot{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-olive);margin-right:8px;vertical-align:middle}
+.uk-sub .dot{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-accent);margin-right:8px;vertical-align:middle}
 
 /* ── РАЗДЕЛЫ ── */
 main{padding:24px 0 20px}
-.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-olive);font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-accent);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .sec-title{font-size:var(--fs-title);color:var(--c-text);line-height:1.15}
 .sec{margin-bottom:40px}
 .sec > .sec-head{margin-bottom:16px}
@@ -115,41 +107,40 @@ main{padding:24px 0 20px}
 .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
 .pass{background:var(--c-surface);border-radius:var(--r-lg);padding:24px 22px 22px;display:flex;flex-direction:column}
 .pass-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
-.pass-num{font-family:var(--font-display);font-weight:700;font-size:13px;color:var(--c-on-accent);background:var(--c-accent);border-radius:var(--r-pill);padding:7px 11px;flex:none;line-height:1}
-.pass-place small{display:block;font-size:var(--fs-caption);color:var(--c-olive);font-weight:700}
+.pass-num{font-family:var(--font-display);font-weight:600;font-size:13px;color:var(--c-on-accent);background:var(--c-accent);border-radius:var(--r-pill);padding:7px 11px;flex:none;line-height:1}
+.pass-place small{display:block;font-size:var(--fs-caption);color:var(--c-accent);font-weight:600}
 .pass-place h3{font-size:19px;color:var(--c-text);line-height:1.15;margin-top:3px}
-.pass-kicker{font-family:var(--font-display);font-weight:700;font-size:13px;text-transform:lowercase;color:var(--c-muted);margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--c-border)}
-.pass-name{font-weight:700;font-size:14.5px;color:var(--c-text);margin-bottom:12px}
+.pass-kicker{font-family:var(--font-display);font-weight:600;font-size:13px;text-transform:lowercase;color:var(--c-muted);margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--c-border)}
+.pass-name{font-weight:600;font-size:14.5px;color:var(--c-text);margin-bottom:12px}
 .rows{display:flex;flex-direction:column;gap:9px;flex:1}
-.row .k{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--c-olive);font-weight:600;display:block;margin-bottom:1px}
+.row .k{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--c-accent);font-weight:600;display:block;margin-bottom:1px}
 .row .v{font-size:var(--fs-small);color:var(--c-muted);line-height:1.45;overflow-wrap:anywhere}
 .row .v a{color:var(--c-accent);font-weight:600;text-decoration:none;white-space:nowrap}   /* номер телефона не рвём посередине */
 .row .v a:hover{text-decoration:underline}
 .talon-line{font-size:12px;color:var(--c-muted);line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
 .talon-line b{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums}
-.eyebrow,.pass-place small,.row .k{color:var(--c-olive-text)}   /* мелкие подписи — контраст ≥4,5:1 (см. :focus-visible) */
-/* кнопка талона — как кнопки главной: высота 52 (--h-btn), плоская, пилюля, Geologica строчными */
-.pass-btn{margin-top:16px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:var(--h-btn);color:var(--c-on-accent);border-radius:var(--r-pill);padding:8px 20px;text-decoration:none;font-family:var(--font-display);font-weight:700;font-size:15px;line-height:1.25;text-transform:lowercase;text-align:center}
+/* кнопка талона — как кнопки главной: primary, высота 56 (--h-btn), плоская, пилюля, 500 строчными */
+.pass-btn{margin-top:16px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:var(--h-btn);color:var(--c-on-accent);border-radius:var(--r-pill);padding:8px 20px;text-decoration:none;font-family:var(--font-display);font-weight:500;font-size:15px;line-height:1.25;text-transform:lowercase;text-align:center}
 .pass-btn svg{width:16px;height:16px;flex:none}
-/* плоские кнопки — слои дословно как на главной; тона: светлый — языки и «на главную», зелёный — талон и выбранный язык */
-:where(.pass-btn,.lang-btn,.tb-back){--tone-bg:var(--btn-green);--tone-p:var(--btn-green-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+/* плоские кнопки — слои дословно как на главной; тона: светлый — языки и «на главную», акцент — талон и выбранный язык */
+:where(.pass-btn,.lang-btn,.tb-back){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
 :where(.pass-btn,.lang-btn,.tb-back):active{background:var(--tone-p)}
 @media(hover:hover){:where(.pass-btn,.lang-btn,.tb-back):hover{background:var(--tone-p)}}
 .lang-btn,.tb-back{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
-.lang-btn.on{--tone-bg:var(--btn-green);--tone-p:var(--btn-green-p);color:var(--c-on-accent)}
+.lang-btn.on{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
 
 /* ── ИНФОРМАЦИЯ — на той же подложке ── */
 .info{background:var(--c-surface);border-radius:var(--r-lg);padding:24px}
 .info ul{list-style:none;display:flex;flex-direction:column;gap:14px}
 .info li{padding-left:22px;position:relative;font-size:var(--fs-small);color:var(--c-text);line-height:1.55}
-.info li::before{content:'';position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-olive)}
+.info li::before{content:'';position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-accent)}
 .contact-grid{display:flex;flex-direction:column;gap:12px}
 .contact-grid .row .v a{color:var(--c-accent);font-weight:600;text-decoration:none}
 .contact-grid .row .v a:hover{text-decoration:underline}
 .disp-intro{font-size:var(--fs-small);color:var(--c-text);line-height:1.6;margin-bottom:16px}
 .steps{counter-reset:st;display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .steps li{list-style:none;padding-left:38px;position:relative;font-size:var(--fs-small);color:var(--c-text);line-height:1.5}
-.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:-3px;width:26px;height:26px;border-radius:var(--r-pill);background:var(--c-accent);color:var(--c-on-accent);font-family:var(--font-display);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:-3px;width:26px;height:26px;border-radius:var(--r-pill);background:var(--c-accent);color:var(--c-on-accent);font-family:var(--font-display);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
 .perechen{margin-top:16px;background:var(--c-bg);border-radius:var(--r-md);padding:14px 16px;font-size:13px;color:var(--c-muted);line-height:1.55}
 .perechen b{color:var(--c-text)}
 .note{display:flex;gap:12px;align-items:flex-start;background:var(--c-surface);border-radius:var(--r-lg);padding:16px 18px;font-size:13px;color:var(--c-muted);line-height:1.55}
@@ -187,7 +178,7 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
   .lang-btn{padding:6px 9px}
 }
 /* печать: без шапки, подвала и кнопок; подложки браузер не печатает — карточки в рамке, чёрный текст, мелкие подписи не мельче 8 pt;
-   номера точек и шагов — белым по зелёному и точки списка — фоном, поэтому их фон печатаем (иначе цифры и маркеры пропадут) */
+   номера точек и шагов — белым по акценту и точки списка — фоном, поэтому их фон печатаем (иначе цифры и маркеры пропадут) */
 @media print{
   .topbar,footer,.pass-btn{display:none}
   .shell{max-width:none;padding:0}

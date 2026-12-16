@@ -73,8 +73,8 @@ class TestSalePrices(unittest.TestCase):
         rule = re.search(r'^\.sale\{([^}]*)\}', self.html, re.M)
         self.assertIsNotNone(rule, 'нет правила .sale')
         self.assertIn('underline', rule.group(1))
-        self.assertIn('var(--sale)', rule.group(1))
-        red = re.search(r'--sale:#([0-9A-Fa-f]{6})', self.html)
+        self.assertIn('var(--c-danger)', rule.group(1))     # owner 16.12: app style — the old alias --sale is gone, the token is --c-danger
+        red = re.search(r'--c-danger:#([0-9A-Fa-f]{6})', self.html)
         self.assertIsNotNone(red)
         r, g, b = (int(red.group(1)[k:k + 2], 16) for k in (0, 2, 4))
         self.assertTrue(r > 150 and g < 80 and b < 80, 'подчёркивание должно быть красным')

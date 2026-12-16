@@ -1,6 +1,6 @@
 """Редизайн под мобильное приложение del Cappuccino (тема v5), этап 1 — главные /, /kk/, /en/ (решение владельца 31.10.2026).
-Токены v5 в одном :root; шрифт — только через --font-display (Geologica 700) и --font-body (Montserrat 400–700), прежние
-Comfortaa, Golos Text и Cormorant главные не грузят; заставка «мопед въезжает в логотип» — раз за сессию, не при
+Токены в одном :root (owner 16.12: app style — the store build of the app, «Ұшқын» colours); шрифт — только через
+--font-display и --font-body, обе — Onest 300–600; прежние шрифты главные не грузят; заставка «мопед въезжает в логотип» — раз за сессию, не при
 reduced-motion, без JS страница видна сразу; для поиска и аналитики всё на месте (h1, JSON-LD, hreflang, .f-legal).
 Правки владельца 31.10: без чипов и лент блюд, «Формат» без цифр; в блоке «акция» — карточка «кофейная подписка — скоро,
 в приложении» (с 1.11 — видео налива кофе, лениво, без JS — постер); шапка оверлея меню — одна строка и пилюли.
@@ -15,18 +15,23 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_perf import as_run  # noqa: E402  страница с кодом из assets/{home,site}.<хэш>.js, как её исполняет браузер
 
 PAGES = {'ru': 'index.html', 'kk': 'kk/index.html', 'en': 'en/index.html'}
-V5 = {   # app/src/theme/v5.ts
-    '--c-bg': '#FFFFFF', '--c-surface': '#F5F5F3', '--c-raised': '#ECEBE8', '--c-disabled': '#E5E3DF',   # без крема (владелец 31.10)
-    '--c-border': 'rgba(66,99,73,.18)', '--c-brand-cream': '#FEF1E7', '--c-input-border': '#8C7E6E',
-    '--c-text': '#241C15', '--c-muted': '#5C5245', '--c-accent': '#426349', '--c-accent-dk': '#31492F',
-    '--c-olive': '#849E29', '--c-on-olive': '#1D2408', '--c-danger': '#C2140F', '--c-scrim': 'rgba(36,28,21,.4)',
-    '--c-glass': 'rgba(255,255,255,.92)',
-    '--r-sm': '12px', '--r-md': '16px', '--r-lg': '22px', '--r-pill': '999px',
+# owner 16.12: app style — the store build of kofe-app: v5.ts layout and sizes in the «Ұшқын» colours (ushkyn.json, flag
+# EXPO_PUBLIC_USHKYN=1), font Onest. (Before 16.12 — v5 forest/olive with Geologica + Montserrat, 31.10.) The name V5 stays:
+# other tests import it
+V5 = {
+    '--c-bg': '#FFFFFF', '--c-surface': '#F5F5F3', '--c-raised': '#ECEBE8', '--c-disabled': '#E5E3DF', '--c-text-disabled': '#9F9C9E',
+    '--c-border': 'rgba(22,22,40,.12)', '--c-input-border': '#7D7B80', '--c-brand': '#426349', '--c-brand-cream': '#FEF1E7',
+    '--c-text': '#161628', '--c-muted': '#68676F', '--c-accent': '#170EB2', '--c-accent-dk': '#0E0C82', '--c-on-accent': '#FFFFFF',
+    '--c-accent-soft': '#E5EDFF', '--c-highlight': '#F5C842', '--c-on-highlight': '#161628',
+    '--c-success': '#21763C', '--c-warning': '#8A5300', '--c-danger': '#C2140F', '--c-scrim': 'rgba(22,22,40,.4)',
+    '--r-sm': '12px', '--r-md': '20px', '--r-card': '24px', '--r-lg': '28px', '--r-sheet': '40px', '--r-pill': '999px',
     '--s-2': '2px', '--s-4': '4px', '--s-8': '8px', '--s-12': '12px', '--s-16': '16px', '--s-24': '24px', '--s-32': '32px',
-    '--fs-caption': '12px', '--fs-small': '14px', '--fs-body': '16px', '--fs-title': '22px', '--fs-heading': '28px',
-    '--h-button': '56px', '--h-touch': '48px', '--shadow-floating': '0 6px 24px rgba(49,73,47,.16)',
+    '--fs-caption': '12px', '--fs-small': '14px', '--fs-body': '16px', '--fs-title': '22px', '--fs-heading': '28px', '--fs-price': '22px',
+    '--lh-caption': '16px', '--lh-small': '20px', '--lh-body': '22px', '--lh-title': '28px', '--lh-heading': '34px', '--lh-price': '28px',
+    '--h-button': '56px', '--h-touch': '48px',
+    '--shadow-floating': '0 8px 24px rgba(20,24,20,.16)', '--shadow-runner': '0 2px 6px rgba(20,24,20,.1)',
 }
-OLD_FONTS = r'Comfortaa|Golos|Cormorant'
+OLD_FONTS = r'Comfortaa|Golos|Cormorant|Geologica|Montserrat'   # owner 16.12: app style — only Onest
 KAZAKH = 'әғқңөұүһіӘҒҚҢӨҰҮҺІ'
 
 
@@ -122,9 +127,9 @@ class TestTokensAndFonts(unittest.TestCase):
             for k, want in V5.items():
                 self.assertEqual(v.get(k), want, '%s: токен %s' % (l, k))
             self.assertEqual(style(html).count(':root{'), 1, '%s: токены — в одном :root' % l)
-            # прежние имена (оверлей меню) равны токенам; --forest и --sale записаны числом ради manifest и теста скидки
-            self.assertEqual(v['--forest'], V5['--c-accent'])
-            self.assertEqual(v['--sale'], V5['--c-danger'])
+            # owner 16.12: app style — one set of names: the old aliases (--forest, --sale, olive…) are gone, not kept in parallel
+            for old in ('--forest', '--forest-dk', '--cream', '--olive', '--sale', '--ink', '--line', '--c-olive', '--c-olive-text', '--btn-green', '--btn-olive'):
+                self.assertNotIn(old, v, '%s: прежнее имя %s' % (l, old))
 
     def test_no_cream_in_interface(self):
         """владелец 31.10: крем (#FEF1E7, #F7E7D8) — только цвет бренда (--c-brand-cream: логотип, мопед, светлое на зелёном),
@@ -144,8 +149,8 @@ class TestTokensAndFonts(unittest.TestCase):
     def test_font_only_through_two_variables(self):
         for l, html in self.pages.items():
             v = root_vars(html)
-            self.assertTrue(v['--font-display'].startswith("'Geologica'"), l)
-            self.assertTrue(v['--font-body'].startswith("'Montserrat'"), l)
+            self.assertTrue(v['--font-display'].startswith("'Onest'"), l)      # owner 16.12: app style
+            self.assertTrue(v['--font-body'].startswith("'Onest'"), l)
             css = re.sub(r'@font-face\{[^}]*\}', '', re.sub(r'/\*.*?\*/', '', style(html), flags=re.S))
             fams = re.findall(r'font-family:\s*([^;}]+)', css)
             self.assertTrue(fams)
@@ -154,14 +159,14 @@ class TestTokensAndFonts(unittest.TestCase):
                 self.assertIn(f.strip(), ('var(--font-display)', 'var(--font-body)', 'var(--btn-font)'), '%s: font-family:%s — только через переменные' % (l, f))
             for f in re.findall(r'(?<![\w-])font:\s*([^;}]+)', css):
                 self.assertRegex(f, r'^(inherit|[\d./a-z ]+var\(--font-body\))$', '%s: font:%s' % (l, f))
-            self.assertEqual(sorted(set(re.findall(r"@font-face\{font-family:'([^']+)'", html))), ['Geologica', 'Montserrat'], l)
+            self.assertEqual(sorted(set(re.findall(r"@font-face\{font-family:'([^']+)'", html))), ['Onest'], l)
 
     def test_old_fonts_not_loaded(self):
         for l, html in self.pages.items():
-            self.assertNotRegex(html, OLD_FONTS, '%s: Comfortaa, Golos и Cormorant главные не грузят' % l)
+            self.assertNotRegex(html, OLD_FONTS, '%s: прежние шрифты главные не грузят (owner 16.12: app style — только Onest)' % l)
         head = self.pages['ru'].split('</head>')[0]
         pre = re.findall(r'<link rel="preload" href="([^"]+)"', head)
-        self.assertEqual(sorted(os.path.basename(p).split('-')[0] for p in pre), ['geologica', 'montserrat'])
+        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic'], 'one preload: Onest cyrillic')
         for p in pre:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, p)), p)
         sw = read('sw.js')
@@ -169,7 +174,7 @@ class TestTokensAndFonts(unittest.TestCase):
 
     def test_kazakh_and_tenge_subsets(self):
         for l, html in self.pages.items():
-            for fam in ('Geologica', 'Montserrat'):
+            for fam in ('Onest',):
                 faces = re.findall(r"@font-face\{font-family:'%s'[^}]*\}" % fam, html)
                 ranges = ' '.join(re.findall(r'unicode-range:([^;}]+)', ' '.join(faces)))
                 for need in ('U+0460-052F', 'U+0400-045F', 'U+20B8'):     # cyrillic-ext (ә ғ қ ң ө ү һ), cyrillic (і ұ), ₸
@@ -183,7 +188,7 @@ class TestTokensAndFonts(unittest.TestCase):
         except ImportError:
             self.skipTest('нет модуля brotli — woff2 не распаковать')
         html = self.pages['kk']
-        for fam in ('Geologica', 'Montserrat'):
+        for fam in ('Onest',):
             files = [os.path.join(ROOT, u.lstrip('/')) for u in re.findall(r"@font-face\{font-family:'%s'[^}]*url\(([^)]+)\)" % fam, html)]
             have = set()
             for f in files:
@@ -673,7 +678,8 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             self.assertEqual(root_vars(html)['--h-btn-sm'], '44px', l)
             self.assertGreaterEqual(int(re.search(r'min-width:(\d+)px', fab).group(1)), 160)
             for need in ('position:fixed', 'right:calc(var(--s-16) + env(safe-area-inset-right))',
-                         'bottom:calc(var(--s-16) + env(safe-area-inset-bottom))', 'font-weight:700', 'font-size:16px'):
+                         'bottom:calc(var(--s-16) + env(safe-area-inset-bottom))', 'font-weight:500', 'font-size:16px',
+                         'box-shadow:var(--shadow-floating)'):     # owner 16.12: app style — button 500, floating shadow
                 self.assertIn(need, fab, l)
             self.assertNotRegex(fab, r'(?:^|;)(?:left|transform|--tone-)', '%s: без центровки, сдвига и своего тона' % l)
             z = int(re.search(r'z-index:(\d+)', fab).group(1))
@@ -1067,7 +1073,7 @@ console.log(JSON.stringify(out));
         self.assertNotIn('box-shadow', sec)
         mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', css, re.S))
         self.assertIn('.mm-sec{margin-bottom:var(--s-16);padding:var(--s-16)}', mob)
-        self.assertIn('border-bottom:1px solid rgba(36,28,21,.06)', re.search(r'(?:^|\})\.mm-it\{([^}]*)\}', css).group(1))
+        self.assertIn('border-bottom:1px solid rgba(22,22,40,.06)', re.search(r'(?:^|\})\.mm-it\{([^}]*)\}', css).group(1))
         self.assertIn('.mm-it:last-child{border-bottom:0}', css)
         self.assertNotIn('background', re.search(r'(?:^|\})\.mm-part-h\{([^}]*)\}', css).group(1), 'заголовок части — вне подложки')
         html = self.live['ru']
@@ -1195,7 +1201,7 @@ console.log(JSON.stringify(out));
             self.assertNotRegex(r_, r'uppercase|letter-spacing:\.[1-9]', sel)
         self.assertNotRegex(css, r'\.mm-[\w-]+[^{}]*\{[^}]*text-transform:uppercase', 'в меню ничего капсом')
         self.assertNotRegex(rule('.nm-t.has-card'), r'underline', 'без подчёркиваний')
-        self.assertIn('border-radius:var(--r-pill);background:var(--c-olive);color:var(--c-on-olive)', rule('.mk-new'))
+        self.assertIn('border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight)', rule('.mk-new'))   # owner 16.12: app style — lemon
         legend = rule('.mm-legend-row')
         self.assertIn('flex-wrap:nowrap', legend, 'легенда — одной строкой')
         self.assertIn('font-size:var(--fs-caption)', legend)
@@ -1265,7 +1271,7 @@ console.log(JSON.stringify(out));
             self.assertIn(sig, self.live['ru'], 'сигнатура прежняя')
 
     def test_text_menus_on_tokens(self):
-        """этап 2: /menyu, /kk/menyu, /en/menu — токены v5 главной, Geologica + Montserrat, фон белый, без крема; шапка —
+        """этап 2: /menyu, /kk/menyu, /en/menu — токены главной, Onest (owner 16.12: app style), фон белый, без крема; шапка —
         логотип, «← на главную» пилюлей, язык; соцсети значками внизу; SEO на месте; без JS, кроме аналитики"""
         main_root = root_vars(self.pages['ru'])
         back = {'ru': '← на главную', 'kk': '← басты бет', 'en': '← home'}
@@ -1276,10 +1282,10 @@ console.log(JSON.stringify(out));
             for k in ('--c-bg', '--c-surface', '--c-text', '--c-accent', '--font-display', '--font-body', '--r-pill'):
                 self.assertEqual(v.get(k), main_root[k], '%s: %s' % (l, k))
             self.assertIn('body{background:var(--c-bg);color:var(--c-text);font:15px/1.5 var(--font-body)', css)
-            self.assertIn('h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;text-transform:lowercase', css)
+            self.assertIn('h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;text-transform:lowercase', css)   # owner 16.12: app style
             self.assertNotRegex(page.replace('--c-brand-cream:#FEF1E7', ''), r'(?i)#FEF1E7|#F7E7D8|' + OLD_FONTS, '%s: без крема и старых шрифтов' % l)
             self.assertNotIn('var(--c-brand-cream)', css, '%s: крем бренда в текстовом меню не используется' % l)
-            self.assertEqual(sorted(set(re.findall(r"@font-face\{font-family:'([^']+)'", page))), ['Geologica', 'Montserrat'], l)
+            self.assertEqual(sorted(set(re.findall(r"@font-face\{font-family:'([^']+)'", page))), ['Onest'], l)
             head = re.search(r'<header class="wrap">(.*?)</header>', page).group(1)
             self.assertIn('<img src="/assets/logo-lockup-128.webp"', head)
             self.assertIn('<a class="pill" href="%s">%s</a>' % ('/' if l == 'ru' else '/%s/' % l, back[l]), head)
@@ -1331,7 +1337,7 @@ console.log(JSON.stringify(out));
         ib = re.search(r'\}\.ib\{([^}]*)\}', css).group(1)
         self.assertIn('width:var(--h-touch);height:var(--h-touch)', ib, 'касание 48 px')
         self.assertNotIn('background', ib, 'заливка — тоном из общего слоя кнопок (tests/test_glass.py), не своя')
-        self.assertRegex(css, r'\.ib\.route,[^{]*\{--tone-bg:var\(--btn-green\);[^}]*color:var\(--c-on-accent\)\}', 'маршрут — зелёный')
+        self.assertRegex(css, r'\.ib\.route,[^{]*\{--tone-bg:var\(--btn-accent\);[^}]*color:var\(--c-on-accent\)\}', 'маршрут — акцент (owner 16.12: app style)')
         lic = read('docs/LICENSES-media.md')
         for need in ('Lucide', 'ISC', 'Simple Icons', 'CC0', 'map-pin', 'phone', 'whatsapp'):
             self.assertIn(need, lic)
@@ -1437,7 +1443,7 @@ console.log(JSON.stringify(out));
         self.assertIn("function openMenu(mode){", html, 'сигнатура openMenu(mode) — прежняя')
         css = style(html)
         # 11.11: активная — зелёная, текст белый; остальные — светлые, плоские (тона и слои — tests/test_glass.py)
-        self.assertRegex(css, r'\}[^{}]*\.mm-tab\.on,\.mm-cat\.on,[^{]*\{--tone-bg:var\(--btn-green\);[^}]*color:var\(--c-on-accent\)\}')
+        self.assertRegex(css, r'\}[^{}]*\.mm-tab\.on,\.mm-cat\.on,[^{]*\{--tone-bg:var\(--btn-accent\);[^}]*color:var\(--c-on-accent\)\}')
         base = re.search(r'\}\.mm-tab,\.mm-cat\{([^}]*)\}', css).group(1)
         self.assertNotIn('background', base)
         self.assertNotRegex(base, r'width:\d', 'по ширине текста')

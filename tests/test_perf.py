@@ -480,8 +480,10 @@ class TestServiceWorker(unittest.TestCase):
             sizes.add(ic['sizes'])
         self.assertTrue({'192x192', '512x512'} <= sizes, 'нужны иконки 192 и 512')
         html, _ = parse()
-        theme = re.search(r'--forest:\s*(#[0-9A-Fa-f]{6})', html).group(1)
-        self.assertEqual(m['theme_color'].lower(), theme.lower(), 'theme_color ≠ --forest из :root')
+        # owner 16.12: app style — theme_color is the brand forest (as the app icon and splash), token --c-brand (the accent is cobalt)
+        theme = re.search(r'--c-brand:\s*(#[0-9A-Fa-f]{6})', html).group(1)
+        self.assertEqual(m['theme_color'].lower(), theme.lower(), 'theme_color ≠ --c-brand из :root')
+        self.assertIn('<meta name="theme-color" content="%s">' % theme, html)
 
     def test_nojekyll(self):
         self.assertTrue(os.path.isfile(os.path.join(ROOT, '.nojekyll')))

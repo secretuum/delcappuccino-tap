@@ -220,9 +220,9 @@ main.lang-in{animation:lang-in .24s var(--ez-in)}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
 a{color:inherit}
-h1,h2{font-family:var(--font-display);font-weight:700;text-transform:lowercase;letter-spacing:-.01em}
+h1,h2{font-family:var(--font-display);font-weight:600;text-transform:lowercase;letter-spacing:-.01em}
 .shell{max-width:960px;margin:0 auto;padding:0 24px}
-:focus-visible{outline:2px solid var(--c-olive-text);outline-offset:2px}
+:focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
 /* шапка — как на /ugolok: «← на главную» · логотип · языки; кнопки — плоские, слой и тона главной (ниже) */
 .topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:64px}
@@ -236,7 +236,7 @@ h1,h2{font-family:var(--font-display);font-weight:700;text-transform:lowercase;l
 .tb-back span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* заголовок и строка под ним */
 .fb-hero{padding-top:32px;padding-bottom:8px}   /* только по вертикали: боковые поля — от .shell (сокращение padding их обнуляло, 11.11) */
-.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-olive-text);font-weight:700;margin-bottom:6px}
+.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-accent);font-weight:600;margin-bottom:6px}
 .fb-hero h1{font-size:34px;line-height:1.08}
 .fb-lead{margin-top:12px;max-width:560px;font-size:var(--fs-body);color:var(--c-muted);line-height:1.5}
 .fb-geo{margin-top:8px;max-width:560px;font-size:var(--fs-small);color:var(--c-muted);line-height:1.4}   /* место не определили — показывает near.js */
@@ -248,7 +248,7 @@ main{padding:24px 0 32px}
 .fb-addr{margin-top:6px;font-size:18px;font-weight:500;color:var(--c-muted);line-height:1.4}
 .fb-phone{margin-top:4px;font-size:15px;color:var(--c-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fb-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:20px}
-.fb-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 16px;border-radius:var(--r-pill);font-family:var(--btn-font);font-size:17px;font-weight:700;line-height:1.2;text-transform:lowercase;text-decoration:none;white-space:nowrap;color:var(--c-text)}
+.fb-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 16px;border-radius:var(--r-pill);font-family:var(--btn-font);font-size:17px;font-weight:500;line-height:1.2;text-transform:lowercase;text-decoration:none;white-space:nowrap;color:var(--c-text)}
 .fb-btn .ic{width:22px;height:22px;flex:none}
 %(btn)s
 /* подвал — как на /ugolok */

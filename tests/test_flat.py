@@ -11,7 +11,9 @@
   полоса «ВНИМАНИЕ» — сплошной --c-danger, жёлтый на нём ≥ 4,5:1;
 - подписи плиток — ровная полупрозрачная плашка, текст ≥ 4,5:1 даже над белым кадром видео; на видеозоне нет узора
   точками, плашка первого экрана — сплошная.
-Токены --shadow-floating и --c-glass остаются в :root (паритет с темой приложения, tests/test_redesign.py), но не используются.
+owner 16.12: app style — as in the app: shadows only on floating things (FLOATING: the «меню» button — --shadow-floating, the
+runner of the segmented control — --shadow-runner), gradients only to darken a photo under text (tokens --shade-top/-bottom, only
+as a background). Glass over photos is a flat translucent fill (--c-glass-*), no blur.
 Фото и видео не трогаем — это содержимое, не оформление.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import os, re, sys, unittest
@@ -24,6 +26,10 @@ PAGES = ['index.html', 'kk/index.html', 'en/index.html', 'menyu/index.html', 'kk
          '404.html', 'ugolok/index.html', 'otzyv/index.html']
 HOMES = ['index.html', 'kk/index.html', 'en/index.html']
 LUPA = ('@media(max-width:680px)', '.mm-search-btn', 'box-shadow:var(--s-12) 0 0 var(--c-bg)')
+FLOATING = {'.fab-menu': 'box-shadow:var(--shadow-floating)',
+            '.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]': 'box-shadow:var(--shadow-runner)'}
+SHADE = r'(?:^|;)background(?:-image)?:var\(--shade-(?:top|bottom)\)(?:;|$)'
+
 VOLUME = r'box-shadow|text-shadow|drop-shadow|backdrop-filter|(?:^|;)-?(?:webkit-)?filter:|gradient\(|var\(--shadow-floating\)|var\(--c-glass\)'
 
 
@@ -94,11 +100,19 @@ class TestNothingVolumetric(unittest.TestCase):
             html = read(p)
             for media, pre, body in rules(css_of(html)):
                 if pre == ':root':
+                    shady = {k for k, v in re.findall(r'(--[\w-]+):([^;]+)', body) if re.search(r'gradient\(|\d+px \d+px rgba', v)}
+                    self.assertLessEqual(shady, {'--shade-top', '--shade-bottom', '--shadow-floating', '--shadow-runner'},
+                                         '%s: gradient and shadow tokens — only the app ones' % p)
                     continue
                 if (media, pre) == LUPA[:2]:
                     self.assertIn(LUPA[2], body, p)
                     body = body.replace(LUPA[2], '')
+                if not media and pre in FLOATING and FLOATING[pre] in body:
+                    body = body.replace(FLOATING[pre], '')
                 self.assertNotRegex(body, VOLUME, '%s: %s %s' % (p, media, pre))
+                self.assertNotIn('var(--shadow-', body, '%s: %s %s — shadow token off a floating thing' % (p, media, pre))
+                if 'var(--shade-' in body:
+                    self.assertRegex(body, SHADE, '%s: %s — photo shade only as a background' % (p, pre))
             self.assertNotRegex(html, r'<(?:linear|radial)Gradient|<filter\b|<feGaussianBlur', '%s: градиент или фильтр в SVG' % p)
             self.assertNotRegex(html, r'style="[^"]*(?:shadow|blur|gradient)', '%s: тень в атрибуте style' % p)
             js = ''.join(re.findall(r'<script\b[^>]*>(.*?)</script>', html, re.S))
@@ -156,10 +170,10 @@ class TestNothingVolumetric(unittest.TestCase):
             self.assertEqual(decl(rule(css_of(read(p)), '.sec'), 'background'), 'var(--c-surface)', p)
 
     def test_search_focus_ring_is_outline(self):
-        """кольцо фокуса поля поиска — outline, не тень (рамку фокуса сохраняем: --c-olive-text, ≥ 4,5:1)"""
+        """кольцо фокуса поля поиска — outline, не тень (рамку фокуса сохраняем: --c-focus = accent, ≥ 4,5:1; owner 16.12: app style)"""
         body = rule(css_of(read('index.html')), '.mm-search:focus-within')
-        self.assertEqual(decl(body, 'outline'), '1px solid var(--c-olive-text)')
-        self.assertEqual(decl(body, 'border-color'), 'var(--c-olive-text)')
+        self.assertEqual(decl(body, 'outline'), '1px solid var(--c-focus)')
+        self.assertEqual(decl(body, 'border-color'), 'var(--c-focus)')
 
 
 class TestPromoAndHero(unittest.TestCase):
