@@ -20,7 +20,8 @@
       "instead": "вместо {old}",
       "home": "Главная",
       "faq": "Частые вопросы",
-      "order": "Заказать в приложении"
+      "order": "Заказать в приложении",
+      "soon": "скоро"
     },
     "otzyv": {
       "title": "Жалобы и предложения — Del Cappuccino",
@@ -139,7 +140,8 @@
       "instead": "{old} орнына",
       "home": "Басты бет",
       "faq": "Жиі қойылатын сұрақтар",
-      "order": "Қосымшада тапсырыс беру"
+      "order": "Қосымшада тапсырыс беру",
+      "soon": "жақында"
     },
     "otzyv": {
       "title": "Шағымдар мен ұсыныстар — Del Cappuccino",
@@ -258,7 +260,8 @@
       "instead": "instead of {old}",
       "home": "Home",
       "faq": "FAQ",
-      "order": "Order in the app"
+      "order": "Order in the app",
+      "soon": "soon"
     },
     "otzyv": {
       "title": "Complaints & suggestions — Del Cappuccino",

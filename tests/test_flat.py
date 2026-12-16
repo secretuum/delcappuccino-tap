@@ -165,9 +165,13 @@ class TestNothingVolumetric(unittest.TestCase):
         self.assertEqual(decl(rule(css, '.mm-pop'), 'border'), line, 'подсказка «!»')
         lang = rule(css, '.mm-lang.open,.mm-lang.closing', '@media(max-width:680px)')   # .closing — пока список уходит (11.11)
         self.assertEqual((decl(lang, 'border'), decl(lang, 'margin')), (line, '-1px'), 'язык меню: рамка, кнопки не сдвигаются')
-        self.assertEqual(decl(rule(css, '.mm-sec'), 'background'), 'var(--c-surface)')
+        # owner 16.12: app style — sections without plates (as the approved draft), rows with a hairline; text menus — the same
+        self.assertIsNone(decl(rule(css, '.mm-sec'), 'background'))
+        self.assertEqual(decl(rule(css, '.mm-it'), 'border-bottom'), line, 'строка меню — тонкая линия')
         for p in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
-            self.assertEqual(decl(rule(css_of(read(p)), '.sec'), 'background'), 'var(--c-surface)', p)
+            mcss = css_of(read(p))
+            self.assertIsNone(decl(rule(mcss, '.sec'), 'background'), p)
+            self.assertEqual(decl(rule(mcss, 'li'), 'border-bottom'), line, p)
 
     def test_search_focus_ring_is_outline(self):
         """кольцо фокуса поля поиска — outline, не тень (рамку фокуса сохраняем: --c-focus = accent, ≥ 4,5:1; owner 16.12: app style)"""

@@ -53,30 +53,42 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
 .logo{display:inline-flex;margin-right:4px}
 .logo img{display:block;height:36px;width:auto;border-radius:8px}
 /* чипы как в приложении (Chip.tsx): 40, поля 16, Onest 500 14px; касание 48 — псевдоэлементом по 4px сверху и снизу;
-   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — акцент */
-:where(.pill,.toc a,.lang a){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
-:where(.pill,.toc a,.lang a):active{background:var(--tone-p)}
-@media(hover:hover){:where(.pill,.toc a,.lang a):hover{background:var(--tone-p)}}
-.pill,.toc a,.lang a{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
+   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — акцент. Вкладки в оглавлении — пилюли
+   своего вкуса, как в оверлее главной (owner 16.12: app style): мягкая заливка и тёмный текст вкуса */
+:where(.pill,.toc a,.lang a,.btn){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+:where(.pill,.toc a,.lang a,.btn):active{background:var(--tone-p)}
+@media(hover:hover){:where(.pill,.toc a,.lang a,.btn):hover{background:var(--tone-p)}}
+.pill,.toc a,.lang a,.btn.secondary{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
+/* заказ в приложении — неактивная кнопка, как на главной (owner 16.12: inactive until the iPhone app): .btn, .btn.secondary и
+   .btn:disabled — правила главной как есть */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);min-height:var(--h-btn);padding:var(--s-8) var(--s-24);border-radius:var(--r-pill);font-size:var(--fs-body);font-weight:500;line-height:var(--lh-body);text-transform:lowercase;text-decoration:none;text-align:center;cursor:pointer}
+.btn{color:var(--c-on-accent);font-family:var(--btn-font)}
+.btn.secondary{min-height:var(--h-btn-2);color:var(--c-text)}
+.btn:disabled{--tone-bg:var(--c-disabled);--tone-p:var(--c-disabled);color:var(--c-muted);cursor:default}
 .pill,.toc a,.lang a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:500;text-decoration:none;white-space:nowrap}
 .pill::after,.toc a::after,.lang a::after{content:'';position:absolute;inset:-4px 0}
 .lang{display:flex;gap:4px;margin-left:auto}
 .lang a{min-width:44px;padding:0 8px;font-size:var(--fs-caption)}
 .lang a[aria-current]{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
+.fl-kitchen{--mf-s:var(--fl-kitchen-soft);--mf-i:var(--fl-kitchen-ink)}
+.fl-coffee{--mf-s:var(--fl-coffee-soft);--mf-i:var(--fl-coffee-ink)}
+.fl-dessert{--mf-s:var(--fl-dessert-soft);--mf-i:var(--fl-dessert-ink)}
+.fl-base{--mf-s:var(--fl-base-soft);--mf-i:var(--fl-base-ink)}
+.toc a[class]{--tone-bg:var(--mf-s);--tone-p:var(--mf-s);color:var(--mf-i);font-weight:600}
 h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;text-transform:lowercase;line-height:1.2}
 h1{font-size:var(--fs-heading);margin:16px 0 8px}
 .lead{color:var(--c-muted)}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 h2{font-size:24px;margin:32px 0 8px;padding-top:16px;border-top:1px solid var(--c-border)}
-h3{font-size:var(--fs-title);color:var(--c-accent);margin:24px 0 4px}
-h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:20px;margin:0 0 6px}
-.sec{margin:16px 0;padding:16px 20px;border-radius:var(--r-lg);background:var(--c-surface)}
-h4 small{display:inline-flex;align-items:center;min-height:22px;margin-left:6px;padding:0 8px;border-radius:var(--r-pill);background:var(--c-bg);font-family:var(--font-body);font-weight:600;text-transform:none;vertical-align:2px}
+/* вкладка — заголовок тёмным цветом своего вкуса; раздел — без подложки, строки с тонкой линией, значок («330 мл») —
+   мягкой пилюлей вкуса, как в оверлее главной (owner 16.12: app style) */
+h3{font-size:var(--fs-heading);line-height:var(--lh-heading);color:var(--mf-i,var(--c-accent));margin:32px 0 0}
+h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:var(--fs-title);line-height:var(--lh-title);margin:0 0 4px}
+.sec{margin:24px 0 0}
+h4 small{display:inline-flex;align-items:center;min-height:20px;margin-left:6px;padding:0 10px;border-radius:var(--r-pill);background:var(--mf-s,var(--c-surface));color:var(--mf-i,var(--c-muted));font-family:var(--font-body);font-weight:600;text-transform:none;vertical-align:2px}
 .note{font-size:13px;color:var(--c-muted);margin:2px 0}
 ul{list-style:none}
-li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(22,22,40,.06);font-size:15px;line-height:1.4}
-li:last-child{border-bottom:0}
-@media(min-width:700px){.sec{padding:20px 24px}}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--c-border);font-size:15px;line-height:20px}
 li .n{font-weight:500}
 small,li i,li em{font-size:13px;color:var(--c-muted);font-style:normal;font-weight:400}
 .p{white-space:nowrap;font-family:var(--font-body);font-weight:600;text-transform:none;font-variant-numeric:tabular-nums}
@@ -84,6 +96,7 @@ small,li i,li em{font-size:13px;color:var(--c-muted);font-style:normal;font-weig
 footer.wrap{margin-top:40px;margin-bottom:28px;padding-top:16px}   /* margin и padding .wrap сильнее footer{…} */
 footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);line-height:1.9;text-align:center}
 .social{display:flex;justify-content:center;gap:12px;margin:12px 0}
+footer .btn{margin:4px 0 8px}
 .social a{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--c-surface);color:var(--c-text)}
 .social svg{display:block;width:22px;height:22px}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
@@ -96,10 +109,11 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <main class="wrap">
 <h1>Del Cappuccino menu</h1>
 <p class="lead">Prices in tenge (₸). The menu with photos and ingredients is <a href="/#menu-en">on the home page</a>, online ordering at <a href="https://delcappuccino.kz/">delcappuccino.kz</a>.</p>
-<nav class="toc"><a href="#kitchen">Kitchen</a> <a href="#bar">Bar</a> <a href="#dessert">Desserts</a> <a href="#frozen">Ready to cook</a> <a href="#togo">Bakery to go</a></nav>
+<nav class="toc"><a class="fl-kitchen" href="#kitchen">Kitchen</a> <a class="fl-coffee" href="#bar">Bar</a> <a class="fl-dessert" href="#dessert">Desserts</a> <a class="fl-base" href="#frozen">Ready to cook</a> <a href="#togo">Bakery to go</a></nav>
 <h2 id="cafe">Café menu</h2>
 <p class="note">4 cafés are open 24/7: Vavilon Residential Complex (247/8 Rozybakiev St), Komfort City Residential Complex (146 Serkebaev St), Promenade Business Park (44A Abay Ave), Del Cappuccino (64 Tole Bi St).</p>
 <p class="note">A 10% service charge is added to the bill. Please tell your server about any food allergies.</p>
+<div class="fl-kitchen">
 <h3 id="kitchen">Kitchen</h3>
 <section class="sec">
 <h4><span>Breakfast <small>all day</small></span></h4>
@@ -285,6 +299,8 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">Kuyrdak — pan-fried meat and offal, for 4–5 (pre-order only)</span><b class="p">30 000 ₸</b></li>
 </ul>
 </section>
+</div>
+<div class="fl-coffee">
 <h3 id="bar">Bar</h3>
 <section class="sec">
 <h4><span>Classic coffee</span></h4>
@@ -442,6 +458,8 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">Lactose-free milk</span><b class="p">500 ₸</b></li>
 </ul>
 </section>
+</div>
+<div class="fl-dessert">
 <h3 id="dessert">Desserts</h3>
 <section class="sec">
 <ul>
@@ -508,6 +526,8 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">Dubai chocolate cake</span><b class="p">13 000 ₸</b></li>
 </ul>
 </section>
+</div>
+<div class="fl-base">
 <h3 id="frozen">Ready to cook</h3>
 <section class="sec">
 <ul>
@@ -530,9 +550,11 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">T-bone <small>1 pc (~300 g)</small></span></li>
 </ul>
 </section>
+</div>
 <h2 id="togo">Bakery to go · Rams City Residential Complex</h2>
 <p class="note">94/12 Zhandosov St — daily 07:00–22:00</p>
 <p class="note">Please tell your server about any food allergies.</p>
+<div class="fl-dessert">
 <h3 id="togo-dessert">Desserts</h3>
 <section class="sec">
 <ul>
@@ -605,6 +627,8 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">Assorted sandwiches</span><b class="p">990 ₸</b></li>
 </ul>
 </section>
+</div>
+<div class="fl-base">
 <h3 id="togo-frozen">Ready to cook</h3>
 <section class="sec">
 <ul>
@@ -628,6 +652,8 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">T-bone <small>1 pc (~300 g)</small></span></li>
 </ul>
 </section>
+</div>
+<div class="fl-coffee">
 <h3 id="togo-bar">Bar</h3>
 <section class="sec">
 <h4><span>Classic coffee</span></h4>
@@ -776,10 +802,12 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 <li><span class="n">Lactose-free milk</span><b class="p">500 ₸</b></li>
 </ul>
 </section>
+</div>
 </main>
 <footer class="wrap">
 <div class="social"><a href="https://instagram.com/del.cappuccino" target="_blank" rel="noopener" onclick="track('cta_instagram',{net:'instagram',src:'menu_page'})" aria-label="Instagram" title="Instagram"><svg aria-hidden="true" focusable="false"><use href="#i-ig"/></svg></a><a href="https://www.youtube.com/@DelCappuccino" target="_blank" rel="noopener" onclick="track('cta_instagram',{net:'youtube',src:'menu_page'})" aria-label="YouTube" title="YouTube"><svg aria-hidden="true" focusable="false"><use href="#i-yt"/></svg></a><a href="https://www.threads.com/@del.cappuccino" target="_blank" rel="noopener" onclick="track('cta_instagram',{net:'threads',src:'menu_page'})" aria-label="Threads" title="Threads"><svg aria-hidden="true" focusable="false"><use href="#i-th"/></svg></a></div>
-<a href="/en/">Home</a> · <a href="/en/#faq">FAQ</a> · <a href="https://delcappuccino.kz/" onclick="track('cta_order',{src:'menu_page'})">Order in the app</a> · © 2026 Del Cappuccino</footer>
+<button type="button" class="btn secondary" disabled>Order in the app <small>soon</small></button><br>
+<a href="/en/">Home</a> · <a href="/en/#faq">FAQ</a> · © 2026 Del Cappuccino</footer>
 <script>
 /* Аналитика — после load, в простое, как на /ugolok: видно переходы на меню из поиска и ИИ-ассистентов */
 (function(){

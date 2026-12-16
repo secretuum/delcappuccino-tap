@@ -112,10 +112,10 @@ class TestAnimationCss(unittest.TestCase):
         has = lambda sel: any(sel in [s.strip() for s in pre.split(',')] and 'animation:' in b for _, pre, b in rules(css))
         for sel in ('.menu-modal.closing', '.modal.closing .sheet', '.mm-card.closing .mm-card-box', '.modal.closing .backdrop',
                     '.mm-card.closing .mm-card-bg', '.mm-pop.closing', '#mm-cols.closing', '.mm-search.closing',
-                    '.mm-lang.closing .mm-lang-btn:not(.on)'):
+                    '.mm-lang.closing .seg-btn:not(.on)'):     # owner 16.12: app style — the language is a .seg
             self.assertTrue(has(sel), 'уход: ' + sel)
         for sel in ('.menu-modal.in', '#mm-cols.in', '.modal.in .backdrop', '.modal.in .sheet', '.mm-card.in .mm-card-box', '.mm-card.in .mm-card-bg',
-                    '.mm-pop', '.mm-search', '.mm-lang.open .mm-lang-btn:not(.on)', '.lang-dd[open] .lang-list'):
+                    '.mm-pop', '.mm-search', '.mm-lang.open .seg-btn:not(.on)', '.lang-dd[open] .lang-list'):
             self.assertTrue(has(sel), 'вход: ' + sel)
         for sel in ('.sheet', '.mm-card-box'):
             self.assertNotIn('animation', [b for _, p, b in rules(css) if p == sel][0], '%s: вход — не в кадре смены display' % sel)
@@ -151,12 +151,12 @@ class TestAnimationCss(unittest.TestCase):
             self.assertLess(order.index(hidden), order.index(closing))
             self.assertEqual([b for _, p, b in rules(css) if p == closing], ['display:%s' % disp])
         mob = [p for m, p, _ in rules(css) if m == '@media(max-width:680px)']
-        self.assertIn('.mm-lang:not(.open):not(.closing) .mm-lang-btn:not(.on)', mob, 'язык меню виден, пока уходит')
+        self.assertIn('.mm-lang:not(.open):not(.closing) .seg-btn:not(.on)', mob, 'язык меню виден, пока уходит')   # owner 16.12: .seg
 
     def test_reduced_motion(self):
         css = css_of(read('index.html'))
         rm = [(p, b) for m, p, b in rules(css) if m == '@media(prefers-reduced-motion:reduce)']
-        self.assertIn(('.menu-modal,.modal *,.mm-card *,.mm-pop,#mm-cols,.mm-search,.mm-lang-btn', 'animation:none!important'), rm)
+        self.assertIn(('.menu-modal,.modal *,.mm-card *,.mm-pop,#mm-cols,.mm-search,.mm-lang .seg-btn', 'animation:none!important'), rm)   # owner 16.12: .seg
         for p in ('index.html', 'kk/index.html', 'en/index.html'):
             self.assertIn(('.lang-list', 'animation:none;transition:none'),
                           [(q, b) for m, q, b in rules(css_of(read(p))) if m == '@media(prefers-reduced-motion:reduce)'], p)
