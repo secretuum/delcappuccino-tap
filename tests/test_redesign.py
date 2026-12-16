@@ -476,7 +476,8 @@ class TestPage(unittest.TestCase):
                          ('22px', '16px', '14px', '12px', '44px', '36px'))
         self.assertIn(".btn.xs::after{content:'';position:absolute;inset:-4px 0}", style(self.pages['ru']), 'маленькая кнопка — поле касания 44')
         oz = css_flat(read('otzyv/index.html'))
-        for sel, need in {'.fb-card h2': {'font-size': '22px'}, '.fb-addr': {'font-size': '18px'}, '.fb-phone': {'font-size': '15px'},
+        # owner 16.12: app style — the name is the title of the type scale (--fs-title = 22px, checked above)
+        for sel, need in {'.fb-card h2': {'font-size': 'var(--fs-title)'}, '.fb-addr': {'font-size': '18px'}, '.fb-phone': {'font-size': '15px'},
                           '.fb-btn': {'min-height': '56px', 'font-size': '17px'}, '.fb-btn .ic': {'width': '22px', 'height': '22px'}}.items():
             got = sizes(oz, sel)
             for k, val in need.items():
@@ -650,13 +651,13 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             'index.html': ([], {1200: {'padding-top': '40px', 'padding-bottom': '40px', 'padding-left': '0', 'padding-right': '0'},
                                 375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(120px + env(safe-area-inset-bottom))',
                                       'padding-left': '0', 'padding-right': '0'}}),
-            'ugolok/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '20px', 'padding-left': x, 'padding-right': x}
-                                              for w, x in ((1200, '24px'), (375, '16px'))}),
-            'otzyv/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '8px', 'padding-left': x, 'padding-right': x}
-                                             for w, x in ((1200, '24px'), (375, '16px'))}),
+            # owner 16.12: app style — /ugolok and /otzyv: a full-width surface footer, the row inside is the container (.f-row.shell)
+            'ugolok/index.html': ([], {w: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-32)', 'margin-top': 'var(--s-32)',
+                                           'padding-left': '0', 'padding-right': '0'} for w in (1200, 375)}),
+            'otzyv/index.html': ([], {w: {'padding-top': 'var(--s-8)', 'padding-bottom': 'var(--s-32)'} for w in (1200, 375)}),
             'menyu/index.html': (['wrap'], {w: {'padding-top': '16px', 'margin-top': '40px', 'margin-bottom': '28px', 'margin-left': 'auto', 'padding-left': '16px'}
                                             for w in (1200, 375)}),
-            '404.html': ([], {w: {'padding-top': '24px', 'padding-bottom': '24px'} for w in (1200, 375)}),
+            '404.html': ([], {w: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-24)'} for w in (1200, 375)}),
         }
         for twin, of in (('kk/index.html', 'index.html'), ('en/index.html', 'index.html'), ('kk/menyu/index.html', 'menyu/index.html'),
                          ('en/menu/index.html', 'menyu/index.html')):
@@ -711,8 +712,8 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                             p, w, side, tag, ' '.join(cls), box))
 
     def test_menu_overlay_in_node(self):
-        """этап 2: оверлей меню на заглушке DOM — открыть, фото-превью у позиций с фото, вкладки, режим togo, язык kk/en,
-        карточка блюда в виде DC Bakery (19.11): фото с плашками, чипы, крупная цена «за порцию», старая зачёркнута, «Состав» и «КБЖУ» всегда видны;
+        """этап 2: оверлей меню на заглушке DOM — открыть, плитки с фото и строки без фото, вкладки своего вкуса, режим togo, язык kk/en,
+        карточка блюда в стиле приложения (owner 16.12): фото с наклейками, чипы, объёмы, КБЖУ плитками, состав, цена и неактивный заказ;
         все карточки на трёх языках — без ошибок и без undefined/null/NaN"""
         node = find_node()
         if not node:
@@ -791,21 +792,27 @@ console.log(JSON.stringify(out));
             r = subprocess.run([node, h, data], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         got = json.loads(r.stdout)
-        # 1.11 (владелец): прежнее текстовое меню в новой стати — превью-фото в строках нет; у блюда с карточкой — значок фото 14 px
-        for k in ('noCards', 'cafe', 'togo', 'kk', 'en'):
-            self.assertNotRegex(got[k], r'<img|mm-th|has-pic', '%s: без превью-картинок в строках' % k)
-        self.assertNotIn('#i-photo', got['noCards'], 'до загрузки cards.json значков нет')
-        rows = re.findall(r'<div class="mm-it( has-card)?"[^>]*>\s*<span class="nm">(.*?)</span>\s*<span class="sp"></span>', got['cafe'], re.S)
-        self.assertGreater(len(rows), 150)
-        with_card = [r for r in rows if r[0]]
-        self.assertGreater(len(with_card), 100, 'строки с карточкой')
-        self.assertTrue(all('<use href="#i-photo"/>' in r[1] for r in with_card), 'у строки с карточкой — значок фото')
-        self.assertFalse(any('#i-photo' in r[1] for r in rows if not r[0]))
-        self.assertIn('<h3 class="mm-part-h">Кухня</h3>', got['cafe'])
+        # owner 16.12: app style (approved draft) — items with a photo in menu/cards.json are photo tiles (the section hit —
+        # a big card), items without a photo — plain rows «name … price»; before cards.json arrives — all rows, no pictures
+        self.assertNotRegex(got['noCards'], r'<img|mm-grid"><div|#i-photo', 'до загрузки cards.json — только строки')
+        self.assertGreater(got['noCards'].count('<div class="mm-it'), 150)
+        cafe = got['cafe']
+        tiles = re.findall(r'<div class="mm-(pc|hit)" data-n="([^"]+)" data-sec="[^"]*"><div class="ph"><img src="img/menu/[^"]+-480\.webp"', cafe)
+        self.assertGreater(len(tiles), 150, 'плитки с фото')
+        self.assertGreater(len([t for t in tiles if t[0] == 'hit']), 5, 'хиты разделов — большие карточки')
+        self.assertTrue(all(cards.get(n, {}).get('img') or any(k.startswith(n + ' @ ') and cards[k].get('img') for k in cards) for _, n in tiles),
+                        'плитка — только у позиции с фото: фото не придумываем')
+        rows = re.findall(r'<div class="mm-it( has-card)?"[^>]*>(.*?)<span class="sp"></span>', cafe, re.S)
+        self.assertTrue(rows, 'позиции без фото — строками')
+        self.assertFalse(any('<img' in r[1] or '#i-photo' in r[1] for r in rows), 'в строках нет картинок и значка фото')
+        for tab, fl in (('kitchen', 'kitchen'), ('bar', 'coffee'), ('dessert', 'dessert'), ('frozen', 'base')):
+            self.assertIn('<section class="mm-part mm-fl-%s" id="mm-part-%s" data-tab="%s">' % (fl, tab, tab), cafe, tab)
+        self.assertIn('<h3 class="mm-part-h">Кухня</h3>', cafe)
         nb = '\u00a0'                                                        # fmtP: toLocaleString('ru-RU') — неразрывный пробел
-        self.assertIn('<span class="old">7%s200</span> <span class="sale">3%s990</span>' % (nb, nb), got['cafe'], 'скидка — зачёркнутая старая цена')
-        self.assertIn('<b class="mk mk-new">NEW</b>', got['cafe'])
-        self.assertIn('class="mm-only"', got['cafe'], '«!» с адресами остался')
+        self.assertIn('<span class="old">7%s200</span> <span class="sale">3%s990</span>' % (nb, nb), cafe, 'скидка — зачёркнутая старая цена')
+        self.assertIn('<span class="sticker">хит</span>', cafe)
+        self.assertIn('<span class="sticker">новинка</span>', cafe, 'NEW на фото — лимонной наклейкой')
+        self.assertIn('class="mm-only"', cafe, '«!» с адресами остался')
         self.assertIn('<h3 class="mm-part-h">Полуфабрикаты</h3>', got['togo'])
         self.assertNotIn('<h3 class="mm-part-h">Кухня</h3>', got['togo'], 'togo — свои вкладки')
         self.assertIn('<h3 class="mm-part-h">Тағамдар</h3>', got['kk'])
@@ -814,23 +821,24 @@ console.log(JSON.stringify(out));
         self.assertEqual(got['sweep']['n'], 3 * len(cards))
         self.assertTrue(got['cardOk'])
         self.assertFalse(got['cardHidden'])
-        # 19.11 (владелец, «как у DC Bakery»): крестик, фото с плашками «порция / ккал» поверх, затем колонка: название, чипы
-        # (объёмы ярусов цены, пометки меню; порции чипом нет — она на плашке и в «за …»), крупная цена «за порцию», описание,
-        # всегда открытые «Состав» и «КБЖУ» (владелец 19.11: «пусть сразу всегда показываются» — без <details> и раскрытия)
+        # owner 16.12: app style (draft Dish): × in light glass over the photo, «хит» / «новинка» — stickers on the photo, title,
+        # description, mark chips (legend text), size segment, KBJU tiles only from the data, composition, a bottom bar: price of
+        # the chosen size and the order button — inactive until the iPhone app (owner 16.12). Nothing folds (owner 19.11)
         card = got['card']
-        self.assertRegex(card, r'^<button type="button" class="mm-card-x" aria-label="[^"]+">×</button><div class="mm-card-pic"><img class="mm-card-img"')
-        self.assertIn('<div class="mm-card-tiles"><div><b>300 г</b><span>Порция</span></div><div><b>932 ккал</b><span>На порцию</span></div></div></div>'
-                      '<div class="mm-card-info"><h3 class="mm-card-t" id="mm-card-t">Рибай на кости</h3>', card, 'плашки — только факты из данных')
-        self.assertIn('<div class="mm-card-chips"><span class="mm-chip">☆ популярное</span>'
-                      '<span class="mm-chip">⏱ время ожидания от 30 минут</span></div>', card, 'чипы: пометки меню текстом легенды; чипа порции нет (владелец 19.11)')
-        self.assertIn('<div class="mm-card-p"><s>7%s200</s><b>3%s990&nbsp;₸</b><span>за 300 г</span></div>' % (nb, nb), card)
-        self.assertRegex(card, r'<div class="mm-card-sec"><h4>Состав</h4><p>[^<]+</p></div>'
-                               r'<div class="mm-card-sec"><h4>КБЖУ</h4><div class="mm-card-row"><span>Порция</span><b>300 г</b></div>'
-                               r'<div class="mm-card-row"><span>Калорийность</span><b>932 ккал</b></div>'
-                               r'<div class="mm-card-row"><span>белки</span><b>\d+ г</b></div><div class="mm-card-row"><span>жиры</span><b>\d+ г</b></div>'
-                               r'<div class="mm-card-row"><span>углеводы</span><b>\d+ г</b></div></div></div>$', '«Состав» и «КБЖУ» — два раздела, всегда видны, КБЖУ строками')
+        self.assertRegex(card, r'^<button type="button" class="mm-card-x glass" aria-label="[^"]+">×</button><div class="mm-card-sc">'
+                               r'<div class="mm-card-pic"><img class="mm-card-img"')
+        self.assertIn('<span class="mm-st"><span class="sticker">хит</span></span></div><div class="mm-card-info">'
+                      '<h3 class="mm-card-t" id="mm-card-t">Рибай на кости</h3>', card)
+        self.assertIn('<div class="mm-card-chips"><span class="mm-chip">⏱ время ожидания от 30 минут</span></div>', card,
+                      'чипы: пометки меню текстом легенды; «хит» — наклейкой на фото, не чипом')
+        self.assertRegex(card, r'<div id="mm-card-k"><div class="mm-card-k"><div><b>932</b><span>ккал</span></div><div><b>\d+ г</b><span>белки</span></div>'
+                               r'<div><b>\d+ г</b><span>жиры</span></div><div><b>\d+ г</b><span>углеводы</span></div></div><p class="mm-card-kn">за 300 г</p></div>')
+        self.assertRegex(card, r'<div class="mm-card-sec"><h4>Состав</h4><p>[^<]+</p></div></div></div>')
+        self.assertTrue(card.endswith('<div class="mm-card-bar"><span class="mm-card-p" id="mm-card-pr"><s>7%s200</s> <b>3%s990&nbsp;₸</b></span>'
+                                      '<button type="button" class="btn secondary mm-buy" disabled>Заказать в приложении <small>скоро</small></button></div>' % (nb, nb)), card[-400:])
         for c_ in (card, got['cap'], got['kkCard'], got['enCard'], got['noPic']):
             self.assertNotRegex(c_, r'<details|<summary|mm-card-more', 'ничего не сворачивается')
+            self.assertNotRegex(c_, r'<a [^>]*mm-buy|cta_order|href=', 'заказ в приложении неактивен (owner 16.12): не ссылка, без цели')
         # фото: 480 и полное с настоящей шириной; на компьютере показ до 640 px — берётся полное, а не 480 (было «440px» — пиксели)
         self.assertRegex(card, r'srcset="img/menu/[^" ]+-480\.webp 480w, img/menu/[^" ]+\.webp (\d+)w" sizes="\(max-width:680px\) 100vw, 640px"')
         from test_perf import pick_candidate
@@ -843,30 +851,29 @@ console.log(JSON.stringify(out));
         self.assertTrue(pick_candidate(img, 360, 1).endswith('-480.webp'), 'телефон 1x: 480 хватает')
         self.assertNotRegex(card, r'корзин|В корзину|★', 'корзины и избранного у нас нет')
         cap = got['cap']
-        self.assertIn('<div class="mm-card-p"><b>1%s400 / 1%s500 / 1%s700&nbsp;₸</b></div>' % (nb, nb, nb), cap, 'ярусы цены — как в меню, без «за …»')
-        self.assertIn('<span class="mm-chip">200/300/400 мл</span>', cap, 'ярусы — объёмы из меню чипом')
-        self.assertIn('<b>≈', cap, 'оценочные ккал на плашке — «≈»')
-        self.assertRegex(cap, r'<p class="est">КБЖУ ориентировочно</p></div></div>$', 'оценочные КБЖУ — пометка под строками КБЖУ (чипа нет)')
-        self.assertNotIn('mm-chip est', cap)
-        self.assertIn('<div class="mm-card-p">', got['togoCard'], 'карточка в режиме togo — цена из меню bakery')
+        self.assertIn('<div class="seg mm-sizes" role="group" aria-label="Объём"><button type="button" class="seg-btn on" aria-pressed="true" data-size="0">200 мл</button>'
+                      '<button type="button" class="seg-btn" aria-pressed="false" data-size="1">300 мл</button>'
+                      '<button type="button" class="seg-btn" aria-pressed="false" data-size="2">400 мл</button></div>', cap, 'объёмы — сегментом из ярусов цены')
+        self.assertIn('<p class="mm-card-kn">за 200 мл · по оценке</p>', cap, 'КБЖУ — для своего объёма; оценка — подписью')
+        self.assertIn('<span class="mm-card-p" id="mm-card-pr"><b>1%s400&nbsp;₸</b></span>' % nb, cap, 'цена выбранного объёма')
+        self.assertIn('<span class="mm-card-p" id="mm-card-pr">', got['togoCard'], 'карточка в режиме togo — цена из меню bakery')
         no_pic = got['noPic']
-        self.assertNotIn('mm-card-pic', no_pic, 'без фото — без колонки фото и плашек')
-        self.assertNotIn('mm-card-tiles', no_pic)
+        self.assertNotIn('mm-card-pic', no_pic, 'без фото — без колонки фото и наклеек')
+        self.assertTrue(no_pic.startswith('<button type="button" class="mm-card-x" aria-label='), 'без фото — крестик без стекла')
         self.assertIn('<div class="mm-card-info"><h3 class="mm-card-t" id="mm-card-t">Декаф</h3>', no_pic)
         self.assertIn('<h4>Құрамы</h4>', got['kkCard'])
-        self.assertIn('<h4>Тағамдық құндылығы</h4>', got['kkCard'])
-        self.assertIn('<span>Калориялылығы</span><b>932 ккал</b>', got['kkCard'])
-        self.assertIn('<span class="mm-chip">☆ танымал</span>', got['kkCard'], 'чипы пометок — переводом легенды')
-        self.assertIn('<span>300 г үшін</span>', got['kkCard'])
+        self.assertIn('<div><b>932</b><span>ккал</span></div><div><b>48%sг</b><span>ақуыз</span></div>' % nb, got['kkCard'], 'граммы — с неразрывным пробелом')
+        self.assertIn('<span class="mm-chip">⏱ дайындалу уақыты 30 минуттан бастап</span>', got['kkCard'], 'чипы пометок — переводом легенды')
+        self.assertIn('<p class="mm-card-kn">300 г үшін</p>', got['kkCard'])
+        self.assertIn('disabled>Қосымшада тапсырыс беру <small>жақында</small></button>', got['kkCard'])
         self.assertIn('<h4>Ingredients</h4>', got['enCard'])
-        self.assertIn('<h4>Nutrition</h4>', got['enCard'])
-        self.assertIn('<span>Calories</span><b>932 kcal</b>', got['enCard'])
-        self.assertRegex(got['enCard'], r'<span>protein</span><b>\d+ g</b>')
-        self.assertIn('<span class="mm-chip">☆ popular</span>', got['enCard'])
-        self.assertIn('<span>per 300 g</span>', got['enCard'])
+        self.assertRegex(got['enCard'], r'<div><b>932</b><span>kcal</span></div><div><b>\d+ g</b><span>protein</span></div>')
+        self.assertIn('<span class="mm-chip">⏱ cooking time from 30 min</span>', got['enCard'])
+        self.assertIn('<p class="mm-card-kn">per 300 g</p>', got['enCard'])
+        self.assertIn('disabled>Order in the app <small>soon</small></button>', got['enCard'])
 
     def test_menu_search_in_node(self):
-        """поиск по меню (владелец 1.11): лупа после вкладок; поле вместо вкладок; по всем вкладкам текущего режима, по
+        """поиск по меню (владелец 1.11; owner 16.12: app style — лупа кружком в шапке меню, не в ряду вкладок): поле вместо вкладок; по всем вкладкам текущего режима, по
         названию на текущем языке и по-русски, без учёта регистра и ё/е; результаты — те же строки с подписью раздела;
         пусто — «ничего не нашлось»; Esc/крестик — назад к вкладкам; в аналитику — длина запроса, без текста"""
         node = find_node()
@@ -934,9 +941,11 @@ console.log(JSON.stringify(out));
         got = json.loads(r.stdout)
         tabs = re.findall(r'<button class="mm-tab[^"]*"[^>]*>([^<]+)</button>', got['tabs'])
         self.assertEqual(tabs, ['Кухня', 'Бар', 'Десерты', 'Полуфабрикаты'])
-        self.assertRegex(got['tabs'], r'Полуфабрикаты</button><button type="button" class="mm-search-btn" aria-label="Поиск по меню" '
-                                      r'title="Поиск по меню" onclick="openSearch\(\)"><svg class="ic"[^>]*><use href="#i-search"/></svg></button>$',
-                         'лупа — сразу после «Полуфабрикаты»')
+        # owner 16.12: app style — tabs in their flavour; the lens is a static circle in the head (#mm-sbtn), not in the tab row
+        self.assertEqual(re.findall(r'<button class="mm-tab (mm-fl-\w+)', got['tabs']), ['mm-fl-kitchen', 'mm-fl-coffee', 'mm-fl-dessert', 'mm-fl-base'])
+        self.assertTrue(got['tabs'].endswith('Полуфабрикаты</button>'), 'в ряду вкладок лупы нет')
+        self.assertIn('<button class="mm-search-btn" type="button" id="mm-sbtn" onclick="openSearch()" aria-label="Поиск по меню">'
+                      '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>', html, 'лупа — в шапке меню')
         self.assertIn('<input id="mm-q" type="search"', got['bar'])
         self.assertIn('placeholder="Поиск по меню"', got['bar'])
         self.assertIn('class="mm-search-x"', got['bar'])
@@ -962,42 +971,38 @@ console.log(JSON.stringify(out));
         self.assertIn('Cappuccino', names(got['enRu']), 'и по-русски')
         self.assertIn('<p class="mm-search-none">Ештеңе табылмады</p>', got['kkNone'])
         self.assertTrue(got['closed'])
-        self.assertIn('class="mm-search-btn"', got['tabsBack'])
+        self.assertIn('<button class="mm-tab mm-fl-kitchen on"', got['tabsBack'], 'вкладки вернулись')
         self.assertFalse(got['catsBack'])
         self.assertIn('<h3 class="mm-part-h">Кухня</h3>', got['feedBack'])
-        self.assertIn('class="mm-search-btn"', got['escTabs'], 'Esc закрывает поиск')
+        self.assertIn('<button class="mm-tab mm-fl-kitchen on"', got['escTabs'], 'Esc закрывает поиск')
         self.assertIsNone(got['escQ'])
         ui = {l: re.search(r"  %s:\{to_togo.*?search:'([^']+)', search_none:'([^']+)'" % l, html, re.S).groups() for l in ('ru', 'kk', 'en')}
         self.assertEqual(ui, {'ru': ('Поиск по меню', 'Ничего не нашлось'), 'kk': ('Мәзірден іздеу', 'Ештеңе табылмады'),
                               'en': ('Search the menu', 'Nothing found')})
 
     def test_search_button_visible_on_phone(self):
-        """на 360–390 px ряд вкладок шире экрана (расчёт: Montserrat 600 14 px ≈ 0,62 em на букву, поля 12+12, зазор 6,
-        лупа 38) — лупа прилипает к правому краю ряда (sticky right:0) и видна всегда; на компьютере как была"""
+        """лупа видна всегда: на 360–390 px ряд вкладок шире экрана (расчёт: Onest 600 15 px ≈ 0,62 em на букву, поля 18+18,
+        зазор 8) — с 16.12 (owner: app style, approved draft) лупа не в этом ряду, а кружком 44 в шапке меню («× · меню · лупа»),
+        шапка липкая; до 16.12 лупа прилипала к правому краю ряда (sticky right:0)"""
         html = self.pages['ru']
         css = re.sub(r'/\*.*?\*/', '', style(html), flags=re.S)
-        mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', css, re.S))     # все блоки для телефона
-        btn = re.search(r'\.mm-search-btn\{([^}]*)\}', mob)
-        self.assertIsNotNone(btn, 'правило лупы для телефона')
-        self.assertIn('position:sticky;right:0', btn.group(1))
-        self.assertIn('z-index:1', btn.group(1))
-        self.assertIn('.mm-search-btn::before{', mob, 'градиент слева — вкладки уходят под лупу')
-        base = re.search(r'(?:^|\})\.mm-search-btn\{([^}]*)\}', css).group(1)
-        self.assertNotIn('sticky', base, 'на компьютере — как было')
+        top = re.search(r'(?:^|\})\.mm-top\{([^}]*)\}', css).group(1)
+        self.assertIn('grid-template-areas:"x t t s" "m m l l"', top, 'телефон: «× · меню · лупа», ниже режим и язык')
+        lens = ';'.join(re.findall(r'(?:^|\})\.mm-search-btn\{([^}]*)\}', css))
+        self.assertIn('grid-area:s', lens)
+        self.assertIn('width:44px;height:44px', lens)
+        self.assertNotRegex(css, r'\.mm-search-btn\{[^}]*sticky', 'липкая лупа в ряду вкладок больше не нужна')
         ui = {l: re.search(r"  %s:\{to_togo.*?tab_frozen:'([^']+)'.*?tab_kitchen:'([^']+)', tab_bar:'([^']+)', tab_dessert:'([^']+)'" % l, html, re.S).groups()
               for l in ('ru', 'kk', 'en')}
         for l, (frozen, kitchen, bar, dessert) in ui.items():
             tabs = [kitchen, bar, dessert, frozen]
-            row = sum(len(x) * 14 * .62 + 24 for x in tabs) + 6 * len(tabs) + 38 + 2 * 12
-            for vw in (360, 390):
-                # без sticky лупа уехала бы за край (её левый край = row − 38 − 12 > vw); со sticky её правый край — vw − 12
-                if l in ('ru', 'kk'):
-                    self.assertGreater(row, vw, '%s: на %d px ряд шире экрана — нужна липкая лупа' % (l, vw))
-                right = min(row, vw) - 12
-                self.assertLessEqual(right, vw - 12)
-                self.assertGreaterEqual(right - 38, 0, '%s: лупа целиком в экране на %d px' % (l, vw))
-        # лупа — последней в ряду вкладок (после «Полуфабрикаты»)
-        self.assertIn("`<button type=\"button\" class=\"mm-search-btn\"", self.live['ru'], 'лупа — в коде меню (tools/home.js)')
+            row = sum(len(x) * 15 * .62 + 36 for x in tabs) + 8 * len(tabs) + 2 * 16
+            if l in ('ru', 'kk'):
+                for vw in (360, 390):
+                    self.assertGreater(row, vw, '%s: на %d px ряд шире экрана — лупа в ряду уехала бы за край' % (l, vw))
+        head = re.search(r'<div class="mm-top">(.*?)</div>', html, re.S).group(1)
+        self.assertIn('id="mm-sbtn" onclick="openSearch()"', head, 'лупа — в шапке меню, не в коде ряда вкладок')
+        self.assertNotIn('class="mm-search-btn"', re.search(r'function renderTabs\(\)\{.*?\n\}', self.live['ru'], re.S).group(0))
 
     def test_kk_review_has_search_strings(self):
         review = read('menu/kk_review.md')
@@ -1005,31 +1010,36 @@ console.log(JSON.stringify(out));
             self.assertIn('| `MENU_UI.kk.%s` | поиск в меню главной (ҚАЗ) | %s |' % (k, v), review)
 
     def test_section_plates(self):
-        """владелец 1.11: каждый раздел меню — на мягкой подложке (чуть темнее белого, скругление 22; тень убрана 11.11 — плоско),
-        линии внутри тоньше и светлее; заголовок части — вне подложки; результаты поиска — одна подложка; текстовые меню — так же"""
+        """владелец 1.11: каждый раздел меню был на мягкой подложке; owner 16.12: app style (approved draft) — подложек нет:
+        раздел — строчный заголовок 22/28, серая строка-примечание, значки — мягкими пилюлями вкуса; позиции без фото — строки
+        с тонкой линией; заголовок части — цветом вкуса; результаты поиска — одна колонка строк; текстовые меню — так же"""
         css = re.sub(r'/\*.*?\*/', '', style(self.pages['ru']), flags=re.S)
-        sec = re.search(r'(?:^|\})\.mm-sec\{([^}]*)\}', css).group(1)
-        for need in ('break-inside:avoid', 'border-radius:var(--r-lg)', 'background:var(--c-surface)', 'padding:var(--s-24)', 'margin-bottom:var(--s-24)'):
-            self.assertIn(need, sec)
-        self.assertNotIn('box-shadow', sec)
-        mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', css, re.S))
-        self.assertIn('.mm-sec{margin-bottom:var(--s-16);padding:var(--s-16)}', mob)
-        self.assertIn('border-bottom:1px solid rgba(22,22,40,.06)', re.search(r'(?:^|\})\.mm-it\{([^}]*)\}', css).group(1))
-        self.assertIn('.mm-it:last-child{border-bottom:0}', css)
-        self.assertNotIn('background', re.search(r'(?:^|\})\.mm-part-h\{([^}]*)\}', css).group(1), 'заголовок части — вне подложки')
+        rule = lambda sel: re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
+        sec = rule('.mm-sec')
+        self.assertNotRegex(sec, r'background|border-radius|box-shadow', 'без подложки')
+        h4 = rule('.mm-sec h4')
+        for need in ('font-size:var(--fs-title)', 'line-height:var(--lh-title)', 'text-transform:lowercase'):
+            self.assertIn(need, h4)
+        self.assertIn('color:var(--c-muted)', rule('.mm-note'))
+        self.assertIn('background:var(--mf-s);color:var(--mf-i)', rule('.mm-badge'))
+        self.assertIn('border-bottom:1px solid var(--c-border)', rule('.mm-it'))
+        self.assertIn('color:var(--mf-i)', rule('.mm-part-h'), 'заголовок части — цветом вкуса')
+        self.assertNotIn('background', rule('.mm-part-h'))
         html = self.live['ru']
-        self.assertIn('<section class="mm-sec${dupT?', html, 'каждый раздел — секция-подложка')
-        self.assertIn('<section class="mm-sec mm-results">', html, 'результаты поиска — одна подложка')
-        self.assertIn('columns:3', re.search(r'(?:^|\})\.mm-cols\{([^}]*)\}', css).group(1), 'колонки сохранены')
+        self.assertIn('<section class="mm-sec${dupT?', html, 'каждый раздел — секция')
+        self.assertIn('<section class="mm-sec mm-results">', html, 'результаты поиска — одна секция')
+        self.assertIn('max-width:640px', rule('.mm-results'))
         for path in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
             page = read(path)
             secs = re.findall(r'<section class="sec">\n(.*?)\n</section>', page, re.S)
             self.assertGreater(len(secs), 40, path)
             self.assertTrue(all('<ul>' in s_ for s_ in secs), path)
-            self.assertEqual(sum(s_.count('<li>') for s_ in secs), page.count('<li>'), '%s: все строки — внутри подложек' % path)
+            self.assertEqual(sum(s_.count('<li>') for s_ in secs), page.count('<li>'), '%s: все строки — внутри разделов' % path)
             mcss = style(page)
-            self.assertIn('.sec{margin:16px 0;padding:16px 20px;border-radius:var(--r-lg);background:var(--c-surface)}', mcss)
-            self.assertIn('li:last-child{border-bottom:0}', mcss)
+            self.assertIn('.sec{margin:24px 0 0}', mcss, '%s: без подложки' % path)
+            self.assertIn('border-bottom:1px solid var(--c-border)', re.search(r'(?:^|\})li\{([^}]*)\}', mcss).group(1))
+            for fl in ('kitchen', 'coffee', 'dessert', 'base'):
+                self.assertIn('<div class="fl-%s">' % fl, page, '%s: вкладка %s — своим вкусом' % (path, fl))
 
     def test_motion_in_node(self):
         """движение (владелец 1.11): карточки ниже экрана получают rv и лесенку --rv-d, при входе в экран — rv-in, потом
@@ -1130,82 +1140,71 @@ console.log(JSON.stringify(out));
         self.assertIn('if(window.revealMenu) revealMenu();', self.live['ru'], 'подложки меню появляются при прокрутке')
 
     def test_menu_overlay_css(self):
-        """этап 2: разделы не капсом и без разрядки, строки без подчёркиваний, NEW пилюлей olive, легенда пилюлями,
-        карточка блюда на белом, крестик круглый; с 19.11 — вид DC Bakery: фото вплотную к краям, две колонки на компьютере,
-        цена крупно зелёным; крема и старых шрифтов нет"""
+        """owner 16.12: app style (approved draft Menu, MenuDesktop, Dish): строчные заголовки шрифтом заголовков, ничего капсом,
+        названия без подчёркиваний, NEW лимонный, легенда одной строкой; плитки с фото на surface (4:5, 24), хит раздела —
+        большая карточка 28 с тенью снизу; строки без фото на тонкой линии; карточка блюда: телефон — шторка 40 с ручкой, фото 28
+        на surface (крема нет), КБЖУ плитками, внизу цена и кнопка; компьютер — окно постоянной высоты (owner 19.11: фото не
+        меняется с длиной текста), фото слева 46 %, правая колонка листается сама"""
         css = re.sub(r'/\*.*?\*/', '', style(self.pages['ru']), flags=re.S)
         rule = lambda sel: re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
-        for sel in ('.mm-part-h', '.mm-sec h4', '.mm-card-t'):
-            r_ = rule(sel)
-            self.assertIn('text-transform:lowercase', r_, sel)
-            self.assertIn('font-family:var(--font-display)', r_, sel)
-            self.assertNotRegex(r_, r'uppercase|letter-spacing:\.[1-9]', sel)
+        media = lambda q, first: re.search(r'@media\(%s\)\{%s\{.*?\}\s*\}' % (re.escape(q), re.escape(first)), css, re.S).group(0)
+        for need in ('font-family:var(--font-display)', 'text-transform:lowercase'):     # .mm-part-h, .mm-card-t, .mm-title — h2/h3
+            self.assertIn(need, rule('h1,h2,h3'))
+            self.assertIn(need, rule('.mm-sec h4'))
         self.assertNotRegex(css, r'\.mm-[\w-]+[^{}]*\{[^}]*text-transform:uppercase', 'в меню ничего капсом')
         self.assertNotRegex(rule('.nm-t.has-card'), r'underline', 'без подчёркиваний')
-        self.assertIn('border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight)', rule('.mk-new'))   # owner 16.12: app style — lemon
+        self.assertIn('text-transform:lowercase', rule('.nm-t'), 'названия строчными, как в приложении')
+        self.assertIn('border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight)', rule('.mk-new'))
         legend = rule('.mm-legend-row')
         self.assertIn('flex-wrap:nowrap', legend, 'легенда — одной строкой')
         self.assertIn('font-size:var(--fs-caption)', legend)
         self.assertNotIn('background', rule('.mm-notice'), 'аллергия и сбор — тонкой строкой без плашки')
         self.assertIn('font-size:13px', rule('.mm-notice'))
         it = rule('.mm-it')
-        self.assertIn('align-items:baseline', it, '«название … цена» в одну линию')
-        self.assertIn('padding:6px 0', it, '12 px воздуха между строками')
-        self.assertIn('font-size:15px', it)
+        for need in ('min-height:52px', 'font-size:15px', 'border-bottom:1px solid var(--c-border)'):
+            self.assertIn(need, it)
         self.assertNotIn('background', it, 'без плиток')
         self.assertIn('font-weight:500', rule('.mm-it .nm'))
         pr = rule('.mm-it .pr')
-        for need in ('font-size:15px', 'font-weight:600', 'font-variant-numeric:tabular-nums'):
+        for need in ('font-weight:600', 'font-variant-numeric:tabular-nums'):
             self.assertIn(need, pr)
         self.assertIn('font-size:13px', rule('.mm-it .vol,.mm-it .itnote'))
-        self.assertIn('width:14px;height:14px', rule('.mm-ph'))
-        self.assertIn('color:var(--c-muted)', rule('.mm-ph'))
-        self.assertIn('columns:3', rule('.mm-cols'), 'колонки как в прежнем меню')
-        self.assertIn('margin-bottom:var(--s-24)', rule('.mm-sec'), 'между подложками разделов 24 px (с 1.11 — подложки)')
-        self.assertIn('font-size:21px', rule('.mm-sec h4'))
-        self.assertIn('font-size:30px', rule('.mm-part-h'))
-        chip = rule('.mm-tab,.mm-cat')     # Chip.tsx (02.11): 48 − 8 = 40, поля 16, Montserrat 500 14px
-        for need in ('height:calc(var(--h-touch) - var(--s-8))', 'padding:0 var(--s-16)', 'font-size:var(--fs-small)', 'font-weight:500'):
-            self.assertIn(need, chip)
-        self.assertNotRegex(css, r'\.mm-th\b', 'превью-картинок нет')
-        self.assertIn('border-radius:var(--r-pill)', rule('.mm-badge'))
+        self.assertNotRegex(css, r'\.mm-(?:th|ph)\b', 'превью-картинок и значка фото в строках нет')
+        # плитки: 2 колонки на телефоне, 4 на компьютере; фото 4:5 на surface; хит — на всю ширину, на компьютере 2 × 2
+        self.assertIn('grid-template-columns:repeat(2,minmax(0,1fr))', rule('.mm-grid'))
+        self.assertIn('aspect-ratio:4/5', rule('.mm-pc .ph'))
+        self.assertIn('background:var(--c-surface)', rule('.mm-grid .ph'))
+        self.assertIn('border-radius:var(--r-card)', rule('.ph'), 'фото плитки — 24 (база .ph)')
+        hit = rule('.mm-hit')
+        for need in ('grid-column:1/-1', 'border-radius:var(--r-lg)', 'overflow:hidden'):
+            self.assertIn(need, hit)
+        self.assertIn('background:var(--shade-bottom)', rule('.mm-hit .ph::after'))
+        self.assertIn('border-radius:var(--r-pill);background:var(--c-bg)', rule('.mm-hit .pr'), 'белая пилюля цены')
+        wide = media('min-width:681px', '.menu-modal')
+        for need in ('.menu-modal{background:var(--c-scrim)}', '.mm-sheet{max-width:1120px;', 'grid-template-columns:repeat(4,minmax(0,1fr))',
+                     '.mm-hit{grid-column:span 2;grid-row:span 2;'):
+            self.assertIn(need, wide)
+        # карточка блюда
         box = rule('.mm-card-box')
-        self.assertIn('background:var(--c-bg)', box)
+        for need in ('background:var(--c-bg)', 'border-radius:var(--r-sheet) var(--r-sheet) 0 0', 'max-height:calc(100dvh - 44px)', 'overflow:hidden'):
+            self.assertIn(need, box, 'телефон: шторка снизу')
+        self.assertIn('width:36px;height:5px', rule('.mm-card-box::before'), 'ручка шторки')
+        self.assertIn('overflow-y:auto', rule('.mm-card-sc'))
         self.assertIn('border-radius:50%', rule('.mm-card-x'))
-        # 19.11 (владелец, «как у DC Bakery»): цена — крупно зелёным без пилюли; фото вплотную к краям окна, cover, скругляет окно
-        self.assertIn('color:var(--c-accent)', rule('.mm-card-p b'))
-        self.assertIn('font-family:var(--font-display)', rule('.mm-card-p b'))
         pic = rule('.mm-card-pic')
-        self.assertNotIn('border-radius', pic, 'фото без своего скругления и полей — его обрезает окно')
-        self.assertNotIn('margin', pic)
+        for need in ('border-radius:var(--r-lg)', 'background:var(--c-surface)', 'aspect-ratio:1'):
+            self.assertIn(need, pic)
         self.assertIn('object-fit:cover', rule('.mm-card-img'))
-        self.assertIn('overflow:auto', box)
-        self.assertIn('border-radius:var(--r-lg) var(--r-lg) 0 0', box, 'телефон: шторка снизу, скругление сверху')
-        self.assertIn('background:var(--c-bg)', rule('.mm-card-tiles div'), 'плашки поверх фото — сплошные белые')
-        self.assertIn('left:var(--s-16)', rule('.mm-card-box.pic .mm-card-x'), 'крестик — слева сверху поверх фото')
-        self.assertNotRegex(css, r'mm-card-more|\.mm-card-k\b', 'раскрытия и плиток КБЖУ больше нет')
-        # 19.11 (жалоба владельца после #74): окно росло вместе с текстом, а фото с ним — теперь высота окна постоянная, правая колонка
-        # листается внутри себя; телефон — шторка на весь экран, фото 52% высоты, белая колонка наезжает на фото со скруглением
-        mob = rule('.mm-card-box.pic')
-        for need in ('height:100vh;height:100dvh', 'max-height:none', 'overflow:hidden', 'border-radius:0'):
-            self.assertIn(need, mob, 'телефон: шторка на весь экран')
-        self.assertIn('height:52vh;height:52dvh', pic, 'телефон: фото — 52% высоты')
-        self.assertNotIn('aspect-ratio', pic, 'фото не тянется квадратом за колонкой')
-        self.assertIn('background:#EDE4D4', pic, 'подложка — кремовый CREAM (237,228,212) как фон фото, сплошной')
-        info = rule('.mm-card-box.pic .mm-card-info')
-        for need in ('flex:1', 'min-height:0', 'overflow-y:auto', 'margin-top:-28px', 'border-radius:var(--r-lg) var(--r-lg) 0 0', 'background:var(--c-bg)'):
-            self.assertIn(need, info, 'колонка текста листается внутри себя и наезжает на фото')
-        self.assertIn('bottom:calc(var(--s-16) + 28px)', rule('.mm-card-tiles'), 'плашки — над наездом белой колонки')
-        self.assertIn('border-top:1px solid var(--c-border)', rule('.mm-card-sec'), 'разделы — с тонкой линией сверху')
-        self.assertIn('border-bottom:1px solid', rule('.mm-card-row'), 'строки КБЖУ — с тонкими разделителями')
+        self.assertIn('grid-template-columns:repeat(4,minmax(0,1fr))', rule('.mm-card-k'), 'КБЖУ — 4 плитки')
+        self.assertIn('background:var(--c-surface)', rule('.mm-card-k div'))
+        self.assertIn('border-top:1px solid var(--c-border)', rule('.mm-card-bar'))
         self.assertIn('scrollbar-width:none', rule('*'), 'полос прокрутки нет (колонка листается без полосы)')
-        wide = re.search(r'@media\(min-width:681px\)\{\.mm-card\{.*?\}\}', css).group(0)      # компьютер: две колонки
-        self.assertIn('.mm-card-box.pic{flex-direction:row;max-width:1040px;height:min(88vh,640px);border-radius:var(--r-lg)}', wide,
-                      'компьютер: окно постоянной высоты — раскрытие и длина текста фото не меняют')
+        self.assertIn('.mm-card-box.pic{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;'
+                      'max-width:1040px;height:min(88vh,640px)}', wide, 'компьютер: окно постоянной высоты — длина текста фото не меняет')
         self.assertNotRegex(wide, r'\.mm-card-box\.pic\{[^}]*max-height', 'не max-height: с ним окно растёт вместе с текстом')
-        self.assertIn('.mm-card-box.pic .mm-card-pic{flex:0 0 46%;height:auto}', wide, 'фото слева во всю высоту окна')
-        self.assertIn('.mm-card-box.pic .mm-card-info{margin-top:0;border-radius:0;padding:var(--s-32)}', wide)
-        self.assertNotRegex(css.replace('--c-brand-cream:#FEF1E7', ''), r'(?i)#FEF1E7|#F7E7D8|#F7EFE2|254,\s*241,\s*231', 'крема в меню нет (кроме токена бренда)')
+        self.assertIn('.mm-card-box.pic .mm-card-pic{grid-row:1/3;', wide, 'фото слева во всю высоту окна')
+        self.assertIn('.mm-card-box.pic .mm-card-info{min-height:0;overflow-y:auto;', wide, 'правая колонка листается сама')
+        self.assertNotRegex(css.replace('--c-brand-cream:#FEF1E7', ''), r'(?i)#FEF1E7|#F7E7D8|#F7EFE2|#EDE4D4|254,\s*241,\s*231', 'крема в меню нет (кроме токена бренда)')
         self.assertNotRegex(self.live['ru'], OLD_FONTS)
         self.assertIn('<span class="old">${fmtP(it.old)}</span> <span class="sale">${fmtP(it.p)}</span>', self.live['ru'])
         for sig in ('function openMenu(mode){', 'function openCard(name, opener, sec){'):
@@ -1381,23 +1380,32 @@ console.log(JSON.stringify(out));
         self.assertEqual(got['no_io'], [])
 
     def test_menu_overlay_header(self):
-        """шапка меню: одна строка «Кофейни / Bakery to go · язык · закрыть», ниже вкладки и разделы — пилюлями;
-        кнопки «Меню Жандосова» и блока «ME / NU» с адресами нет; аллергия и сервисный сбор — одной строкой"""
+        """шапка меню (owner 16.12: app style, approved draft): «× · меню · лупа», ниже «кофейни / bakery to go» и язык сегментами
+        (.seg), вкладки — пилюлями своего вкуса, разделы — строкой ссылок; кнопки «Меню Жандосова» и блока «ME / NU» с адресами нет;
+        аллергия и сервисный сбор — одной строкой"""
         html = self.live['ru']
         head = re.search(r'<div class="mm-head">(.*?)\n  </div>\n  <div class="mm-body">', html, re.S).group(1)
         top = re.search(r'<div class="mm-top">(.*?)\n    </div>\n', head, re.S).group(1)
-        self.assertEqual(re.findall(r'\n      <(?:div|button) class="([\w-]+)"', top), ['mm-mode', 'mm-lang-wrap', 'mm-x'])
+        self.assertEqual(re.findall(r'\n      <(?:div|button|h2) class="([\w -]+)"', top), ['mm-x', 'mm-title', 'mm-search-btn', 'mm-mode seg', 'mm-lang-wrap'])
+        self.assertIn('<h2 class="mm-title" data-mm="dialog">Меню</h2>', top)
         self.assertLess(head.index('id="mm-tabs"'), head.index('id="mm-cats"'))
-        self.assertGreater(head.index('id="mm-tabs"'), head.index('class="mm-x"'), 'вкладки — под верхней строкой')
+        self.assertGreater(head.index('id="mm-tabs"'), head.index('class="mm-lang-wrap"'), 'вкладки — под верхними строками')
+        self.assertIn('<div class="mm-sheet">', html, 'на компьютере — белый лист поверх затемнённой страницы')
         self.assertNotRegex(html, r'mm-where|whereHTML|mm-mark|ME<br>NU|mm-logo|to_togo\}|to_cafe\}')
         self.assertIn("function openMenu(mode){", html, 'сигнатура openMenu(mode) — прежняя')
-        css = style(html)
-        # 11.11: активная — зелёная, текст белый; остальные — светлые, плоские (тона и слои — tests/test_glass.py)
-        self.assertRegex(css, r'\}[^{}]*\.mm-tab\.on,\.mm-cat\.on,[^{]*\{--tone-bg:var\(--btn-accent\);[^}]*color:var\(--c-on-accent\)\}')
-        base = re.search(r'\}\.mm-tab,\.mm-cat\{([^}]*)\}', css).group(1)
-        self.assertNotIn('background', base)
-        self.assertNotRegex(base, r'width:\d', 'по ширине текста')
+        css = re.sub(r'/\*.*?\*/', '', style(html), flags=re.S)
+        rule = lambda sel: re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
+        # вкладки: мягкая заливка вкуса и тёмный текст, выбранная — заливка вкуса и белый текст; разделы — текст, активный — цветом
+        # вкуса с линией 2 px (тона и слои — tests/test_glass.py, вкус по вкладке — tests/test_redesign_menu.py)
+        self.assertIn('--tone-bg:var(--mf);--tone-p:var(--mf-i);color:var(--c-on-accent)', rule('.mm-tab.on'))
+        self.assertIn('--tone-bg:var(--mf-s);', rule('.mm-tab'))
+        self.assertIn('height:2px', rule('.mm-cat.on::before'))
+        self.assertIn('background:var(--mf)', rule('.mm-cat.on::before'))
+        both = rule('.mm-tab,.mm-cat')
+        self.assertNotIn('background', both)
+        self.assertNotRegex(both, r'width:\d', 'по ширине текста')
         self.assertNotRegex(css, r'\.mm-(?:tab|cat)[^{]*\{[^}]*(?:olive|border:1)', 'без оливы и обводок у вкладок и разделов')
+        self.assertIn('position:sticky;top:0', rule('.mm-head'), 'шапка липкая')
 
     def test_weight(self):
         sizes = {l: len(html.encode('utf-8')) for l, html in self.pages.items()}

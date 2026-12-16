@@ -70,7 +70,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeMo
 const MENU_LANGS = ['kk','ru','en'];
 let menuLang = dcLang||'ru';
 
-/* единицы в объёмах/весах без словаря: «350 гр», «300 мл / 1 л» */
+/* units in volumes/weights without the dictionary: «350 гр», «300 мл / 1 л» */
 function trUnits(s){
   if(menuLang==='en') return s.replace(/мл/g,'ml').replace(/(\d) гр/g,'$1 g').replace(/(\d) л(?![а-яё])/g,'$1 L').replace(/\b1 шт/g,'1 pc').replace(/(\d) шт/g,'$1 pcs');
   if(menuLang==='kk') return s.replace(/(\d) гр/g,'$1 г').replace(/(\d) шт/g,'$1 дана');
@@ -88,24 +88,26 @@ function applyMenuLang(){
   document.getElementById('menu-modal').setAttribute('aria-label', ui.dialog);
   document.getElementById('menu-modal').lang = menuLang;
   document.getElementById('mm-x').setAttribute('aria-label', ui.close);
-  document.querySelectorAll('.mm-lang-btn').forEach(b=>{ b.classList.toggle('on', b.dataset.lang===menuLang); b.setAttribute('aria-current', b.dataset.lang===menuLang); });
+  document.getElementById('mm-sbtn').setAttribute('aria-label', ui.search);
+  document.querySelectorAll('.mm-lang .seg-btn').forEach(b=>seg(b, b.dataset.lang===menuLang));
 }
+function seg(b, on){ b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 function switchMenuLang(lang){
   if(!MENU_LANGS.includes(lang)) return;
   menuLang=lang;
   dcSave(lang);
-  const tab=menuTab, cat=menuCat;
-  applyMenuLang(); renderFeed(); renderTabs(); renderCats(); setTopH(); refreshCard();
-  if(document.getElementById('menu-modal').scrollTop>0) scrollToMenuEl(document.getElementById(`mm-sec-${tab}-${cat}`), false);
+  applyMenuLang(); renderTabs(); renderCats(); renderFeed(); setTopH(); refreshCard();
   track('menu_lang',{lang});
 }
 let menuMode='cafe';
 let menuTab='kitchen';
 function curTabs(){return MENU_MODES[menuMode].tabs}
-let menuCat=0;   /* активная категория текущей вкладки (подсветка, scroll-spy) */
+/* tab flavour (owner 16.12): bar — coffee, frozen — base */
+const fl=t=>' mm-fl-'+({kitchen:'kitchen',bar:'coffee',dessert:'dessert'}[t]||'base');
+let menuCat=0;   /* active section of the current tab (highlight, scroll-spy) */
 
-/* карточки блюд: menu/cards.json, ключ — русское название как в n:; у названий из нескольких разделов —
-   «Название @ Раздел» (t секции), поэтому ищем сначала с разделом, потом без; null — ещё не грузили */
+/* dish cards: menu/cards.json, key — the Russian name as in n:; a name in several sections — «Name @ Section»,
+   so try with the section first, then without; null — not loaded yet */
 let CARDS=null;
 function escA(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function cardKey(name, sec){
@@ -121,29 +123,42 @@ function nameHTML(it, sec){
 function fmtP(p){return String(p).split('/').map(x=>(+String(x).trim()).toLocaleString('ru-RU')).join(' / ')}
 
 function secHTML(s, tab, i){
-  /* заголовок секции не печатаем, если он тот же, что заголовок вкладки (h3 выше): «Полуфабрикаты» → «Полуфабрикаты»;
-     сравниваем русские ключи, чтобы скрывать одинаково на всех языках */
-  const dupT = s.t === MENU_UI.ru['tab_'+tab] && s.badge==null && s.p==null;
-  return `
-    <section class="mm-sec${dupT?' mm-sec-notitle':''}" id="mm-sec-${tab}-${i}" data-i="${i}">
-      ${dupT?'':`<h4>${T(s.t)}${s.badge?` <span class="mm-badge">${T(s.badge)}</span>`:''}${s.p!=null?`<span class="mm-secp">${fmtP(s.p)}</span>`:''}</h4>`}
-      ${s.note?`<p class="mm-note">${T(s.note)}</p>`:''}
-      ${s.items.map(it=>itemHTML(it, s.t)).join('')}
-    </section>`;
+  /* no section title when it equals the tab title («Полуфабрикаты»); compare Russian keys so every language hides the same */
+  /* owner 16.12: photo items — tiles (a hit — a big card first), the rest — rows */
+  const dupT = s.t === MENU_UI.ru['tab_'+tab] && s.badge==null && s.p==null,
+    pic=it=>{ const k=cardKey(it.n, s.t); return k&&CARDS[k].img; }, ph=s.items.filter(pic), rows=s.items.filter(it=>!pic(it)),
+    hit=ph.find(it=>(it.m||[]).includes('hit'));
+  return `<section class="mm-sec${dupT?' mm-sec-notitle':''}" id="mm-sec-${tab}-${i}" data-i="${i}">${dupT?'':`<h4>${T(s.t)}${s.badge?` <span class="mm-badge">${T(s.badge)}</span>`:''}${s.p!=null?`<span class="mm-secp">${fmtP(s.p)}&nbsp;₸</span>`:''}</h4>`}${s.note?`<p class="mm-note">${T(s.note)}</p>`:''}${ph.length?`<div class="mm-grid">${hit?tileHTML(hit, s, 1):''}${ph.filter(it=>it!==hit).map(it=>tileHTML(it, s)).join('')}</div>`:''}${rows.length?`<div class="mm-rows">${rows.map(it=>itemHTML(it, s.t)).join('')}</div>`:''}</section>`;
 }
-/* позиция — текстовая строка «название … цена», как в прежнем меню, в новой стати (правка владельца 1.11): пометки,
-   название, значок фото (у блюда есть карточка — тап по строке открывает её), «!», объём мелко; справа цена; без превью */
+/* photo tile; big — the section hit */
+function tileHTML(it, s, big){
+  const c=CARDS[cardKey(it.n, s.t)], ui=MENU_UI[menuLang], m=it.m||[], v=it.vol||sizes(it, s)&&s.note,
+    st=m.filter(k=>k=='hit'||k=='new').map(k=>`<span class="sticker">${ui[k]}</span>`).join('');
+  return `<div class="${big?'mm-hit':'mm-pc'}" data-n="${escA(it.n)}" data-sec="${escA(s.t)}"><div class="ph"><img src="${escA(c.img480||c.img)}"${c.img480?` srcset="${escA(cardSrcset(c))}" sizes="(max-width:680px) ${big?100:50}vw, ${big?540:260}px"`:''} alt="" loading="lazy" decoding="async">${st?`<span class="mm-st">${st}</span>`:''}</div>` +
+    `<div class="mm-tx"><span class="nm ${big?'t-big':'t-name'}">${m.filter(k=>k!='hit'&&k!='new').map(k=>MK[k]).join('')} ${nameHTML(it, s.t)}${onlyBtn(it)}</span>${v?`<span class="vol">${T(v).split('/').map(x=>x.trim()).join(' · ')}</span>`:''}${it.p!=null?`<b class="pr t-price">${prHTML(it, 1)}</b>`:''}</div></div>`;
+}
+/* price with ₸ (sale: old struck); from — «от» the first tier */
+function prHTML(it, from){
+  const t=String(it.p).split('/'), p=fmtP(from?t[0]:it.p)+'&nbsp;₸';
+  return it.old?`<span class="old">${fmtP(it.old)}</span> <span class="sale">${fmtP(it.p)}</span>&nbsp;₸`:from&&t[1]?MENU_UI[menuLang].from.replace('%', p):p;
+}
+/* price tiers: labels from the volume or the section note («чашка 330 мл / чайник 1 л»); k — ru «number+unit» to match card w */
+function sizes(it, s){
+  const ps=String(it.p).split('/'), src=it.vol||s.note,
+    lab=v=>{ const a=String(v||'').split('/').map(x=>x.trim()), u=a[a.length-1].replace(/^[\d.,]+/,''); return a.length==ps.length&&a.map(x=>/^[\d.,]+$/.test(x)?x+u:x); };
+  if(!ps[1]) return null;
+  const ru=lab(src), tr=lab(T(src));
+  return ps.map((p,i)=>({p, l:tr?tr[i]:fmtP(p)+'&nbsp;₸', k:ru&&qty(ru[i])}));
+}
+const qty=x=>(String(x).match(/\d+(?:[.,]\d+)?\s*(?:мл|л|г)/)||[''])[0].replace(/\s/g,'');
+/* item row «name … price» (owner 1.11; 16.12 — only items without a photo): marks, name (has a card — a tap on the row
+   opens it), «!», small volume; price on the right */
 function itemHTML(it, sec, secLabel){
   const key=cardKey(it.n, sec);
-  return `
-        <div class="mm-it${key?' has-card':''}"${key?` data-n="${escA(it.n)}" data-sec="${escA(sec||'')}"`:''}>
-          <span class="nm">${(it.m||[]).map(k=>MK[k]).join('')} ${nameHTML(it, sec)}${key?'<svg class="mm-ph" aria-hidden="true" focusable="false"><use href="#i-photo"/></svg>':''}${onlyBtn(it)}${it.vol?` <span class="vol">${T(it.vol)}</span>`:''}${it.note?`<span class="itnote">${T(it.note)}</span>`:''}${secLabel?`<span class="mm-it-sec">${secLabel}</span>`:''}</span>
-          <span class="sp"></span>
-          ${it.p!=null?`<span class="pr">${it.old?`<span class="old">${fmtP(it.old)}</span> <span class="sale">${fmtP(it.p)}</span>`:fmtP(it.p)}</span>`:''}
-        </div>`;
+  return `<div class="mm-it${key?' has-card':''}"${key?` data-n="${escA(it.n)}" data-sec="${escA(sec||'')}"`:''}><span class="nm">${(it.m||[]).map(k=>MK[k]).join('')} ${nameHTML(it, sec)}${onlyBtn(it)}${it.vol?` <span class="vol">${T(it.vol)}</span>`:''}${it.note?`<span class="itnote">${T(it.note)}</span>`:''}${secLabel?`<span class="mm-it-sec">${secLabel}</span>`:''}</span><span class="sp"></span>${it.p!=null?`<span class="pr">${prHTML(it)}</span>`:''}</div>`;
 }
 
-/* Всё меню режима одной лентой: ME/NU с адресами → легенда → части по вкладкам (внутри — колонки) */
+/* the whole menu of the mode as one feed: notice → legend → parts by tab (columns inside) */
 function legendLine(){
   const L=MENU_MODES[menuMode].legend, seen=new Set(), out=[];
   Object.keys(curTabs()).forEach(t=>(L[t]||[]).forEach(l=>{ if(!seen.has(l)){ seen.add(l); out.push(l); } }));
@@ -151,20 +166,19 @@ function legendLine(){
 }
 function renderFeed(){
   hidePop();
-  const ui=MENU_UI[menuLang], tabs=curTabs();
+  const ui=MENU_UI[menuLang], tabs=curTabs(), m=document.getElementById('menu-modal');
   if(menuQ!==null){ document.getElementById('mm-cols').innerHTML = searchHTML(); return; }
   document.getElementById('mm-cols').innerHTML =
     `<div class="mm-intro">${noticeHTML()}</div>` + legendLine() +
-    Object.keys(tabs).map(t=>`
-    <section class="mm-part" id="mm-part-${t}" data-tab="${t}">
-      <h3 class="mm-part-h">${ui['tab_'+t]}</h3>
-      <div class="mm-cols">${tabs[t].map((s,i)=>secHTML(s,t,i)).join('')}</div>
-    </section>`).join('');
-  if(window.revealMenu) revealMenu();   /* подложки разделов мягко появляются при прокрутке меню (скрипт «движение») */
+    Object.keys(tabs).map(t=>`<section class="mm-part${fl(t)}" id="mm-part-${t}" data-tab="${t}"><h3 class="mm-part-h">${ui['tab_'+t]}</h3><div class="mm-cols">${tabs[t].map((s,i)=>secHTML(s,t,i)).join('')}</div></section>`).join('');
+  if(window.revealMenu) revealMenu();   /* sections fade in on menu scroll (motion script) */
+  /* tiles change heights: keep the current section */
+  if(m.scrollTop>0) scrollToMenuEl(document.getElementById(`mm-sec-${menuTab}-${menuCat}`), false);
 }
 
 function renderCats(){
   const cats=document.getElementById('mm-cats');
+  cats.className='mm-cats'+fl(menuTab);
   cats.innerHTML = curTabs()[menuTab].map((s,i)=>
     `<button class="mm-cat${menuCat===i?' on':''}" type="button" onclick="goMenuCat(${i})">${T(s.t)}</button>`).join('');
   centerCat(false);
@@ -183,18 +197,16 @@ function renderTabs(){
     return;
   }
   tabs.innerHTML = Object.keys(curTabs()).map(t=>
-    `<button class="mm-tab${t===menuTab?' on':''}" type="button" onclick="switchMenuTab('${t}')">${ui['tab_'+t]}</button>`).join('') +
-    `<button type="button" class="mm-search-btn" aria-label="${ui.search}" title="${ui.search}" onclick="openSearch()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>`;
+    `<button class="mm-tab${fl(t)}${t===menuTab?' on':''}" type="button" onclick="switchMenuTab('${t}')">${ui['tab_'+t]}</button>`).join('');
 }
 
-/* ── Поиск по меню (правка владельца 1.11): кнопка-лупа после вкладок → поле вместо вкладок. Ищет по всем вкладкам текущего
-   режима (кофейни или bakery to go) — по названию на текущем языке и по-русски, без учёта регистра и ё/е. Результаты —
-   строки того же вида с подписью раздела; Esc или крестик — назад к вкладкам. В аналитику — только длина запроса. ── */
+/* ── Menu search (owner 1.11; 16.12 — the lens is in the head): a field instead of the tabs. Searches every tab of the current
+   mode by the name in the current language and in Russian, case- and ё/е-insensitive. Results — the same rows with the
+   section label; Esc or × — back to the tabs. Analytics gets only the query length. ── */
 let menuQ=null, searchTimer=0;
 const normQ=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 function openSearch(){
-  menuQ=''; hidePop();
-  renderTabs(); document.getElementById('mm-cats').hidden=true; renderFeed();
+  if(menuQ===null){ menuQ=''; hidePop(); renderTabs(); document.getElementById('mm-cats').hidden=true; renderFeed(); }
   const q=document.getElementById('mm-q'); if(q&&q.focus) q.focus();
 }
 function closeSearch(){
@@ -231,7 +243,7 @@ function menuSearch(q){
   if(normQ(q)) searchTimer=setTimeout(()=>track('menu_search',{len:normQ(q).length, found:searchHits(q).length}), 800);
 }
 
-/* подсветка вкладки и категории; при смене вкладки полоса категорий показывает её разделы */
+/* highlight tab and section; a new tab puts its sections into the strip */
 function setActive(tab, cat){
   if(tab!==menuTab){ menuTab=tab; menuCat=cat; renderTabs(); renderCats(); return; }
   if(cat===menuCat) return;
@@ -240,7 +252,7 @@ function setActive(tab, cat){
   centerCat(true);
 }
 
-/* прокрутка к месту с поправкой на липкую шапку (на мобильном при движении вниз верх шапки уезжает) */
+/* scroll to a place below the sticky head (on phones its top slides away while scrolling down) */
 let spyLock=false, spyTimer=0;
 function lockSpy(){ spyLock=true; clearTimeout(spyTimer); spyTimer=setTimeout(()=>{ spyLock=false; }, 900); }
 function scrollToMenuEl(el, smooth){
@@ -283,7 +295,7 @@ function goMenuCat(i, now){
   track('menu_cat',{mode:menuMode, tab:menuTab, cat:curTabs()[menuTab][i].t});
 }
 
-/* новая лента режима — с начала */
+/* a new mode feed — from the start */
 function renderMenuStart(){
   menuTab=Object.keys(curTabs())[0]; menuCat=0;
   renderFeed(); renderTabs(); renderCats();
@@ -293,11 +305,11 @@ function renderMenuStart(){
 function setMenuMode(mode){
   const next = mode==='togo' ? 'togo' : 'cafe';
   menuMode = next;
-  document.querySelectorAll('.mm-mode-btn').forEach(b=>{ b.classList.toggle('on', b.dataset.mode===menuMode); b.setAttribute('aria-pressed', b.dataset.mode===menuMode); });
+  document.querySelectorAll('.mm-mode .seg-btn').forEach(b=>seg(b, b.dataset.mode===menuMode));
 }
 function switchMenuMode(mode){ setMenuMode(mode); renderMenuStart(); track('menu_mode',{mode:menuMode}); }
 
-/* openMenu() — меню кофеен; openMenu('togo') — меню точки 05 Bakery to go */
+/* openMenu() — the cafés menu; openMenu('togo') — point 05 Bakery to go */
 let menuOpener=null;
 function openMenu(mode){
   const m=document.getElementById('menu-modal');
@@ -314,21 +326,21 @@ function openMenu(mode){
   document.getElementById('mm-x').focus({preventScroll:true});
   track('menu_open',{mode:menuMode});
 }
-/* меню не на РУС закрыли — на главную его языка */
+/* a menu closed not in РУС — to the home page of its language */
 function closeMenu(){
   const m=document.getElementById('menu-modal'), was=m.classList.contains('open');
   if(was&&menuLang!='ru'){ location.replace('/'+menuLang+'/'); return; }
   closeCard(); hidePop(); closeLangMenu();
   if(menuQ!==null){ menuQ=null; clearTimeout(searchTimer); document.getElementById('mm-cats').hidden=false; }
-  m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* видео — когда меню ушло */
+  m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* videos — once the menu has gone */
   document.body.style.overflow='';
   if(MENU_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   if(was&&menuOpener&&menuOpener.focus) menuOpener.focus();
   menuOpener=null;
 }
-/* Глубокие ссылки (hasMenu в JSON-LD): /#menu — меню кофеен, /#menu-togo — меню точки 05 Bakery to go */
-/* …-kk / -en в конце (/#menu-kk, /#menu-togo-en) — меню сразу на этом языке, как кнопка языка в самом меню (ссылки с /kk/ и /en/);
-   /#menu-grill(-kk|-en) — меню кофеен сразу на «Блюда на гриле» (плитка «Курицы гриль» на /kk/ и /en/) */
+/* Deep links (hasMenu in JSON-LD): /#menu — cafés, /#menu-togo — point 05 Bakery to go */
+/* -kk / -en at the end (/#menu-kk, /#menu-togo-en) — the menu in that language, like its own language button (links from /kk/, /en/);
+   /#menu-grill(-kk|-en) — cafés at «Блюда на гриле» (the «Курица гриль» tile on /kk/ and /en/) */
 const MENU_HASH=/^#menu(-togo|-grill)?(?:-(kk|ru|en))?$/;
 function menuFromHash(){
   const m=MENU_HASH.exec(location.hash);
@@ -338,14 +350,14 @@ function menuFromHash(){
   openMenu(m[1]?'togo':undefined);
 }
 
-/* над меню — одна строка: аллергия всегда, сервисный сбор — только в режимах с fee:true. Кнопки «Меню Жандосова / Меню
-   кофеен» и адресов больше нет (владелец, 31.10): режим переключает «Кофейни / Bakery to go» в шапке, адреса — на главной */
+/* one line above the menu: allergy always, service fee only in modes with fee:true. No «Меню Жандосова / Меню кофеен»
+   buttons and no addresses (owner 31.10): the mode is switched in the head, addresses are on the home page */
 function noticeHTML(){
   const ui=MENU_UI[menuLang];
   return `<p class="mm-notice">${ui.allergy.replace(/\s*<br>\s*/g,' ')}${MENU_MODES[menuMode].fee?` · ${ui.fee}`:''}</p>`;
 }
 
-/* ── «Есть не во всех кофейнях»: значок «!» у позиции с only:['03','01'] (номера точек из BRANCHES) ── */
+/* ── «not in every café»: «!» at an item with only:['03','01'] (point numbers from BRANCHES) ── */
 const mmMobile = window.matchMedia('(max-width:680px)');
 const mmHover = window.matchMedia('(hover:hover)');
 function branchLabel(id){
@@ -379,11 +391,10 @@ function hidePop(){
   return true;
 }
 
-/* ── Карточка блюда: фото / описание / состав / КБЖУ из menu/cards.json.
-   Файл грузится один раз при первом открытии меню (иначе не узнать, какие названия кликабельны),
-   кэш — в CARDS; без записи название остаётся обычным текстом, пустой карточки не бывает. ── */
+/* ── Dish card: photo / description / composition / KBJU from menu/cards.json. Loaded once, on the first menu open
+   (else we cannot know which names are clickable), cached in CARDS; no entry — a plain name, never an empty card. ── */
 const CARDS_URL='menu/cards.json';
-let cardsReq=null, cardName=null, cardOpener=null;
+let cardsReq=null, cardName=null, cardOpener=null, cardSize=0;
 function loadCards(){
   if(cardsReq) return cardsReq;
   cardsReq = fetch(CARDS_URL).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{
@@ -395,16 +406,16 @@ function loadCards(){
   return cardsReq;
 }
 function cardLang(o){ return o ? (o[menuLang] || o.ru || '') : ''; }
-/* ── Префетч фото карточек: в простое — видимые и следующие ~10, при касании названия — сразу ── */
+/* ── card photo prefetch: on idle — the visible ones and the next ~10, on a touch of a name — at once ── */
 const prefetched = new Set();
-/* фото карточки: 480 и полное (w — его настоящая ширина: у Kaspi 768); sizes — ширина показа: телефон — во всю ширину,
-   компьютер — cover на колонку высотой до 640 px, т. е. квадрат до 640 px (берётся полное, а не 480) */
+/* card photo: 480 and full (w — its real width: Kaspi ones are 768); sizes: phone — full width, desktop — cover on a column
+   up to 640 px high, i.e. a square up to 640 px (the full one, not 480) */
 const CARD_SIZES='(max-width:680px) 100vw, 640px';
 function cardSrcset(c){ return c.img480 ? `${c.img480} 480w, ${c.img} ${c.ar?c.ar[0]:960}w` : ''; }
 function prefetchCard(key){
   const c = CARDS && CARDS[key]; if(!c || !c.img || prefetched.has(c.img)) return;
   prefetched.add(c.img);
-  const im = new Image(); im.decoding = 'async'; im.sizes = CARD_SIZES; im.srcset = cardSrcset(c); im.src = c.img;   /* тот же выбор, что у <img> карточки */
+  const im = new Image(); im.decoding = 'async'; im.sizes = CARD_SIZES; im.srcset = cardSrcset(c); im.src = c.img;   /* the same choice as the card <img> */
 }
 let idleHandle = 0;
 function scheduleIdlePrefetch(){
@@ -429,7 +440,7 @@ function cardW(w){
   if(menuLang==='kk') return w.replace(/(\d)\s*гр(?![а-яё])/g,'$1 г');
   return w;
 }
-/* позиция меню для карточки: «Название @ Раздел» — в этом разделе; ищем в текущем режиме, потом в остальных */
+/* the menu item of a card: «Name @ Section» — in that section; the current mode first, then the others */
 function findItem(key){
   const [name, sec]=key.split(' @ ');
   const modes=[menuMode].concat(Object.keys(MENU_MODES).filter(m=>m!==menuMode));
@@ -439,38 +450,46 @@ function findItem(key){
   }
   return null;
 }
-/* Карточка блюда (владелец 19.11.2026: «как у DC Bakery», ProductSheet.tsx): на компьютере окно постоянной высоты, две колонки —
-   фото слева во всю высоту (cover), справа название, чипы (объёмы ярусов цены, пометки), крупная цена «за порцию», описание и всегда
-   открытые «Состав» и «КБЖУ» (строки «подпись — значение»); правая колонка листается внутри себя — фото не меняется. На телефоне — шторка
-   на весь экран, фото сверху на 52% высоты, белая колонка наезжает на него скруглением. Поверх фото — крестик и плашки «порция / ккал».
-   Всё плоское: ровный край фото, сплошные белые плашки (tests/test_flat.py). Чипы пометок — текст легенды меню (LEGEND, MENU_TR). */
-function cardPrice(key, w){
-  const f=findItem(key); if(!f) return '';
-  const p=f.it.p!=null?f.it.p:f.s.p; if(p==null) return '';
-  return `<div class="mm-card-p">${f.it.old?`<s>${fmtP(f.it.old)}</s>`:''}<b>${fmtP(p)}&nbsp;₸</b>${w&&!/\//.test(p)?`<span>${MENU_UI[menuLang].card_per.replace('%',w)}</span>`:''}</div>`;
-}
+/* Dish card (owner 16.12: app style) — layout and rules: the .mm-card CSS comment in index.html */
 function markChip(k){
   const s=(MK[k]||'').replace(/<[^>]+>/g,''), l=Object.values(LEGEND).flat().find(x=>x.startsWith(s+' — '));
   return l ? `<span class="mm-chip${k==='new'?' new':''}">${k==='new'?'':s+' '}${escA(T(l).split(' — ')[1])}</span>` : '';
 }
-function cardHTML(key){
-  const c=CARDS[key], name=key.split(' @ ')[0], ui=MENU_UI[menuLang], k=c.kbju||{}, d=cardLang(c.d), ing=cardLang(c.ing),
-    w=c.w?escA(cardW(String(c.w))):'', f=findItem(key), kc=k.kcal!=null?escA(k.kcal)+' '+ui.kcal:'',
-    tiles=[w&&[w, ui.card_w], kc&&[(c.est?'≈':'')+kc, ui.card_kbju]].filter(Boolean),
-    rows=[[ui.card_w,w],[ui.card_cal,kc]].concat([[ui.prot,k.p],[ui.fat,k.f],[ui.carb,k.c]].map(([l,v])=>[l,v!=null&&escA(cardW(v+' г'))])).filter(r=>r[1]),
-    wc=f&&f.it.vol&&/\//.test(f.it.p)?escA(T(f.it.vol)):'',   /* чип порции — только у ярусов цены */
-    chips=(wc?`<span class="mm-chip">${wc}</span>`:'')+(f&&f.it.m||[]).map(markChip).join('');
-  return `<button type="button" class="mm-card-x" aria-label="${ui.close}">×</button>` +
-    (c.img ? `<div class="mm-card-pic"><img class="mm-card-img" src="${escA(c.img)}"${c.img480?` srcset="${escA(cardSrcset(c))}" sizes="${CARD_SIZES}"`:''}${c.ar?` width="${c.ar[0]}" height="${c.ar[1]}"`:''} alt="" fetchpriority="high" decoding="async">` +
-      (tiles.length ? `<div class="mm-card-tiles">${tiles.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>` : '') + `</div>` : '') +
-    `<div class="mm-card-info"><h3 class="mm-card-t" id="mm-card-t">${T(name)}</h3>` +
-    (chips ? `<div class="mm-card-chips">${chips}</div>` : '') + cardPrice(key, w) +
-    (d ? `<p class="mm-card-d">${escA(d)}</p>` : '') +
-    (ing ? `<div class="mm-card-sec"><h4>${ui.card_ing}</h4><p>${escA(ing)}</p></div>` : '') +
-    (c.kbju&&rows.length ? `<div class="mm-card-sec"><h4>${ui.card_nut}</h4>${rows.map(([l,v])=>`<div class="mm-card-row"><span>${l}</span><b>${v}</b></div>`).join('')}` +
-      (c.est ? `<p class="est">${ui.card_est}</p>` : '') + `</div>` : '') + `</div>`;
+function kbjuHTML(c, z){
+  const k=c.kbju, ui=MENU_UI[menuLang], w=c.w?escA(cardW(String(c.w))):'';
+  if(!k || z&&(!z[cardSize].k||z[cardSize].k!=qty(c.w))) return '';
+  return `<div class="mm-card-k">${[[k.kcal,ui.kcal],[k.p,ui.prot],[k.f,ui.fat],[k.c,ui.carb]].map(([v,l],i)=>`<div><b>${v==null?'—':i?escA(cardW(v+'\u00a0г')):v}</b><span>${l}</span></div>`).join('')}</div>` +
+    `<p class="mm-card-kn">${[w&&ui.card_per.replace('%',w), c.est&&ui.est].filter(Boolean).join(' · ')}</p>`;
 }
-/* перерисовка карточки (и при смене языка): класс .pic — раскладка с фото */
+function buyP(f, z){
+  const p=z?z[cardSize].p:f.it.p!=null?f.it.p:f.s.p;
+  return p==null?'':`${!z&&f.it.old?`<s>${fmtP(f.it.old)}</s> `:''}<b>${fmtP(p)}&nbsp;₸</b>`;
+}
+/* order in the app: owner 16.12: inactive until the iPhone app; to turn on: ORDER_ON=1 */
+const ORDER_ON=0, ORDER_APP='https://delcappuccino.kz/';
+function cardHTML(key){
+  const c=CARDS[key], name=key.split(' @ ')[0], ui=MENU_UI[menuLang], d=cardLang(c.d), ing=cardLang(c.ing),
+    f=findItem(key), z=f&&sizes(f.it, f.s), m=f&&f.it.m||[], st=c.img?m.filter(k=>k=='hit'||k=='new'):[], ch=m.filter(k=>!st.includes(k));
+  return `<button type="button" class="mm-card-x${c.img?' glass':''}" aria-label="${ui.close}">×</button><div class="mm-card-sc">` +
+    (c.img ? `<div class="mm-card-pic"><img class="mm-card-img" src="${escA(c.img)}"${c.img480?` srcset="${escA(cardSrcset(c))}" sizes="${CARD_SIZES}"`:''}${c.ar?` width="${c.ar[0]}" height="${c.ar[1]}"`:''} alt="" fetchpriority="high" decoding="async">` +
+      (st.length ? `<span class="mm-st">${st.map(k=>`<span class="sticker">${ui[k]}</span>`).join('')}</span>` : '') + `</div>` : '') +
+    `<div class="mm-card-info"><h3 class="mm-card-t" id="mm-card-t">${T(name)}</h3>` +
+    (d ? `<p class="mm-card-d">${escA(d)}</p>` : '') +
+    (ch.length ? `<div class="mm-card-chips">${ch.map(markChip).join('')}</div>` : '') +
+    (z ? `<div class="seg mm-sizes" role="group" aria-label="${ui.size}">${z.map((x,i)=>`<button type="button" class="seg-btn${i==cardSize?' on':''}" aria-pressed="${i==cardSize}" data-size="${i}">${x.l}</button>`).join('')}</div>` : '') +
+    `<div id="mm-card-k">${kbjuHTML(c, z)}</div>` +
+    (ing ? `<div class="mm-card-sec"><h4>${ui.card_ing}</h4><p>${escA(ing)}</p></div>` : '') +
+    `</div></div><div class="mm-card-bar"><span class="mm-card-p" id="mm-card-pr">${f?buyP(f, z):''}</span>${ORDER_ON?`<a class="btn mm-buy" href="${ORDER_APP}" target="_blank" rel="noopener" onclick="track('cta_order',{src:'menu_card'})">${ui.order}</a>`:`<button type="button" class="btn secondary mm-buy" disabled>${ui.order} <small>${ui.soon}</small></button>`}</div>`;
+}
+function pickSize(i){
+  const f=findItem(cardName), z=f&&sizes(f.it, f.s);
+  if(!z) return;
+  cardSize=i;
+  document.querySelectorAll('.mm-sizes .seg-btn').forEach((b,j)=>seg(b, j==i));
+  document.getElementById('mm-card-k').innerHTML=kbjuHTML(CARDS[cardName], z);
+  document.getElementById('mm-card-pr').innerHTML=buyP(f, z);
+}
+/* redraw the card (also on a language change): class .pic — the layout with a photo */
 function fillCard(key){
   const box=document.getElementById('mm-card-box');
   box.innerHTML=cardHTML(key); box.classList.toggle('pic', !!CARDS[key].img);
@@ -481,6 +500,8 @@ function openCard(name, opener, sec){
   hidePop(); closeLangMenu();
   const wrap=document.getElementById('mm-card'), box=document.getElementById('mm-card-box');
   cardName=null; cardOpener=opener||document.activeElement;
+  const f=findItem(key), z=f&&sizes(f.it, f.s);
+  cardSize=z?Math.max(0, z.findIndex(x=>x.k&&x.k==qty(CARDS[key].w))):0;
   fillCard(key); cardName=key;
   stay(wrap); wrap.hidden=false; enter(wrap);
   document.getElementById('menu-modal').style.overflow='hidden';
@@ -497,16 +518,16 @@ function closeCard(){
   cardOpener=null;
   return true;
 }
-/* смена языка при открытой карточке — перерисовать её */
+/* language change with an open card — redraw it */
 function refreshCard(){
   if(!cardName) return;
   if(CARDS && CARDS[cardName]) fillCard(cardName);
   else closeCard();
 }
 
-/* язык на мобильном: видна только текущая кнопка, тап раскрывает список */
+/* language on phones: only the current button shows, a tap opens the list */
 function syncLangAria(){
-  document.querySelectorAll('.mm-lang-btn').forEach(b=>{
+  document.querySelectorAll('.mm-lang .seg-btn').forEach(b=>{
     if(mmMobile.matches && b.classList.contains('on')) b.setAttribute('aria-expanded', document.querySelector('.mm-lang').classList.contains('open'));
     else b.removeAttribute('aria-expanded');
   });
@@ -524,7 +545,7 @@ function menuLangClick(lang){
   syncLangAria();
 }
 
-/* высота верхней строки шапки — на мобильном она уезжает при прокрутке вниз, категории остаются */
+/* height of the head top row — on phones it slides away on scroll down, the sections strip stays */
 function setTopH(){
   const m=document.getElementById('menu-modal');
   m.style.setProperty('--mm-top-h', m.querySelector('.mm-top').offsetHeight+'px');
@@ -535,7 +556,7 @@ function setTopH(){
   cols.addEventListener('click', e=>{
     const b=e.target.closest('.mm-only');
     if(b){ if(popBtn===b && popPinned) hidePop(); else showPop(b, true); return; }
-    const row=e.target.closest('.mm-it.has-card');
+    const row=e.target.closest('[data-n]');
     if(row) openCard(row.dataset.n, row.querySelector('.nm-t.has-card')||row, row.dataset.sec);
   });
   cols.addEventListener('mouseover', e=>{
@@ -546,8 +567,8 @@ function setTopH(){
     const b=e.target.closest('.mm-only');
     if(b && mmHover.matches && !popPinned && !b.contains(e.relatedTarget)) hidePop();
   });
-  /* касание/нажатие на название — фото карточки запрашиваем ещё до клика */
-  const touchPrefetch = e=>{ const nb=e.target.closest('.nm-t.has-card'); if(nb) prefetchCard(cardKey(nb.dataset.n, nb.dataset.sec)); };
+  /* touch/press on a name — request the card photo before the click */
+  const touchPrefetch = e=>{ const nb=e.target.closest('[data-n]'); if(nb) prefetchCard(cardKey(nb.dataset.n, nb.dataset.sec)); };
   cols.addEventListener('pointerdown', touchPrefetch, {passive:true});
   cols.addEventListener('touchstart', touchPrefetch, {passive:true});
   cols.addEventListener('keydown', e=>{
@@ -555,21 +576,22 @@ function setTopH(){
     const nb=e.target.closest('.nm-t.has-card'); if(!nb) return;
     e.preventDefault(); openCard(nb.dataset.n, nb, nb.dataset.sec);
   });
-  /* карточка блюда: крестик, фон; Tab не уходит из карточки (и из меню) */
+  /* dish card: ×, backdrop; Tab does not leave the card (or the menu) */
   const card=document.getElementById('mm-card'), cardBox=document.getElementById('mm-card-box');
-  card.addEventListener('click', e=>{ if(e.target.closest('.mm-card-x, .mm-card-bg')) closeCard(); });
+  card.addEventListener('click', e=>{ if(e.target.closest('.mm-card-x, .mm-card-bg')) closeCard(); const b=e.target.closest('[data-size]'); if(b) pickSize(+b.dataset.size); });
   modal.addEventListener('keydown', e=>trapTab(e, cardName?cardBox:modal));
   modal.addEventListener('click', e=>{
+    if(e.target===modal) closeMenu();   /* desktop: a click on the dimmed page */
     if(!e.target.closest('.mm-only, #mm-pop')) hidePop();
     if(!e.target.closest('.mm-lang')) closeLangMenu();
   });
-  /* Esc сначала закрывает карточку / окошко / список языков, а не всё меню */
+  /* Esc closes the card / popup / language list first, not the whole menu */
   window.addEventListener('keydown', e=>{
     if(e.key!=='Escape' || !modal.classList.contains('open')) return;
     if(closeCard()){ e.stopPropagation(); return; }
     const b=popBtn;
     if(hidePop()){ e.stopPropagation(); if(b) b.focus(); }
-    else if(closeLangMenu()){ e.stopPropagation(); modal.querySelector('.mm-lang-btn.on').focus(); }
+    else if(closeLangMenu()){ e.stopPropagation(); modal.querySelector('.mm-lang .on').focus(); }
     else if(closeSearch()){ e.stopPropagation(); }
   }, true);
   let lastY=0, spyRaf=0;

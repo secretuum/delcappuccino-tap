@@ -448,163 +448,205 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 }
 @media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.px-on .hero-video{transform:none!important}html{scroll-behavior:auto}}
 
-/* ── MENU OVERLAY ──────────────────────── */
+/* ── MENU OVERLAY (owner 16.12: app style — the approved draft: Menu, MenuDesktop, Dish). Phone — a full-screen sheet; desktop
+   (≥ 681) — a white sheet max 1120 with top corners 40 over the dimmed page (a click on the dimmed page closes the menu).
+   Flavours (--fl-* in :root) by tab: kitchen — kitchen, bar — coffee, desserts — dessert, frozen — base; .mm-fl-* gives
+   --mf (fill, white text on it), --mf-s (soft, ink text on it), --mf-i (ink) to the tab pill, the anchors and the part ── */
 .menu-modal{position:fixed;inset:0;z-index:120;display:none;background:var(--c-bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .menu-modal.open{display:block}
-/* шапка меню в духе приложения: одна строка «режим · язык · закрыть», ниже вкладки и разделы — пилюли как чипы приложения
-   (заливка surface, активная — акцент с белым текстом, без обводок, по ширине текста) */
+.mm-sheet{min-height:100%;background:var(--c-bg)}
+.mm-fl-kitchen{--mf:var(--fl-kitchen);--mf-s:var(--fl-kitchen-soft);--mf-i:var(--fl-kitchen-ink)}
+.mm-fl-coffee{--mf:var(--fl-coffee);--mf-s:var(--fl-coffee-soft);--mf-i:var(--fl-coffee-ink)}
+.mm-fl-dessert{--mf:var(--fl-dessert);--mf-s:var(--fl-dessert-soft);--mf-i:var(--fl-dessert-ink)}
+.mm-fl-base{--mf:var(--fl-base);--mf-s:var(--fl-base-soft);--mf-i:var(--fl-base-ink)}
+/* head: «× · меню · lens», below it «кофейни / bakery to go» and the language as segments (.seg); one grid — on desktop
+   the same pieces stand in one row «меню · mode · language · lens · ×» */
 .mm-head{position:sticky;top:0;z-index:5;background:var(--c-bg);border-bottom:1px solid var(--c-border)}
-.mm-top{display:flex;align-items:center;gap:var(--s-8);max-width:1150px;margin:0 auto;padding:var(--s-8) var(--s-24) var(--s-4)}
-.mm-tabs,.mm-cats{position:relative;display:flex;align-items:center;gap:var(--s-8);overflow-x:auto;max-width:1150px;margin:0 auto;padding:var(--s-4) var(--s-24) var(--s-8)}
-.mm-cats{margin-top:calc(-1 * var(--s-4))}
-.mm-tab,.mm-cat{position:relative;flex:none;display:inline-flex;align-items:center;height:calc(var(--h-touch) - var(--s-8));padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font-family:var(--font-body);font-size:var(--fs-small);font-weight:500;white-space:nowrap;cursor:pointer}
-.mm-tab::after,.mm-cat::after{content:'';position:absolute;inset:calc(var(--s-8) / -2) 0}
-/* поиск: круглая кнопка-лупа после вкладок; в режиме поиска ряд вкладок — поле ввода с крестиком */
-.mm-search-btn{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border-radius:50%;color:var(--c-text);cursor:pointer}
+.mm-top{display:grid;grid-template-columns:44px 1fr auto 44px;grid-template-areas:"x t t s" "m m l l";align-items:center;gap:var(--s-8);max-width:1120px;margin:0 auto;padding:var(--s-12) var(--s-16) var(--s-4)}
+.mm-x{grid-area:x}
+.mm-search-btn{grid-area:s}
+.mm-mode{grid-area:m}
+.mm-lang-wrap{grid-area:l;justify-self:end}
+.mm-title{grid-area:t;text-align:center;font-size:var(--fs-title);line-height:var(--lh-title);color:var(--c-text);margin:0}
+.mm-mode .seg-btn{text-transform:lowercase}
+.mm-lang .seg-btn{min-width:44px;padding:0 var(--s-8);font-size:13px;letter-spacing:.02em}
+.mm-x,.mm-search-btn{position:relative;flex:none;border-radius:50%;color:var(--c-text);cursor:pointer}
+.mm-search-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0}
 .mm-search-btn::after{content:'';position:absolute;inset:-4px -2px}
-.mm-search-btn .ic,.mm-search .ic{display:block;width:18px;height:18px}
-.mm-search{flex:1;display:flex;align-items:center;gap:var(--s-8);height:40px;padding:0 var(--s-4) 0 var(--s-12);border:1px solid var(--c-input-border);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-muted)}
+.mm-search-btn .ic,.mm-search .ic{display:block;width:20px;height:20px}
+/* tabs — flavour pills 40 (touch 48), 15/20 600: soft fill and ink text, the chosen one — fill and white text;
+   anchors — muted text, the active one in the tab ink with a 2 px line (::before — the tone layer keeps buttons without shadows) */
+.mm-tabs,.mm-cats{position:relative;display:flex;align-items:center;overflow-x:auto;max-width:1120px;margin:0 auto}
+.mm-tabs{gap:var(--s-8);padding:var(--s-8) var(--s-16)}
+.mm-cats{gap:20px;padding:var(--s-4) var(--s-16)}
+.mm-tab,.mm-cat{position:relative;flex:none;display:inline-flex;align-items:center;height:40px;font-family:var(--font-body);white-space:nowrap;cursor:pointer}
+.mm-tab::after,.mm-cat::after{content:'';position:absolute;inset:calc(var(--s-8) / -2) 0}
+.mm-tab{--tone-bg:var(--mf-s);--tone-p:color-mix(in srgb,var(--mf) 16%,var(--mf-s));padding:0 18px;border-radius:var(--r-pill);color:var(--mf-i);font-size:15px;line-height:20px;font-weight:600}
+.mm-tab.on{--tone-bg:var(--mf);--tone-p:var(--mf-i);color:var(--c-on-accent)}
+.mm-cat,.mm-cat.on{--tone-bg:transparent;--tone-p:transparent;padding:0;color:var(--c-muted);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500}
+.mm-cat:hover,.mm-cat.on{color:var(--mf-i)}
+.mm-cat.on::before{content:'';position:absolute;left:0;right:0;bottom:8px;height:2px;border-radius:1px;background:var(--mf)}
+/* search (owner 1.11): the lens opens a field in place of the tabs; the field — a surface pill */
+.mm-search{flex:1;display:flex;align-items:center;gap:var(--s-8);height:var(--h-touch);padding:0 var(--s-4) 0 var(--s-16);border:1px solid transparent;border-radius:var(--r-pill);background:var(--c-surface);color:var(--c-muted)}
 .mm-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--c-text);font:inherit;font-size:15px;-webkit-appearance:none;appearance:none}
 .mm-search input::-webkit-search-cancel-button{display:none}
-.mm-search-x{position:relative;flex:none;width:32px;height:32px;border-radius:50%;color:var(--c-text);font-size:0;cursor:pointer}
+.mm-search-x{position:relative;flex:none;width:36px;height:36px;border-radius:50%;color:var(--c-text);font-size:0;cursor:pointer}
 .mm-search-x::before,.mm-search-x::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:1.5px;margin:-.75px 0 0 -6px;background:currentColor;border-radius:1px}
 .mm-search-x::before{transform:rotate(45deg)}
 .mm-search-x::after{transform:rotate(-45deg)}
 .mm-search:focus-within{border-color:var(--c-focus);outline:1px solid var(--c-focus)}
 .mm-search-none{padding:var(--s-32) 0;text-align:center;color:var(--c-muted)}
-/* режим и язык — отдельные плоские чипы 40, касание 44 (::after) */
-.mm-mode,.mm-lang{display:flex;gap:var(--s-4);flex:none;border-radius:var(--r-pill)}
-.mm-mode-btn,.mm-lang-btn{position:relative;height:calc(var(--h-touch) - var(--s-8));border-radius:var(--r-pill);color:var(--c-text);font-family:var(--font-body);font-weight:500;white-space:nowrap;cursor:pointer}
-.mm-mode-btn::after,.mm-lang-btn::after{content:'';position:absolute;inset:-2px 0}
-.mm-mode-btn{padding:0 var(--s-16);font-size:var(--fs-small)}
-.mm-lang-btn{min-width:44px;padding:0 var(--s-8);font-size:var(--fs-caption);letter-spacing:.02em}
-.mm-lang-wrap{margin-left:auto;position:relative;flex:none}
-.mm-x{position:relative;flex:none;border-radius:50%;color:var(--c-text);cursor:pointer}
-.mm-body{max-width:1150px;margin:0 auto;padding:var(--s-24) 30px 64px}
-.mm-cols{columns:3;column-gap:48px}
-/* ── списки меню в духе приложения (этап 2 редизайна): части и разделы — строчными, шрифтом заголовков, без разрядки ── */
-.mm-part-h{display:flex;align-items:center;gap:var(--s-16);font-family:var(--font-display);font-weight:600;font-size:30px;line-height:1.15;text-transform:lowercase;color:var(--c-text);margin:56px 0 var(--s-24)}
-.mm-feed>.mm-part:first-of-type .mm-part-h{margin-top:var(--s-24)}
-.mm-part-h::after{content:'';flex:1;height:1px;background:var(--c-border)}
-/* легенда — одной строкой пилюль-подсказок */
-.mm-legend-row{display:flex;flex-wrap:nowrap;gap:var(--s-16);overflow-x:auto;margin:0 0 var(--s-8);font-size:var(--fs-caption);line-height:1.6;color:var(--c-muted);white-space:nowrap}
+.mm-body{max-width:1120px;margin:0 auto;padding:var(--s-8) var(--s-16) 48px}
+/* above the menu: allergy and fee, the legend — muted lines without plates */
+.mm-notice{margin:0;font-size:13px;line-height:18px;color:var(--c-muted)}
+.mm-legend-row{display:flex;flex-wrap:nowrap;gap:var(--s-16);overflow-x:auto;margin:var(--s-4) 0 0;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted);white-space:nowrap}
 .mm-legend-row span{flex:none}
-/* над меню — одна карточка: аллергия и сервисный сбор (адреса точек — в карточках на главной) */
-.mm-intro{margin-bottom:var(--s-4)}
-.mm-notice{margin:0;font-size:13px;line-height:1.5;color:var(--c-muted)}
-/* раздел — на своей мягкой подложке (владелец 1.11): чуть темнее белого, скругление 22; без тени (11.11 — плоско) */
-.mm-sec{break-inside:avoid;margin-bottom:var(--s-24);padding:var(--s-24);border-radius:var(--r-lg);background:var(--c-surface)}
-.mm-sec h4{display:flex;align-items:center;gap:var(--s-8);flex-wrap:wrap;font-family:var(--font-display);font-weight:600;font-size:21px;line-height:1.2;text-transform:lowercase;color:var(--c-text);margin-bottom:var(--s-8)}
-.mm-badge{display:inline-flex;align-items:center;min-height:24px;padding:0 var(--s-8);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-muted);font-family:var(--font-body);font-size:var(--fs-caption);font-weight:600;line-height:1;text-transform:none;white-space:nowrap}
-.mm-secp{margin-left:auto;font-family:var(--font-body);font-size:var(--fs-body);font-weight:600;text-transform:none;color:var(--c-text);font-variant-numeric:tabular-nums}
-.mm-note{font-size:var(--fs-caption);color:var(--c-muted);margin:-4px 0 var(--s-8);line-height:1.5}
-/* позиция — строка-карточка: превью фото 60 px (если есть), название с пометками, ниже объём приглушённо, справа цена */
-.mm-it{display:flex;align-items:baseline;gap:var(--s-8);padding:6px 0;border-bottom:1px solid rgba(22,22,40,.06);font-size:15px;line-height:1.4}
-.mm-it:last-child{border-bottom:0}   /* линии внутри подложки — тонкие и светлые, у последней строки нет */
+/* part (tab) — heading 28/34 in the tab ink; section — lowercase title 22/28, a muted note, badges («330 мл») as soft flavour
+   chips; no plates (owner 16.12: app style — the 1.11 plates are gone) */
+.mm-part-h{font-size:var(--fs-heading);line-height:var(--lh-heading);color:var(--mf-i);margin:40px 0 0}
+.mm-part:first-of-type .mm-part-h{margin-top:var(--s-24)}
+.mm-sec{padding-top:var(--s-24)}
+.mm-sec h4{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s-8);font-family:var(--font-display);font-weight:600;font-size:var(--fs-title);line-height:var(--lh-title);text-transform:lowercase;color:var(--c-text)}
+.mm-badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:var(--r-pill);background:var(--mf-s);color:var(--mf-i);font-family:var(--font-body);font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:600;text-transform:none;white-space:nowrap}
+.mm-secp{margin-left:auto;font-family:var(--font-body);font-size:15px;line-height:20px;font-weight:600;text-transform:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mm-note{margin-top:var(--s-4);font-size:13px;line-height:18px;color:var(--c-muted)}
+/* photo tiles: 2 columns (desktop 4); photo 4:5, radius 24 on surface; name 14/18 500 (.t-name), volumes muted, price 15/20 600
+   (.t-price); stickers «хит» / «новинка» — lemon (.sticker). Names lowercase, as in the app */
+.mm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-16) var(--s-12);margin-top:var(--s-12)}
+.mm-pc,.mm-hit{position:relative;display:flex;flex-direction:column;min-width:0;cursor:pointer}
+.mm-grid .ph{background:var(--c-surface)}
+.mm-pc .ph{aspect-ratio:4/5}
+.mm-grid img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.mm-st{position:absolute;left:var(--s-12);top:var(--s-12);z-index:1;display:flex;gap:var(--s-4)}
+.mm-tx{display:flex;flex-direction:column;margin-top:var(--s-8)}
+.mm-tx .vol{font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.mm-tx .pr{margin-top:2px}
+.nm-t{text-transform:lowercase}
+.mm-pc:hover .nm-t,.mm-it.has-card:hover .nm-t{color:var(--c-accent)}
+/* section hit with a photo — a big card: radius 28, photo cover, bottom shade, white name and volumes, white price pill;
+   phone — full width 320 high, desktop — 2 × 2 tiles */
+.mm-hit{grid-column:1/-1;min-height:320px;border-radius:var(--r-lg);overflow:hidden;color:#FFFFFF}
+.mm-hit .ph{position:absolute;inset:0;border-radius:0}
+.mm-hit .ph::after{content:'';position:absolute;left:0;right:0;bottom:0;height:60%;background:var(--shade-bottom)}
+.mm-hit .mm-st{left:var(--s-16);top:var(--s-16)}
+.mm-hit .mm-tx{position:absolute;left:var(--s-16);right:var(--s-16);bottom:var(--s-16);display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:var(--s-12);margin:0}
+.mm-hit .vol{grid-column:1;font-size:var(--fs-small);line-height:var(--lh-small);color:rgba(255,255,255,.88)}
+.mm-hit .pr{grid-column:2;grid-row:1/3;display:flex;align-items:center;height:40px;margin:0;padding:0 14px;border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-text);white-space:nowrap}
+.mm-hit .mm-only{border-color:#FFFFFF;color:#FFFFFF}
+/* rows — items without a photo: name left, price right, a hairline (desktop — two columns) */
+.mm-rows{margin-top:var(--s-4)}
+.mm-it{display:flex;align-items:center;gap:var(--s-12);min-height:52px;padding:var(--s-8) 0;border-bottom:1px solid var(--c-border);font-size:15px;line-height:20px}
 .mm-it.has-card{cursor:pointer}
-.mm-it.has-card:hover .nm-t{color:var(--c-accent)}
 .mm-it .nm{min-width:0;color:var(--c-text);font-weight:500;overflow-wrap:anywhere}
 .mm-it .itnote,.mm-it-sec{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--c-muted)}
 .mm-it .sp{flex:1;min-width:12px}
-/* значок «есть фото» — карточка блюда по тапу на строку */
-.mm-ph{display:inline-block;width:14px;height:14px;margin-left:5px;vertical-align:-2px;color:var(--c-muted)}
 .mm-results{max-width:640px;margin:0 auto}
-.mm-it .vol,.mm-it .itnote{font-size:13px;font-weight:400;line-height:1.4;color:var(--c-muted)}
-.mm-it .pr{flex:none;font-size:15px;font-weight:600;color:var(--c-text);white-space:nowrap;font-variant-numeric:tabular-nums}
-.mm-it .pr .old{font-weight:400;color:var(--c-muted);text-decoration:line-through;margin-right:4px;font-size:13px;white-space:nowrap}
-/* новая цена рядом со старой (поле old): красное подчёркивание тоном пламени акции; то же в цене плитки .grill-price */
+.mm-it .vol,.mm-it .itnote{font-size:13px;font-weight:400;line-height:18px;color:var(--c-muted)}
+.mm-it .pr{flex:none;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mm-feed .old{font-weight:400;color:var(--c-muted);text-decoration:line-through;margin-right:4px;font-size:13px;white-space:nowrap}
+/* new price next to the old one (field old): a red underline in the promo flame tone; the same in the tile price .grill-price */
 .sale{text-decoration-line:underline;text-decoration-color:var(--c-danger);text-decoration-thickness:2px;text-underline-offset:3px;text-decoration-skip-ink:none}
 .mm-only{position:relative;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin:0 2px 0 5px;padding:0;border:1.3px solid var(--c-accent);border-radius:50%;color:var(--c-accent);font-family:var(--font-body);font-size:10px;font-weight:600;line-height:1;vertical-align:1px;cursor:pointer}
 .mm-only::after{content:'';position:absolute;inset:-15px}
 .mm-pop{position:fixed;z-index:140;max-width:min(280px,calc(100vw - 24px));background:var(--c-accent);color:var(--c-on-accent);font-family:var(--font-body);font-size:12px;line-height:1.5;padding:10px 13px;border-radius:10px;border:1px solid var(--c-border)}
 .mm-pop b{display:block;font-weight:600;margin-bottom:2px}
 .mm-pop[hidden]{display:none}
-/* ── карточка блюда (тап по позиции): в духе экрана «напиток» приложения — крупное фото, название строчными, цена пилюлей ── */
+/* ── dish card (owner 16.12: app style, draft Dish; tools/home.js cardHTML). Phone — a bottom sheet up to the full height
+   less 44: top corners 40, grabber, the photo radius 28 on surface (no cream) with a light-glass × and «хит» / «новинка»
+   stickers; title 28/34, description, mark chips (legend text), the size segment from the price tiers, KBJU tiles (ккал,
+   белки, жиры, углеводы) only when menu/cards.json has them for the chosen size (est → «по оценке»), composition — always
+   open, nothing folds (owner 19.11); mark chips — legend text (LEGEND, MENU_TR); a bottom
+   bar «заказать в приложении · <price of the size>» (the app link, track cta_order src menu_card). Desktop — a centered
+   window of fixed height min(88vh,640px) (owner 19.11: the photo never changes size with the text): photo left 46 %, the
+   right column scrolls by itself, the bar under it ── */
 .nm-t.has-card{cursor:pointer}
 .nm-t.has-card:focus-visible{border-radius:3px}
 .mm-card{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center}
 .mm-card[hidden]{display:none}
 .mm-card-bg{position:absolute;inset:0;background:var(--c-scrim)}
-.mm-card-box{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:var(--c-bg);color:var(--c-text);border-radius:var(--r-lg) var(--r-lg) 0 0;font-family:var(--font-body)}
+.mm-card-box{position:relative;display:flex;flex-direction:column;width:100%;max-width:560px;max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);overflow:hidden;background:var(--c-bg);color:var(--c-text);border-radius:var(--r-sheet) var(--r-sheet) 0 0;font-family:var(--font-body)}
+.mm-card-box::before{content:'';flex:none;width:36px;height:5px;margin:var(--s-8) auto 0;border-radius:3px;background:var(--c-disabled)}
 .mm-card-box:focus{outline:none}
-.mm-card-x{position:absolute;top:var(--s-16);right:var(--s-16);z-index:2;border-radius:50%;color:var(--c-text);cursor:pointer}
-.mm-card-box.pic .mm-card-x{right:auto;left:var(--s-16)}
-/* ── крестики закрытия (модалка филиалов, шапка меню, карточка): один размер, центр без привязки к базовой линии шрифта ── */
+.mm-card-sc{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.mm-card-x{position:absolute;top:35px;right:28px;z-index:2;border-radius:50%;color:var(--c-text);cursor:pointer}
+.mm-card-box:not(.pic) .mm-card-x{top:var(--s-24);right:var(--s-16)}
+/* × — one size for the branch window, the menu head and the card, the centre not tied to the font baseline */
 .sheet .x,.mm-x,.mm-card-x{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;margin:0;line-height:1;font-size:0;box-sizing:border-box}
 .sheet .x::before,.sheet .x::after,.mm-x::before,.mm-x::after,.mm-card-x::before,.mm-card-x::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-0.75px 0 0 -7px;background:currentColor;border-radius:1px}
 .sheet .x::before,.mm-x::before,.mm-card-x::before{transform:rotate(45deg)}
 .sheet .x::after,.mm-x::after,.mm-card-x::after{transform:rotate(-45deg)}
-/* карточка блюда (19.11, по образцу DC Bakery — ProductSheet.tsx): телефон — шторка на весь экран, фото сверху на 52% высоты во всю ширину,
-   белая колонка наезжает на фото на 28 px со скруглением сверху и листается внутри себя; компьютер — окно постоянной высоты
-   min(88vh,640px), фото слева 46% во всю высоту (cover), справа колонка листается внутри — фото не меняет размер ни от какого
-   текста (владелец 19.11: раньше окно росло вместе с текстом, а с ним и фото). Ровный край фото без перехода в белое; поверх —
-   крестик слева и сплошные белые плашки «порция / ккал»; справа (под фото) — название, чипы, крупная цена акцентом «за порцию»,
-   описание, всегда открытые «Состав» и «КБЖУ» (владелец 19.11: «пусть сразу всегда показываются»).
-   Подложка фото — сплошной кремовый CREAM (237,228,212) из menu/cream_bg.py, как фон самих фото (у DC — градиент, у нас всё плоское) */
-.mm-card-box.pic{height:100vh;height:100dvh;max-height:none;max-width:none;overflow:hidden;border-radius:0}
-.mm-card-pic{position:relative;flex:none;width:100%;height:52vh;height:52dvh;overflow:hidden;background:#EDE4D4}
+.mm-card-pic{position:relative;flex:none;margin:10px var(--s-16) 0;aspect-ratio:1;max-height:48vh;max-height:48dvh;overflow:hidden;border-radius:var(--r-lg);background:var(--c-surface)}
 .mm-card-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-.mm-card-tiles{position:absolute;left:var(--s-16);right:var(--s-16);bottom:calc(var(--s-16) + 28px);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-8)}
-.mm-card-tiles div{min-width:0;padding:var(--s-8) var(--s-4);border-radius:var(--r-sm);background:var(--c-bg);text-align:center}
-.mm-card-tiles b{display:block;font-family:var(--font-display);font-size:15px;line-height:1.2;color:var(--c-text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.mm-card-tiles span{display:block;margin-top:2px;font-size:11px;font-weight:500;line-height:1.2;color:var(--c-muted);text-transform:lowercase}
-.mm-card-info{padding:var(--s-24) var(--s-16);padding-bottom:calc(var(--s-24) + env(safe-area-inset-bottom))}
-.mm-card-box.pic .mm-card-info{position:relative;flex:1;min-height:0;min-width:0;margin-top:-28px;overflow-y:auto;overscroll-behavior:contain;background:var(--c-bg);border-radius:var(--r-lg) var(--r-lg) 0 0}
-.mm-card-t{font-family:var(--font-display);font-weight:600;font-size:clamp(24px,3vw,30px);line-height:1.15;text-transform:lowercase;color:var(--c-text);margin:0 52px 0 0;overflow-wrap:anywhere}
-.mm-card-box.pic .mm-card-t{margin-right:0}
+.mm-card-pic .mm-st{left:var(--s-16);top:var(--s-16)}
+.mm-card-info{padding:var(--s-16) 20px var(--s-24)}
+.mm-card-t{font-size:var(--fs-heading);line-height:var(--lh-heading);color:var(--c-text);margin:0;overflow-wrap:anywhere}
+.mm-card-box:not(.pic) .mm-card-t{margin-right:52px}
+.mm-card-d{margin-top:var(--s-4);font-size:15px;line-height:22px;color:var(--c-muted)}
 .mm-card-chips{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:var(--s-12)}
 .mm-chip{display:inline-flex;align-items:center;min-height:28px;padding:var(--s-4) var(--s-12);border-radius:var(--r-pill);background:var(--c-surface);color:var(--c-text);font-size:13px;font-weight:600;line-height:1.2}
 .mm-chip.new{background:var(--c-highlight);color:var(--c-on-highlight)}
-.mm-card-p{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s-4) var(--s-12);margin-top:var(--s-16);font-variant-numeric:tabular-nums}
-.mm-card-p b{font-family:var(--font-display);font-size:clamp(28px,3.4vw,34px);font-weight:600;line-height:1.1;color:var(--c-accent)}
-.mm-card-p s{font-size:16px;font-weight:600;color:var(--c-muted)}
-.mm-card-p span{font-size:13px;font-weight:500;color:var(--c-muted)}
-.mm-card-d{margin-top:var(--s-16);font-size:15px;line-height:1.6;color:var(--c-muted)}
-.mm-card-sec{margin-top:var(--s-24);padding-top:var(--s-12);border-top:1px solid var(--c-border)}
-.mm-card-sec+.mm-card-sec{margin-top:var(--s-16)}
-.mm-card-sec h4{font-size:15px;font-weight:600;line-height:1.4;color:var(--c-text)}
-.mm-card-sec p{margin-top:var(--s-8);font-size:15px;line-height:1.6;color:var(--c-muted);overflow-wrap:anywhere}
-.mm-card-sec .est{font-size:13px}
-.mm-card-row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-16);padding:var(--s-8) 0;border-bottom:1px solid var(--c-raised)}
-.mm-card-row:last-of-type{border-bottom:0}
-.mm-card-row span{font-size:13.5px;color:var(--c-muted);text-transform:lowercase}
-.mm-card-row b{font-size:15px;font-weight:600;color:var(--c-text);text-align:right;font-variant-numeric:tabular-nums}
-@media(min-width:681px){.mm-card{align-items:center;padding:24px}.mm-card-box{border-radius:var(--r-lg);max-height:min(88vh,780px)}
-  .mm-card-box.pic{flex-direction:row;max-width:1040px;height:min(88vh,640px);border-radius:var(--r-lg)}
-  .mm-card-box.pic .mm-card-pic{flex:0 0 46%;height:auto}
-  .mm-card-tiles{bottom:var(--s-16)}
-  .mm-card-box.pic .mm-card-info{margin-top:0;border-radius:0;padding:var(--s-32)}
-  .mm-card-box:not(.pic) .mm-card-info{padding:var(--s-24)}}
+.mm-sizes{display:flex;margin-top:var(--s-16)}
+.mm-card-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-8);margin-top:var(--s-16)}
+.mm-card-k div{min-width:0;padding:10px var(--s-4);border-radius:var(--r-md);background:var(--c-surface);text-align:center}
+.mm-card-k b{display:block;font-size:17px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mm-card-k span,.mm-card-kn{font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.mm-card-kn{margin-top:6px}
+.mm-card-sec{margin-top:var(--s-16)}
+.mm-card-sec h4{font-size:15px;line-height:20px;font-weight:600;color:var(--c-text)}
+.mm-card-sec p{margin-top:2px;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted);overflow-wrap:anywhere}
+.mm-card-bar{flex:none;display:flex;align-items:center;gap:var(--s-16);padding:var(--s-12) var(--s-16) calc(var(--s-24) + env(safe-area-inset-bottom));border-top:1px solid var(--c-border);background:var(--c-bg)}
+/* price of the chosen size — left; the order button — right, inactive until the iPhone app (owner 16.12, tools/home.js ORDER_APP) */
+.mm-card-p{flex:none;font-size:20px;line-height:26px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mm-card-p:empty{display:none}
+.mm-card-p s{font-size:15px;font-weight:400;color:var(--c-muted)}
+.mm-buy{flex:1;min-width:0}
 .mk{font-style:normal;font-size:12px;color:var(--c-accent)}
 /* NEW — a small lemon pill with ink text (highlight) */
 .mk-new{display:inline-block;padding:2px 6px;border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight);font-weight:600;font-size:10px;line-height:1.2;letter-spacing:.02em;vertical-align:2px}
-@media(max-width:1020px){.mm-cols{columns:2}}
+@media(min-width:681px){
+  .menu-modal{background:var(--c-scrim)}
+  .mm-sheet{max-width:1120px;min-height:calc(100% - 40px);margin:40px auto 0;border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+  .mm-head{border-radius:var(--r-sheet) var(--r-sheet) 0 0}
+  .mm-top{grid-template-columns:auto auto 1fr auto 44px 44px;grid-template-areas:"t m . l s x";gap:var(--s-12);padding:var(--s-24) var(--s-32) var(--s-4)}
+  .mm-title{text-align:left;font-size:var(--fs-heading);line-height:var(--lh-heading);margin-right:var(--s-8)}
+  .mm-mode .seg-btn{padding:0 18px}
+  .mm-tabs{padding:var(--s-12) var(--s-32) var(--s-8)}
+  .mm-cats{gap:var(--s-24);padding:var(--s-4) var(--s-32)}
+  .mm-cat{font-size:15px}
+  .mm-body{padding:var(--s-8) var(--s-32) 64px}
+  .mm-part-h{margin-top:56px}
+  .mm-sec{padding-top:var(--s-32)}
+  .mm-sec h4{font-size:24px;line-height:30px}
+  .mm-note{font-size:var(--fs-small);line-height:var(--lh-small)}
+  .mm-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-24) var(--s-16);margin-top:var(--s-16)}
+  .mm-hit{grid-column:span 2;grid-row:span 2;min-height:480px}
+  .mm-hit .mm-tx{left:var(--s-24);right:var(--s-24);bottom:var(--s-24)}
+  .mm-hit .t-big{font-size:30px;line-height:36px;letter-spacing:-.5px}
+  .mm-hit .pr{height:44px;padding:0 var(--s-16);font-size:16px}
+  .mm-rows{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--s-24)}
+  .mm-results{display:block}
+  .mm-card{align-items:center;padding:var(--s-24)}
+  .mm-card-box{max-width:640px;max-height:min(88vh,780px);border-radius:var(--r-lg)}
+  .mm-card-box::before{display:none}
+  .mm-card-box.pic{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;max-width:1040px;height:min(88vh,640px)}
+  .mm-card-box.pic .mm-card-sc{display:contents}
+  .mm-card-box.pic .mm-card-pic{grid-row:1/3;aspect-ratio:auto;max-height:none;margin:var(--s-16)}
+  .mm-card-box.pic .mm-card-info{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s-32) var(--s-32) var(--s-24)}
+  .mm-card-box.pic .mm-card-bar{grid-column:2;padding:var(--s-12) var(--s-32) var(--s-24)}
+  .mm-card-x,.mm-card-box:not(.pic) .mm-card-x{top:var(--s-16);right:var(--s-16)}
+  .mm-card-t{margin-right:52px}
+}
 @media(max-width:680px){
-  .mm-cols{columns:1}
-  .mm-part-h{font-size:24px;margin:40px 0 var(--s-16)}
-  .mm-feed>.mm-part:first-of-type .mm-part-h{margin-top:var(--s-16)}
-  .mm-legend-row{margin:0 calc(-1 * var(--s-16)) var(--s-8);padding:0 var(--s-16)}
-  .mm-intro{margin-bottom:var(--s-12)}
-  .mm-body{padding:20px 16px 48px}
   .mm-head{transition:transform .25s ease}
   .mm-head.compact{transform:translateY(calc(-1 * var(--mm-top-h,0px)))}
-  .mm-top{padding:var(--s-8) var(--s-12) var(--s-4);gap:6px}
-  .mm-tabs,.mm-cats{padding:var(--s-4) var(--s-12) var(--s-8);gap:6px;scroll-behavior:smooth}
-  .mm-mode{flex:1;min-width:0}
-  /* 13px: на 360 px «Кофеханалар» в 14px не влезает; без обрезки — касание ::after не режется */
-  .mm-mode-btn{flex:1;min-width:0;padding:0 var(--s-8);font-size:13px}
-  .mm-lang-wrap{width:44px;height:40px}
+  .mm-tabs,.mm-cats{scroll-behavior:smooth}
+  .mm-mode .seg-btn{padding:0 var(--s-8)}
+  /* language on phones: only the current button, a tap opens the list (tools/home.js menuLangClick) */
+  .mm-lang-wrap{position:relative;width:58px;height:48px}
   .mm-lang{position:absolute;top:0;right:0;flex-direction:column;z-index:10}
-  .mm-lang:not(.open):not(.closing) .mm-lang-btn:not(.on){display:none}
-  .mm-lang.open,.mm-lang.closing{border-radius:var(--r-md);background:var(--c-bg);border:1px solid var(--c-border);margin:-1px}
-  /* лупа на узком экране всегда видна: прилипает к правому краю ряда вкладок, вкладки уходят под неё (градиент слева,
-     белые полосы слева и справа; box-shadow без размытия — маска, не тень) */
-  .mm-search-btn{position:sticky;right:0;z-index:1;box-shadow:var(--s-12) 0 0 var(--c-bg)}
-  .mm-search-btn::before{content:'';position:absolute;top:0;bottom:0;right:100%;width:var(--s-8);background:var(--c-bg);pointer-events:none}
-  .mm-sec{margin-bottom:var(--s-16);padding:var(--s-16)}
-  .mm-sec h4{font-size:20px}
+  .mm-lang:not(.open):not(.closing) .seg-btn:not(.on){display:none}
+  .mm-lang.open,.mm-lang.closing{border-radius:var(--r-md);background:var(--c-raised);border:1px solid var(--c-border);margin:-1px}
 }
-@media(max-width:359px){.mm-mode-btn{padding:0 var(--s-4);font-size:12px}}
 /* появление и уход (11.11): enter/gone/stay в скрипте */
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 @keyframes sink{to{opacity:0;transform:translateY(12px)}}
@@ -616,14 +658,14 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 .ovl .grill-ticker span{animation-play-state:paused}
 .menu-modal.in,#mm-cols.in{animation:rise .24s var(--ez-in)}
 .modal.in .sheet,.mm-card.in .mm-card-box{animation:up .24s var(--ez-in)}
-.modal.in .backdrop,.mm-card.in .mm-card-bg,.mm-pop,.mm-search,.mm-lang.open .mm-lang-btn:not(.on){animation:fade-in .24s var(--ez-in)}
+.modal.in .backdrop,.mm-card.in .mm-card-bg,.mm-pop,.mm-search,.mm-lang.open .seg-btn:not(.on){animation:fade-in .24s var(--ez-in)}
 .closing{pointer-events:none}
 .menu-modal.closing,.mm-pop.closing{display:block}
 .modal.closing,.mm-card.closing{display:flex}
 .menu-modal.closing{animation:sink .18s var(--ez-out) forwards}
 .modal.closing .sheet,.mm-card.closing .mm-card-box{animation:down .18s var(--ez-out) forwards}
-.modal.closing .backdrop,.mm-card.closing .mm-card-bg,.mm-pop.closing,#mm-cols.closing,.mm-search.closing,.mm-lang.closing .mm-lang-btn:not(.on){animation:out .18s var(--ez-out) forwards}
-@media(prefers-reduced-motion:reduce){.menu-modal,.modal *,.mm-card *,.mm-pop,#mm-cols,.mm-search,.mm-lang-btn{animation:none!important}}
+.modal.closing .backdrop,.mm-card.closing .mm-card-bg,.mm-pop.closing,#mm-cols.closing,.mm-search.closing,.mm-lang.closing .seg-btn:not(.on){animation:out .18s var(--ez-out) forwards}
+@media(prefers-reduced-motion:reduce){.menu-modal,.modal *,.mm-card *,.mm-pop,#mm-cols,.mm-search,.mm-lang .seg-btn{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.mm-tabs,.mm-cats{scroll-behavior:auto}.sheet,.mm-card-box{animation:none}}
 </style>
 <!-- schema.org: организация, точки из BRANCHES и меню с ценами — tools/seo_jsonld.py, руками не править -->
@@ -1147,21 +1189,25 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 </div>
 
 <div class="menu-modal" id="menu-modal" role="dialog" aria-modal="true" aria-label="Меню">
+ <div class="mm-sheet">
   <div class="mm-head">
-    <!-- шапка меню (правки владельца 31.10): строка «Кофейни / Bakery to go · язык · закрыть», ниже вкладки и разделы — пилюлями -->
+    <!-- шапка меню (owner 16.12: app style): «закрыть · меню · поиск», ниже «кофейни / bakery to go» и язык сегментами,
+         вкладки — пилюлями своего вкуса, разделы — строкой ссылок -->
     <div class="mm-top">
-      <div class="mm-mode" role="group">
-        <button class="mm-mode-btn on" type="button" data-mode="cafe" data-mm="mode_cafe" onclick="switchMenuMode('cafe')">Кофейни</button>
-        <button class="mm-mode-btn" type="button" data-mode="togo" data-mm="mode_togo" onclick="switchMenuMode('togo')">Bakery to go</button>
+      <button class="mm-x" type="button" id="mm-x" onclick="closeMenu()" aria-label="Закрыть">×</button>
+      <h2 class="mm-title" data-mm="dialog">Меню</h2>
+      <button class="mm-search-btn" type="button" id="mm-sbtn" onclick="openSearch()" aria-label="Поиск по меню"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>
+      <div class="mm-mode seg" role="group">
+        <button class="seg-btn on" type="button" data-mode="cafe" data-mm="mode_cafe" aria-pressed="true" onclick="switchMenuMode('cafe')">Кофейни</button>
+        <button class="seg-btn" type="button" data-mode="togo" data-mm="mode_togo" aria-pressed="false" onclick="switchMenuMode('togo')">Bakery to go</button>
       </div>
       <div class="mm-lang-wrap">
-        <div class="mm-lang" role="group" aria-label="Тіл / Язык / Language">
-          <button class="mm-lang-btn" type="button" data-lang="kk" onclick="menuLangClick('kk')">ҚАЗ</button>
-          <button class="mm-lang-btn on" type="button" data-lang="ru" onclick="menuLangClick('ru')">РУС</button>
-          <button class="mm-lang-btn" type="button" data-lang="en" onclick="menuLangClick('en')">ENG</button>
+        <div class="mm-lang seg" role="group" aria-label="Тіл / Язык / Language">
+          <button class="seg-btn" type="button" data-lang="kk" aria-pressed="false" onclick="menuLangClick('kk')">ҚАЗ</button>
+          <button class="seg-btn on" type="button" data-lang="ru" aria-pressed="true" onclick="menuLangClick('ru')">РУС</button>
+          <button class="seg-btn" type="button" data-lang="en" aria-pressed="false" onclick="menuLangClick('en')">ENG</button>
         </div>
       </div>
-      <button class="mm-x" type="button" id="mm-x" onclick="closeMenu()" aria-label="Закрыть">×</button>
     </div>
     <div class="mm-tabs" id="mm-tabs"></div>
     <div class="mm-cats" id="mm-cats"></div>
@@ -1169,6 +1215,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   <div class="mm-body">
     <div class="mm-feed" id="mm-cols"></div>
   </div>
+ </div>
   <div class="mm-pop" id="mm-pop" role="tooltip" hidden></div>
   <div class="mm-card" id="mm-card" hidden>
     <div class="mm-card-bg" id="mm-card-bg"></div>
@@ -1731,18 +1778,21 @@ const MENU_MODES = {
 const MENU_UI = {
   ru:{to_togo:'Меню Жандосова', to_cafe:'Меню кофеен', only:'Только:', only_aria:'Есть не во всех кофейнях', mode_cafe:'Кофейни', mode_togo:'Bakery to go', tab_frozen:'Полуфабрикаты',
       tab_kitchen:'Кухня', tab_bar:'Бар', tab_dessert:'Десерты', close:'Закрыть', dialog:'Меню',
+      order:'Заказать в приложении', soon:'скоро', from:'от %', hit:'хит', new:'новинка', est:'по оценке', size:'Объём',
       card_aria:'Подробнее о блюде', card_w:'Порция', card_ing:'Состав', card_kbju:'На порцию', card_per:'за %', card_est:'КБЖУ ориентировочно', card_nut:'КБЖУ', card_cal:'Калорийность', kcal:'ккал', prot:'белки', fat:'жиры', carb:'углеводы',
       allergy:'Предупредите официанта<br>об аллергии на продукты',
       search:'Поиск по меню', search_none:'Ничего не нашлось',
       fee:'Сервисный сбор 10% добавляется к счёту.'},
   kk:{to_togo:'Жандосов мәзірі', to_cafe:'Кофеханалар мәзірі', only:'Тек мына жерде:', only_aria:'Барлық кофеханада емес', mode_cafe:'Кофеханалар', mode_togo:'Bakery to go', tab_frozen:'Жартылай фабрикаттар',
       tab_kitchen:'Тағамдар', tab_bar:'Бар', tab_dessert:'Десерттер', close:'Жабу', dialog:'Мәзір',
+      order:'Қосымшада тапсырыс беру', soon:'жақында', from:'% бастап', hit:'хит', new:'жаңа', est:'шамамен', size:'Көлемі',
       card_aria:'Тағам туралы толығырақ', card_w:'Порция', card_ing:'Құрамы', card_kbju:'Бір порцияға', card_per:'% үшін', card_est:'Тағамдық құндылығы шамамен', card_nut:'Тағамдық құндылығы', card_cal:'Калориялылығы', kcal:'ккал', prot:'ақуыз', fat:'май', carb:'көмірсу',
       allergy:'Тағамға аллергияңыз болса,<br>даяшыға ескертіңіз',
       search:'Мәзірден іздеу', search_none:'Ештеңе табылмады',
       fee:'Шотқа 10% қызмет ақысы қосылады.'},
   en:{to_togo:'Zhandosov St menu', to_cafe:'Café menu', only:'Only at:', only_aria:'Not available at every café', mode_cafe:'Cafés', mode_togo:'Bakery to go', tab_frozen:'Ready to cook',
       tab_kitchen:'Kitchen', tab_bar:'Bar', tab_dessert:'Desserts', close:'Close', dialog:'Menu',
+      order:'Order in the app', soon:'soon', from:'from %', hit:'hit', new:'new', est:'estimated', size:'Size',
       card_aria:'About this dish', card_w:'Serving', card_ing:'Ingredients', card_kbju:'Per serving', card_per:'per %', card_est:'Approx. nutrition', card_nut:'Nutrition', card_cal:'Calories', kcal:'kcal', prot:'protein', fat:'fat', carb:'carbs',
       allergy:'Please tell your server<br>about any food allergies',
       search:'Search the menu', search_none:'Nothing found',
@@ -2072,7 +2122,7 @@ const MENU_TR = {
  },
 };
 </script>
-<script src="/assets/home.fe826bf5.js" defer></script>
+<script src="/assets/home.139abb55.js" defer></script>
 <script>
 /* Пилюля точки в шапке: последняя точка, с которой работали (кнопки карточки или окна выбора филиала), — адрес и
    «открыто до …» / «откроется в …» по часам из BRANCHES (время Алматы, UTC+5). Номер точки — в localStorage dc_point.

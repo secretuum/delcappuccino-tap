@@ -5,7 +5,7 @@
   в каскаде его не получит ни один элемент. Исключение одно — маска у лупы меню (tests/test_glass.py, LUPA);
 - при наведении ничего не поднимается и не увеличивается (без transform), тень не появляется;
 - шапки (главная, /kk/, /en/, 404, /ugolok, /otzyv, шапка меню) — сплошной белый фон и линия 1px снизу;
-- карточки точек и /otzyv — белые с рамкой 1px вместо тени; разделы меню — подложка surface без тени; выпадающий
+- карточки точек — белые с рамкой 1px вместо тени (/otzyv — owner 16.12: белые на листе surface, без рамки); разделы меню — подложка surface без тени; выпадающий
   список языков, язык меню на телефоне и подсказка «!» — рамка 1px вместо тени;
 - «Курица гриль»: огненная рамка — те же контуры, но сплошные заливки; без свечения окна, тени рамки и свечения строки;
   полоса «ВНИМАНИЕ» — сплошной --c-danger, жёлтый на нём ≥ 4,5:1;
@@ -174,15 +174,22 @@ class TestNothingVolumetric(unittest.TestCase):
             self.assertEqual((decl(card, 'background'), decl(card, 'border')), ('var(--c-bg)', None), '%s: карточка точки' % p)
             self.assertEqual(decl(rule(css, '.locations'), 'background'), 'var(--c-surface)', p)
             self.assertEqual(decl(rule(css, '.lang-list'), 'border'), line, '%s: список языков' % p)
-        fb = rule(css_of(read('otzyv/index.html')), '.fb-card')
-        self.assertEqual((decl(fb, 'background'), decl(fb, 'border')), ('var(--c-bg)', line), '/otzyv: карточка точки')
+        # owner 16.12: app style — /otzyv: white cards on a surface sheet (as «адреса» in the approved draft), no frame, no shadow
+        oz = css_of(read('otzyv/index.html'))
+        fb = rule(oz, '.fb-card')
+        self.assertEqual((decl(fb, 'background'), decl(fb, 'border')), ('var(--c-bg)', None), '/otzyv: карточка точки')
+        self.assertEqual(decl(rule(oz, 'main'), 'background'), 'var(--c-surface)', '/otzyv: лист под карточками')
         css = css_of(read('index.html'))
         self.assertEqual(decl(rule(css, '.mm-pop'), 'border'), line, 'подсказка «!»')
         lang = rule(css, '.mm-lang.open,.mm-lang.closing', '@media(max-width:680px)')   # .closing — пока список уходит (11.11)
         self.assertEqual((decl(lang, 'border'), decl(lang, 'margin')), (line, '-1px'), 'язык меню: рамка, кнопки не сдвигаются')
-        self.assertEqual(decl(rule(css, '.mm-sec'), 'background'), 'var(--c-surface)')
+        # owner 16.12: app style — sections without plates (as the approved draft), rows with a hairline; text menus — the same
+        self.assertIsNone(decl(rule(css, '.mm-sec'), 'background'))
+        self.assertEqual(decl(rule(css, '.mm-it'), 'border-bottom'), line, 'строка меню — тонкая линия')
         for p in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
-            self.assertEqual(decl(rule(css_of(read(p)), '.sec'), 'background'), 'var(--c-surface)', p)
+            mcss = css_of(read(p))
+            self.assertIsNone(decl(rule(mcss, '.sec'), 'background'), p)
+            self.assertEqual(decl(rule(mcss, 'li'), 'border-bottom'), line, p)
 
     def test_search_focus_ring_is_outline(self):
         """кольцо фокуса поля поиска — outline, не тень (рамку фокуса сохраняем: --c-focus = accent, ≥ 4,5:1; owner 16.12: app style)"""

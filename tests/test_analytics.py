@@ -242,11 +242,15 @@ class TestAnalytics(unittest.TestCase):
             self.assertEqual(page.count("track('lang_switch'"), 6, '%s: по два других языка; у текущего события нет' % p)
             self.assertEqual(page.count("track('faq_open'"), faq_n, '%s: раскрытие каждого вопроса' % p)
         for p in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
-            for ev in ('cta_menu', 'cta_order', 'cta_instagram'):
+            for ev in ('cta_menu', 'cta_instagram'):
                 self.assertIn("track('%s'" % ev, self.pages[p], p)
+            # owner 16.12: inactive until the iPhone app — the order button is disabled, not a link, no cta_order
+            self.assertNotIn("track('cta_order'", self.pages[p], p)
+            self.assertIn('<button type="button" class="btn secondary" disabled>', self.pages[p], p)
         main = self.pages['index.html']
         self.assertEqual(main.count("track('lang_switch'"), 6, 'ҚАЗ и ENG: список и сегменты в шапке, сегменты в подвале (owner 16.12: app style)')
-        self.assertNotIn("track('cta_order'", main, 'кнопка заказа неактивна до приложения для iPhone (owner 16.12)')
+        # кнопка заказа на главной неактивна до приложения для iPhone (owner 16.12); у карточки блюда меню — свой ORDER_ON в tools/home.js
+        self.assertNotIn("track('cta_order'", re.sub(r'<script\b.*?</script>', '', read('index.html'), flags=re.S))
         for page in (main, self.pages['kk/index.html'], self.pages['en/index.html']):
             self.assertNotRegex(page, r'aria-current="page"[^>]*onclick', 'клик по текущему языку — не цель')
         self.assertIn('class="dist ym-hide-content"', main, 'вебвизор не пишет расстояния до точек (по ним видно, где посетитель)')

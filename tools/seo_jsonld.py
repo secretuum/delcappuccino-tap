@@ -620,6 +620,13 @@ def btn_css(html, sel, light=''):
     return '\n'.join(rules)
 
 
+def rule_css(html, sel, as_sel=None):
+    """правило главной с селектором sel как есть (тело без комментариев), под своим селектором as_sel — базовые классы
+    в текстовых меню из того же источника, что btn_css"""
+    css = re.sub(r'\s*\n\s*', '', re.sub(r'/\*.*?\*/', '', html[html.index('<style>') + 7:html.index('</style>')], flags=re.S))
+    return '%s{%s}' % (as_sel or sel, re.search(r'(?:^|\})%s\{([^}]*)\}' % re.escape(sel), css).group(1))
+
+
 def social_sprite():
     """спрайт только со значками соцсетей — для текстовых меню (вся страница без JS и фото)"""
     syms = re.findall(r'<symbol id="i-(?:ig|yt|th)".*?</symbol>', ICONS)
@@ -636,6 +643,10 @@ def menu_lang_switch(lang):
     return ''.join('<a href="%s" lang="%s"%s>%s</a>' % (MENU[l][len(SITE) - 1:], l, ' aria-current="page"' if l == lang else
                                                       ' hreflang="%s" onclick="track(\'lang_switch\',{lang:\'%s\',src:\'menu_page\'})"' % (l, l),
                                                       {'ru': 'РУС', 'kk': 'ҚАЗ', 'en': 'ENG'}[l]) for l in LANGS)
+
+
+# вкус вкладки меню (owner 16.12: app style), как в оверлее главной (tools/home.js fl): бар — coffee, полуфабрикаты — base
+MENU_FL = {'kitchen': 'kitchen', 'bar': 'coffee', 'dessert': 'dessert', 'frozen': 'base'}
 
 
 def menu_page(html, lang='ru'):
@@ -680,11 +691,11 @@ def menu_page(html, lang='ru'):
                 sec.append('<p class="note">%s</p>' % e(tt(s['note'])))
             sec.append(items_html(s['items']))
             out.append('<section class="sec">\n%s\n</section>' % '\n'.join(sec))
-        return '\n'.join(out)
+        return '<div class="fl-%s">\n%s\n</div>' % (MENU_FL.get(tab, 'base'), '\n'.join(out))
 
     tabs = mode_tabs(html)
     togo = [b for b in bs if b['menu'] == 'togo']
-    toc = ' '.join('<a href="#%s">%s</a>' % (t, e(ui['tab_' + t])) for t, _ in tabs['cafe'])
+    toc = ' '.join('<a class="fl-%s" href="#%s">%s</a>' % (MENU_FL.get(t, 'base'), t, e(ui['tab_' + t])) for t, _ in tabs['cafe'])
     toc += ' <a href="#togo">%s</a>' % e(ui['mode_togo'])
     cafes_note = (e(hours_text(bs)[0]) + '.' if lang == 'ru' else
                   e(c['d']['phrases']['cafes'].format(n=len([b for b in bs if b['hours'] == '24/7']),
@@ -737,27 +748,36 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
 .logo{display:inline-flex;margin-right:4px}
 .logo img{display:block;height:36px;width:auto;border-radius:8px}
 /* чипы как в приложении (Chip.tsx): 40, поля 16, Onest 500 14px; касание 48 — псевдоэлементом по 4px сверху и снизу;
-   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — акцент */
+   плоские, светлый тон — слои и тон из правил главной (btn_css), выбранный язык — акцент. Вкладки в оглавлении — пилюли
+   своего вкуса, как в оверлее главной (owner 16.12: app style): мягкая заливка и тёмный текст вкуса */
 %(btn)s
+/* заказ в приложении — неактивная кнопка, как на главной (owner 16.12: inactive until the iPhone app): .btn, .btn.secondary и
+   .btn:disabled — правила главной как есть */
+%(btn_base)s
 .pill,.toc a,.lang a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:500;text-decoration:none;white-space:nowrap}
 .pill::after,.toc a::after,.lang a::after{content:'';position:absolute;inset:-4px 0}
 .lang{display:flex;gap:4px;margin-left:auto}
 .lang a{min-width:44px;padding:0 8px;font-size:var(--fs-caption)}
 .lang a[aria-current]{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
+.fl-kitchen{--mf-s:var(--fl-kitchen-soft);--mf-i:var(--fl-kitchen-ink)}
+.fl-coffee{--mf-s:var(--fl-coffee-soft);--mf-i:var(--fl-coffee-ink)}
+.fl-dessert{--mf-s:var(--fl-dessert-soft);--mf-i:var(--fl-dessert-ink)}
+.fl-base{--mf-s:var(--fl-base-soft);--mf-i:var(--fl-base-ink)}
+.toc a[class]{--tone-bg:var(--mf-s);--tone-p:var(--mf-s);color:var(--mf-i);font-weight:600}
 h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;text-transform:lowercase;line-height:1.2}
 h1{font-size:var(--fs-heading);margin:16px 0 8px}
 .lead{color:var(--c-muted)}
 .toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 h2{font-size:24px;margin:32px 0 8px;padding-top:16px;border-top:1px solid var(--c-border)}
-h3{font-size:var(--fs-title);color:var(--c-accent);margin:24px 0 4px}
-h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:20px;margin:0 0 6px}
-.sec{margin:16px 0;padding:16px 20px;border-radius:var(--r-lg);background:var(--c-surface)}
-h4 small{display:inline-flex;align-items:center;min-height:22px;margin-left:6px;padding:0 8px;border-radius:var(--r-pill);background:var(--c-bg);font-family:var(--font-body);font-weight:600;text-transform:none;vertical-align:2px}
+/* вкладка — заголовок тёмным цветом своего вкуса; раздел — без подложки, строки с тонкой линией, значок («330 мл») —
+   мягкой пилюлей вкуса, как в оверлее главной (owner 16.12: app style) */
+h3{font-size:var(--fs-heading);line-height:var(--lh-heading);color:var(--mf-i,var(--c-accent));margin:32px 0 0}
+h4{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:var(--fs-title);line-height:var(--lh-title);margin:0 0 4px}
+.sec{margin:24px 0 0}
+h4 small{display:inline-flex;align-items:center;min-height:20px;margin-left:6px;padding:0 10px;border-radius:var(--r-pill);background:var(--mf-s,var(--c-surface));color:var(--mf-i,var(--c-muted));font-family:var(--font-body);font-weight:600;text-transform:none;vertical-align:2px}
 .note{font-size:13px;color:var(--c-muted);margin:2px 0}
 ul{list-style:none}
-li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(22,22,40,.06);font-size:15px;line-height:1.4}
-li:last-child{border-bottom:0}
-@media(min-width:700px){.sec{padding:20px 24px}}
+li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--c-border);font-size:15px;line-height:20px}
 li .n{font-weight:500}
 small,li i,li em{font-size:13px;color:var(--c-muted);font-style:normal;font-weight:400}
 .p{white-space:nowrap;font-family:var(--font-body);font-weight:600;text-transform:none;font-variant-numeric:tabular-nums}
@@ -765,6 +785,7 @@ small,li i,li em{font-size:13px;color:var(--c-muted);font-style:normal;font-weig
 footer.wrap{margin-top:40px;margin-bottom:28px;padding-top:16px}   /* margin и padding .wrap сильнее footer{…} */
 footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);line-height:1.9;text-align:center}
 .social{display:flex;justify-content:center;gap:12px;margin:12px 0}
+footer .btn{margin:4px 0 8px}
 .social a{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%%;background:var(--c-surface);color:var(--c-text)}
 .social svg{display:block;width:22px;height:22px}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
@@ -782,18 +803,20 @@ footer{border-top:1px solid var(--c-border);font-size:13px;color:var(--c-muted);
 </main>
 <footer class="wrap">
 <div class="social">%(social)s</div>
-<a href="%(home)s">%(f_home)s</a> · <a href="%(home)s#faq">%(f_faq)s</a> · <a href="%(order)s" onclick="track('cta_order',{src:'menu_page'})">%(f_order)s</a> · © 2026 Del Cappuccino</footer>
+<button type="button" class="btn secondary" disabled>%(f_order)s <small>%(f_soon)s</small></button><br>
+<a href="%(home)s">%(f_home)s</a> · <a href="%(home)s#faq">%(f_faq)s</a> · © 2026 Del Cappuccino</footer>
 %(ga_loader)s
 </body>
 </html>
 ''' % {'lang': lang, 'url': MENU[lang], 'hreflang': hreflang(MENU), 'locale': LOCALE[lang], 'fonts': fonts, 'toc': toc,
        'font_body': font_var(html, 'body'),
-       'body': '\n'.join(x for x in body if x), 'order': ORDER_URL, 'home': home, 'menu_link': menu_link,
+       'body': '\n'.join(x for x in body if x), 'home': home, 'menu_link': menu_link,
        'title': e(mp['title']), 'description': H.escape(mp['description']), 'og_title': H.escape(mp['og_title']),
        'og_description': H.escape(mp['og_description']), 'back': e(mp['back']), 'photo_menu': e(mp['photo_menu']),
        'h1': e(mp['h1']), 'lead': mp['lead'].replace('{menu_link}', menu_link),
-       'f_home': e(mp['home']), 'f_faq': e(mp['faq']), 'f_order': e(mp['order']),
-       'tokens': tokens_css(html), 'btn': btn_css(html, '.pill,.toc a,.lang a', '.pill,.toc a,.lang a'), 'icons': social_sprite(), 'social': menu_social(), 'sw': menu_lang_switch(lang),
+       'f_home': e(mp['home']), 'f_faq': e(mp['faq']), 'f_order': e(mp['order']), 'f_soon': e(mp['soon']),
+       'tokens': tokens_css(html), 'btn': btn_css(html, '.pill,.toc a,.lang a,.btn', '.pill,.toc a,.lang a,.btn.secondary'),
+       'btn_base': '\n'.join(rule_css(html, *r) for r in (('.btn',), ('.btn,.fab-menu', '.btn'), ('.btn.secondary',), ('.btn:disabled',))), 'icons': social_sprite(), 'social': menu_social(), 'sw': menu_lang_switch(lang),
        'lang_label': H.escape(i18n()['kk' if lang == 'kk' else 'en']['page']['lang_label']) if lang != 'ru' else 'Язык',
        'analytics': analytics_head(YM_ID) + HEAD_JS, 'ga_loader': GA_LOADER % GA_ID, 'og_image': OG_IMAGE}
 
@@ -1152,7 +1175,11 @@ def lang_page(html, lang):
 # новые строки MENU_UI.kk — тоже на вычитку: поиск по меню (1.11), карточка блюда в виде DC Bakery (19.11.2026)
 KK_REVIEW_UI = {'search': 'поиск в меню главной (ҚАЗ)', 'search_none': 'поиск в меню главной (ҚАЗ)',
                 'card_per': 'карточка блюда (ҚАЗ): подпись у цены, % — порция', 'card_est': 'карточка блюда (ҚАЗ): пометка под КБЖУ «ориентировочно»',
-                'card_nut': 'карточка блюда (ҚАЗ): заголовок раздела «КБЖУ»', 'card_cal': 'карточка блюда (ҚАЗ): строка «Калорийность — … ккал» в КБЖУ'}
+                'card_nut': 'карточка блюда (ҚАЗ): заголовок раздела «КБЖУ»', 'card_cal': 'карточка блюда (ҚАЗ): строка «Калорийность — … ккал» в КБЖУ',
+                # owner 16.12: app style — menu tiles and the dish card
+                'order': 'карточка блюда (ҚАЗ): кнопка «заказать в приложении» (пока неактивна)', 'soon': 'карточка блюда (ҚАЗ): «скоро» на неактивной кнопке заказа', 'from': 'цена плитки меню (ҚАЗ): «от 1 400 ₸», % — цена',
+                'hit': 'наклейка на фото в меню (ҚАЗ): «хит»', 'new': 'наклейка на фото в меню (ҚАЗ): «новинка»',
+                'est': 'карточка блюда (ҚАЗ): подпись под КБЖУ «по оценке»', 'size': 'карточка блюда (ҚАЗ): подпись для экранного диктора у выбора объёма'}
 KK_REVIEW_SECTIONS = ('Выпечка',)               # новые разделы меню: название раздела и позиции из MENU_TR.kk — на вычитку (13.11.2026)
 # выпечка: казахские названия — из каталога DC Bakery как есть (products.ts → nameKk, раздел — их kk.json; решение владельца 13.11.2026);
 # здесь — то, чего в каталоге нет и что переведено у нас

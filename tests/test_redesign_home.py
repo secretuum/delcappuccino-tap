@@ -22,7 +22,8 @@ def read(p):
 
 
 def body(html):
-    return html.split('</head>', 1)[1]
+    """разметка <body> без скриптов (данные меню и код — не кнопки страницы)"""
+    return re.sub(r'<script\b.*?</script>', '', html.split('</head>', 1)[1], flags=re.S)
 
 
 def css_rule(html, sel):
@@ -44,7 +45,7 @@ class TestNoSubscription(Base):
         на сторы нет; скрипт сборки ролика и сами файлы остаются (ролик налива кофе — теперь в hero)"""
         for l, html in self.pages.items():
             self.assertNotRegex(html, r'sub-tile|sub-video|class="sub"|<!-- подписка', l)
-            self.assertNotRegex(body(html), r'(?i)подписк|жазылым|subscription|30 чашек|coffee every day', '%s: о подписке ни слова' % l)
+            self.assertNotRegex(html.split('</head>', 1)[1], r'(?i)подписк|жазылым|subscription|30 чашек|coffee every day', '%s: о подписке ни слова' % l)
             self.assertNotRegex(html, r'apps\.apple\.com|itunes\.apple|play\.google\.com', '%s: ссылок на сторы нет' % l)
         for l in PAGES:
             self.assertNotIn('sub', self.i18n[l], '%s: строк подписки в tools/pages_i18n.json нет' % l)
@@ -91,8 +92,8 @@ class TestOrderButton(Base):
             self.assertEqual(seo.order_btn(l), want, l)
             self.assertEqual(body(html).count(d['order']), 2, '%s: в шапке компьютера и под фото' % l)
             self.assertEqual(body(html).count(want), 2, l)
-            self.assertNotIn("track('cta_order'", html, l)
-            self.assertNotRegex(html, r'<a\b[^>]*>\s*%s' % re.escape(d['order']), '%s: не ссылка' % l)
+            self.assertNotIn("track('cta_order'", body(html), l)
+            self.assertNotRegex(body(html), r'<a\b[^>]*>\s*%s' % re.escape(d['order']), '%s: не ссылка' % l)
             header = re.search(r'<header>(.*?)</header>', html, re.S).group(1)
             self.assertIn(want, header, l)
             actions = re.search(r'<div class="actions">(.*?)</div>', html, re.S).group(1)
