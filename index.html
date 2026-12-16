@@ -13,7 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://tap.delcappuccino.kz/">
 <!-- /hreflang -->
 <link rel="preload" href="assets/fonts/onest-300-600-cyrillic.68e5e01d.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/latte-pour-poster.eace987c.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/latte-hero-poster.e22b083b.webp" as="image" fetchpriority="high">
 <meta name="theme-color" content="#426349">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -27,6 +27,7 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 <script>var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?(\/|$)/.exec(o.hash),a;addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);else try{a=document.querySelector('link[hreflang='+dcLang+']').href.replace('https://tap.delcappuccino.kz','');a!=o.pathname&&(d.hidden=1,o.replace(a+o.search+o.hash))}catch(e){}})();</script>
 <!-- заставка: раз за сессию и не при reduced-motion ставит класс intro-on (CSS .intro), через 1,5 с снимает; ошибки хранилища — без заставки -->
 <script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('dc_intro')||document.documentElement.hidden)return;sessionStorage.setItem('dc_intro','1');var d=document.documentElement;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},1500)}catch(e){}})();</script>
+<script>'IntersectionObserver'in window&&document.documentElement.classList.add('fio')</script>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://tap.delcappuccino.kz/">
@@ -375,11 +376,14 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 .br-acts .btn{min-height:var(--h-btn-sm);padding:0 var(--s-8);font-size:15px}
 .br-acts>:first-child,.br-acts>:nth-child(4){grid-column:1/-1}
 
-/* ── ТЕЛЕФОН И ПЛАНШЕТ (< 1024): пилюля и язык — светлое стекло над фото; «меню» — плавающая кнопка ── */
+/* ── ТЕЛЕФОН И ПЛАНШЕТ (< 1024): пилюля и язык — светлое стекло над фото; «меню» — плавающая кнопка; с JS (класс fio) она
+   появляется, только когда hero (фото, значок КМДБ, кнопки) ушёл с экрана — FAB_JS, класс on (owner 16.12, fixes-1612) ── */
 @media(max-width:1023px){
   .pill-point,.lang-dd summary{--tone-bg:var(--btn-glass);--tone-p:var(--btn-glass-p)}
   .pp-t small{color:var(--c-text)}
   .fab-menu{display:inline-flex}
+  .fio .fab-menu{transition:background-color .15s,opacity .3s,transform .3s,visibility .3s}
+  .fio .fab-menu:not(.on){opacity:0;visibility:hidden;transform:translateY(16px)}
 }
 @media(max-width:680px){
   .shell{padding:0 var(--s-16)}
@@ -452,7 +456,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 @media(hover:hover){
 :where(.btn,.fab-menu,.ib,.pill,.pill-point,.lang-dd summary,.mm-tab,.mm-cat,.mm-search-btn,.mm-search-x,.mm-x,.mm-card-x,.sheet .x,.mm-only,.seg-btn):hover{background:var(--tone-p)}
 }
-@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.px-on .hero-video{transform:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.px-on .hero-video{transform:none!important}html{scroll-behavior:auto}.fio .fab-menu{transition:none}}
 
 /* ── MENU OVERLAY (owner 16.12: app style — the approved draft: Menu, MenuDesktop, Dish). Phone — a full-screen sheet; desktop
    (≥ 681) — a white sheet max 1120 with top corners 40 over the dimmed page (a click on the dimmed page closes the menu).
@@ -461,6 +465,21 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 .menu-modal{position:fixed;inset:0;z-index:120;display:none;background:var(--c-bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .menu-modal.open{display:block}
 .mm-sheet{min-height:100%;background:var(--c-bg)}
+/* компьютер (≥ 1024, owner 16.12, fixes-1612: «волны цветные, типа красный и кобальтовый»): вместо затемнения по бокам меню —
+   плоские волны палитры приложения, только токены: кобальт сверху, малина, лимон, кофе, кобальт, бирюза кухни, матча. Без теней,
+   размытия и градиентов. Слой под листом (z-index −1 в слое меню), клики проходят насквозь — щелчок сбоку закрывает меню, как
+   раньше (e.target === .menu-modal). Шире экрана на 6 % с каждой стороны: очень медленный дрейф ±4 % не открывает края;
+   при reduced-motion волны стоят. Телефон и планшет (< 1024) — без изменений */
+.mm-waves{display:none;position:fixed;top:0;left:-6%;z-index:-1;width:112%;height:100%;pointer-events:none;background:var(--c-accent)}
+.mm-waves>:nth-child(1){fill:var(--fl-special)}
+.mm-waves>:nth-child(2){fill:var(--c-highlight)}
+.mm-waves>:nth-child(3){fill:var(--fl-coffee)}
+.mm-waves>:nth-child(4){fill:var(--c-accent)}
+.mm-waves>:nth-child(5){fill:var(--fl-kitchen)}
+.mm-waves>:nth-child(6){fill:var(--fl-matcha)}
+@keyframes drift{from{transform:translateX(4%)}to{transform:translateX(-4%)}}
+@media(min-width:1024px){.mm-waves{display:block}}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){.mm-waves{animation:drift 90s ease-in-out infinite alternate}}
 .mm-fl-kitchen{--mf:var(--fl-kitchen);--mf-s:var(--fl-kitchen-soft);--mf-i:var(--fl-kitchen-ink)}
 .mm-fl-coffee{--mf:var(--fl-coffee);--mf-s:var(--fl-coffee-soft);--mf-i:var(--fl-coffee-ink)}
 .mm-fl-dessert{--mf:var(--fl-dessert);--mf-s:var(--fl-dessert-soft);--mf-i:var(--fl-dessert-ink)}
@@ -773,7 +792,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 {"@type":"MenuSection","name":"Блюда на гриле","hasMenuItem":[
 {"@type":"MenuItem","name":"Люля из говядины с салатом и питой","offers":{"@type":"Offer","price":3200,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Шашлычки из говядины с питой","offers":{"@type":"Offer","price":4000,"priceCurrency":"KZT"}},
-{"@type":"MenuItem","name":"Курица гриль","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
+{"@type":"MenuItem","name":"Курица гриль","offers":{"@type":"Offer","price":4500,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Рибай на кости","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Ти-бон стейк с молодым картофелем","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Стейк лосося с молодым картофелем","offers":{"@type":"Offer","price":7200,"priceCurrency":"KZT"}}]},
@@ -994,10 +1013,10 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 <main id="top">
   <section class="hero">
     <div class="hero-zone">
-      <!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License; клип — tools/build_sub_video.py; docs/LICENSES-media.md -->
-      <video class="hero-video" poster="assets/latte-pour-poster.eace987c.webp" width="960" height="654" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
-        <source src="assets/latte-pour.0aa34e2d.webm" type="video/webm">
-        <source src="assets/latte-pour.eaff9eed.mp4" type="video/mp4">
+      <!-- видео: своё, клип приложения «латте печенье» (создано ИИ); tools/build_hero_video.py; docs/LICENSES-media.md -->
+      <video class="hero-video" poster="assets/latte-hero-poster.e22b083b.webp" width="720" height="1280" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
+        <source src="assets/latte-hero.4aa21eb1.webm" type="video/webm">
+        <source src="assets/latte-hero.982ece2e.mp4" type="video/mp4">
       </video>
       <nav class="hero-nav" aria-label="Меню">
         <a class="pill glass-dark" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hero'});openMenu()">меню</a>
@@ -1026,10 +1045,10 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   <section class="promo sec shell" id="promo" aria-labelledby="promo-h">
     <h2 id="promo-h">акции</h2>
 <!-- Акция «Курица гриль» — карточка приложения; собирает tools/seo_jsonld.py (цены — из MENU_KITCHEN), руками не править -->
-    <a class="promo-card grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 3 990 ₸ вместо 6 000 ₸ — смотреть в меню">
-      <video class="grill-video" poster="assets/grill-poster.e74142ba.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"><source src="assets/grill-closeup.701739c2.mp4" type="video/mp4"></video>
+    <a class="promo-card grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 4 500 ₸ вместо 6 000 ₸ — смотреть в меню">
+      <video class="grill-video" poster="assets/grill-poster.29bffe58.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"><source src="assets/grill-closeup.701739c2.mp4" type="video/mp4"></video>
       <span class="sticker">акция</span>
-      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Курица гриль</b><small>смотреть в меню</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">3 990 ₸</span></span></span>
+      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Курица гриль</b><small>смотреть в меню</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">4 500 ₸</span></span></span>
     </a>
 <!-- /акция -->
   </section>
@@ -1038,16 +1057,16 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 <section class="hits sec" id="hits" aria-labelledby="hits-h">
   <div class="row-head shell"><h2 id="hits-h">хиты меню</h2><a class="more" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hits'});openMenu()">всё меню ›</a></div>
   <div class="hit-row">
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Капучино','Классический кофе',this)"><span class="ph"><img src="img/menu/kapuchino-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">от 1 400 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Деревенский завтрак','Завтраки',this)"><span class="ph"><img src="img/menu/derevenskij-zavtrak-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Деревенский завтрак</span><b class="t-price">2 900 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Чай по-казахски (нават, иримшик)','Авторские чаи',this)"><span class="ph"><img src="img/menu/chaj-po-kazahski-navat-irimshik-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Чай по-казахски (нават, иримшик)</span><b class="t-price">от 1 500 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Мини-панкейки','Сладкие завтраки',this)"><span class="ph"><img src="img/menu/mini-pankejki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Мини-панкейки</span><b class="t-price">2 200 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Манго-маракуйя','Лимонады',this)"><span class="ph"><img src="img/menu/mango-marakujya-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">от 1 400 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Салат с запечённой сёмгой в соусе терияки','Салаты',this)"><span class="ph"><img src="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Салат с запечённой сёмгой в соусе терияки</span><b class="t-price">3 200 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Боул с сёмгой','Боулы',this)"><span class="ph"><img src="img/menu/boul-s-semgoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Боул с сёмгой</span><b class="t-price">3 700 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Кесадилья с курицей','Сэндвичи / Закуски',this)"><span class="ph"><img src="img/menu/kesadilya-s-kuricej-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Кесадилья с курицей</span><b class="t-price">3 000 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Пепперони','Пицца',this)"><span class="ph"><img src="img/menu/pepperoni-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Жареный рис с хрустящей курочкой','Паназия',this)"><span class="ph"><img src="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Жареный рис с хрустящей курочкой</span><b class="t-price">3 000 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Капучино','Классический кофе',this)"><span class="ph"><img src="img/menu/kapuchino-480.webp" srcset="img/menu/kapuchino.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">от 1 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Деревенский завтрак','Завтраки',this)"><span class="ph"><img src="img/menu/derevenskij-zavtrak-480.webp" srcset="img/menu/derevenskij-zavtrak.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Деревенский завтрак</span><b class="t-price">2 900 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Чай по-казахски (нават, иримшик)','Авторские чаи',this)"><span class="ph"><img src="img/menu/chaj-po-kazahski-navat-irimshik-480.webp" srcset="img/menu/chaj-po-kazahski-navat-irimshik.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Чай по-казахски (нават, иримшик)</span><b class="t-price">от 1 500 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Мини-панкейки','Сладкие завтраки',this)"><span class="ph"><img src="img/menu/mini-pankejki-480.webp" srcset="img/menu/mini-pankejki.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Мини-панкейки</span><b class="t-price">2 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Манго-маракуйя','Лимонады',this)"><span class="ph"><img src="img/menu/mango-marakujya-480.webp" srcset="img/menu/mango-marakujya.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">от 1 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Салат с запечённой сёмгой в соусе терияки','Салаты',this)"><span class="ph"><img src="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" srcset="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Салат с запечённой сёмгой в соусе терияки</span><b class="t-price">3 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Боул с сёмгой','Боулы',this)"><span class="ph"><img src="img/menu/boul-s-semgoj-480.webp" srcset="img/menu/boul-s-semgoj.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Боул с сёмгой</span><b class="t-price">3 700 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Кесадилья с курицей','Сэндвичи / Закуски',this)"><span class="ph"><img src="img/menu/kesadilya-s-kuricej-480.webp" srcset="img/menu/kesadilya-s-kuricej.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Кесадилья с курицей</span><b class="t-price">3 000 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Пепперони','Пицца',this)"><span class="ph"><img src="img/menu/pepperoni-480.webp" srcset="img/menu/pepperoni.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Жареный рис с хрустящей курочкой','Паназия',this)"><span class="ph"><img src="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" srcset="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Жареный рис с хрустящей курочкой</span><b class="t-price">3 000 ₸</b></a>
   </div>
 </section>
 <!-- /хиты -->
@@ -1194,6 +1213,8 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 </div>
 
 <div class="menu-modal" id="menu-modal" role="dialog" aria-modal="true" aria-label="Меню">
+ <!-- компьютер (≥ 1024): по бокам открытого меню — плоские цветные волны палитры приложения (CSS .mm-waves) -->
+ <svg class="mm-waves" aria-hidden="true" focusable="false" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M0 166C150 166 150 234 300 234S450 166 600 166 750 234 900 234 1050 166 1200 166 1350 234 1500 234 1650 166 1800 166V900H0Z"/><path d="M0 391C180 391 180 339 360 339S540 391 720 391 900 339 1080 339 1260 391 1440 391 1620 339 1800 339V900H0Z"/><path d="M0 448C135 448 135 492 270 492S405 448 540 448 675 492 810 492 945 448 1080 448 1215 492 1350 492 1485 448 1620 448V900H0Z"/><path d="M0 607C170 607 170 543 340 543S510 607 680 607 850 543 1020 543 1190 607 1360 607 1530 543 1700 543V900H0Z"/><path d="M0 672C150 672 150 728 300 728S450 672 600 672 750 728 900 728 1050 672 1200 672 1350 728 1500 728 1650 672 1800 672V900H0Z"/><path d="M0 839C190 839 190 791 380 791S570 839 760 839 950 791 1140 791 1330 839 1520 839 1710 791 1900 791V900H0Z"/></svg>
  <div class="mm-sheet">
   <div class="mm-head">
     <!-- шапка меню (owner 16.12: app style): «закрыть · меню · поиск», ниже «кофейни / bakery to go» и язык сегментами,
@@ -1345,7 +1366,7 @@ const MENU_KITCHEN = [
  {t:'Блюда на гриле', items:[
   {n:'Люля из говядины с салатом и питой', p:3200, m:['new']},
   {n:'Шашлычки из говядины с питой', p:4000, m:['new']},
-  {n:'Курица гриль', p:3990, old:6000, m:['new']},
+  {n:'Курица гриль', p:4500, old:6000, m:['new']},
   {n:'Рибай на кости', vol:'300 гр', p:3990, old:7200, m:['hit','wait']},
   {n:'Ти-бон стейк с молодым картофелем', vol:'300 гр', p:3990, old:7200, m:['wait']},
   {n:'Стейк лосося с молодым картофелем', vol:'250 гр', p:7200, m:['wait']},
@@ -2163,6 +2184,6 @@ const MENU_TR = {
 /* Service worker: повторные заходы из кэша (правила — в sw.js); загрузка Google Analytics после load — в общем файле assets/site.<хэш>.js */
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script src="/assets/site.aa31fbbc.js" defer></script>
+<script src="/assets/site.5094a09b.js" defer></script>
 </body>
 </html>

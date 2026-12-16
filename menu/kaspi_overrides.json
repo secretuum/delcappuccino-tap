@@ -20,5 +20,8 @@
  "_krok": "Крок Мадам — фото закреплено владельцем 13.11.2026 («чтобы не заменилось», tests/test_photo_pins.py); у Kaspi есть «Завтраки / Крок Мадам с индейкой» — заменить только по его слову",
  "Крок Мадам с копчёной индейкой": null,
  "_salam": "банка Salam — закреплена 13.11.2026 (фото из iiko, tests/test_photo_pins.py); null заранее, чтобы будущий кадр Kaspi её не сбил",
- "Salam Premium Cola can": null
+ "Salam Premium Cola can": null,
+ "_kasha": "owner 16.12.2026: the two porridge photos are swapped in the Kaspi folder — the shot with orange slices is the rice porridge with banana, the shot with banana slices is the oat porridge with peach; crossed here so a rebuild keeps them right (tests/test_photo_pins.py)",
+ "Каша овсяная с гранолой и персиком": "kaspi/Завтраки/Каша рисовая с гранолой и бананом/Каша рисовая с гранолой и бананом - 1.jpg",
+ "Каша рисовая с гранолой и бананом": "kaspi/Завтраки/Каша овсяная с гранолой и персиком/Каша овсяная с гранолой и персиком - 1.jpg"
 }

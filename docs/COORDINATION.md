@@ -31,7 +31,7 @@ Owner 16.12: redo the whole site in the style of the coffee app (kofe-app), «т
 owner). Source of the look: design system «del Cappuccino — дизайн-код приложения»
 (https://claude.ai/artifact/9ubaD9t8sCEfnGtaZ76CS2) and kofe-app `app/src/theme/` (v5 layout, store-build colours «Ұшқын»).
 Owner fixes 16.12: no coffee subscription on the site (not sold yet; the tile goes with the redesign); KMDB halal — the
-badge, not a text line. The «Курица гриль» promo (6000 → 3990 ₸) stays.
+badge, not a text line. The «Курица гриль» promo (6000 → 3990 ₸) stays; owner 16.12 later: new price 4 500 ₸, 6 000 struck out (`fixes-1612`).
 
 Flow: integration branch `redesign` (from master `2d2be3d`). Each worker branches from `origin/redesign` and opens a PR
 into `redesign`; the main terminal reviews and merges it there. `redesign` → `master` is one PR at the very end, after all
@@ -628,6 +628,12 @@ JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini
 записью после `menu_info.mix`), не имя из iiko. Блок `default` в списке пуст, поэтому блюдо без ролика не получает чужой ролик.
 v1–v12 не трогали. Охраняет `tests/test_app_media.py`: `test_v13_present_marked_ai`, `PINNED`, `ROOT_LIST`.
 
+Owner 16.12.2026 (`fixes-1612`): the two porridge photos were swapped. New byte copies under the right names:
+`v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg` (banana slices; same bytes as `kasha-risovaya-s-granoloj-i-bananom.jpg`) and
+`v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg` (orange slices; same bytes as `kasha-ovsyanaya-s-granoloj-i-persikom.jpg`).
+The list points to the `-2` files. The two old files stay on the site unused (`V13_RETIRED`; removal only with the owner's yes).
+The AI sources in `~/Загрузки/kuhnya-foto-1412/v2/` carry the same swap. Guard: `test_v13_porridge_swap`.
+
 ### Список медиа меню — `/media/app/menu-media.json` (06.11.2026)
 
 Задача M3 kofe-app («медиа приложения без iiko», «да» владельца 06.11: «пусть на сайте лежит»). Один файл-список:
@@ -682,6 +688,8 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 - С 07.12 (`media-v12-foto-0712`) — +26 позиций «только фото» из `v12/` (чаи, сезонное, десерты; ключи сверены с живым
   меню p1–p5), у каждой `"ai": true`, `dark` false; прежние 33 записи не менялись, `updated` 2026-12-07. Всего 59 позиций.
   Прежний список — `menu-media.json` до PR — для отката.
+- Since 16.12 (`fixes-1612`, owner: porridge photos swapped) — «каша овсяная с гранолой и персиком» and «каша рисовая с
+  гранолой и бананом» point to the new `v13/…-2.jpg` files (see v13 above); nothing else changed, `updated` 2026-12-16.
 
 ### Правило: медиа не перезаписывать (06.11.2026)
 
@@ -803,3 +811,4 @@ mp4/jpg под `media/app/` (сейчас 271 файл: v1, v2, v3, v4, v5, v9, 
 | 2026-12-16 | `redesign` → master — the whole site in the app style, owner «да» 16.12 («путь B — сразу на бой»): base #98, pages #99, menu #100, home #101 (rows above). Order button inactive (owner 16.12). Polish (hero text contrast, dead leftovers, kk/en hits) comes as a separate PR into master. Open owner questions: website ordering on delcappuccino.kz, WhatsApp blue or green, «Уголок потребителя» button or link, branch sheet sizes, 404 «Меню» and logo in top bars, tea/lemonade KBJU, latte poster quality | `redesign` → `master` | (this PR) | merged by the main terminal 16.12 after full tests 425/0 on the branch tip; = live deploy (Render) |
 | 2026-12-16 | `redesign-polish` — tails after the live redesign (owner 16.12: app style): hero text contrast — caption shade `.hero-cap::before` with new tokens `--shade-hero` and `--shadow-text`, measured on the poster and all video frames at 320–1280 px: caption 1.36 → 4.86, h1 1.60 → 5.27, phone section pills 3.30 → 5.32, desktop chips 2.78 → 4.74 (photo-independent guard: white text over a white pixel under the shade ≥ 4.9); dead leftovers removed (`--c-flame`, `.ovl .grill-ticker span`, `.mm-mode-btn`/`.mm-lang-btn` in tone lists, `.ib.route`, `.ib.wa`, `.disp`, sprite `#i-photo`; green `--btn-wa*` kept for the owner WhatsApp choice); hits on /kk/ and /en/ open the dish card in that language (`/#menu-<lang>/<name>[/<section>]`, `DISH_HASH`) (request 22968) | `redesign-polish` → master | #103 | accepted, merged 16.12 = live; tests 428/0 and generator checks re-run by the main terminal on 88e3d30; /kk/ raw 81,220 of 81,920 B — ~700 B left |
 | 2026-12-16 | `legal-1612` — new legal edition 16.12.2026 from kofe-app (main 286cf76, PR #488 there), copied byte for byte, all 10 sha256 checked: support hours «ежедневно 09:00–18:00 (время Астаны)» / kk / en in the offer (requisites line) and contacts (was 09:00–21:00), edition dates in all 9 files; style.css unchanged (= ffdb661). Owner confirmed every day 9–18 Astana time. Guard test_legal_html_untouched pinned to the redesign range (2d2be3d → 8424221) so later editions pass | `legal-1612` → master | (this PR) | merged by the main terminal 16.12 (owner asked for the change personally); tests 428/0; = live |
+| 2026-12-16 | `fixes-1612` — owner fixes after the live redesign (owner 16.12): (1) the two porridge photos were swapped — cross pairs in `menu/kaspi_overrides.json`, rebuilt `img/menu/kasha-*` (same paths, the SW shows the new photo on the next visit), app: new byte copies `media/app/v13/kasha-*-2.jpg` in `menu-media.json`, old two files kept unused; (2) «Курица гриль» 4 500 ₸, 6 000 struck out (menu data, promo card + aria on / /kk/ /en/, JSON-LD, text menus; rib-eye and T-bone untouched); (3) phone «меню» button waits until the hero is gone (one IntersectionObserver on `.hero` in `assets/site.<hash>.js`, class `fio` set in `<head>`, no JS — as before); (4) desktop menu (≥ 1024): flat colour waves of the app palette instead of the dim, tokens only, click on the side still closes; (5) sharper media: hero video from the app clip «латте печенье» 720×1280 (`tools/build_hero_video.py`, mp4 1.39 MB / webm 0.68 MB, poster 1080×1920), grill poster 1280×720 from the same 910×512 clip (a better grill source is needed from the owner), hits tiles with a 2x full photo. Old media files kept. Guards: test_photo_pins, test_app_media, test_prices, test_redesign(_home) TestFabAfterHero, TestMenuWaves. |

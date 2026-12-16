@@ -169,7 +169,7 @@ class TestTokensAndFonts(unittest.TestCase):
         head = self.pages['ru'].split('</head>')[0]
         pre = re.findall(r'<link rel="preload" href="([^"]+)"', head)
         # owner 16.12: app style — второй preload — постер видео hero (картинка первого экрана), шрифт — по-прежнему один
-        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic', 'latte-pour-poster'],
+        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic', 'latte-hero-poster'],
                          'one font preload (Onest cyrillic) + the hero poster')
         for p in pre:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, p)), p)
@@ -290,8 +290,9 @@ class TestIntro(unittest.TestCase):
                 srcs = set(re.findall(r'src="/?(assets/%s\.[0-9a-f]{8}\.svg)"' % name, html))
                 self.assertEqual(len(srcs), 1, '%s: %s' % (l, name))
                 self.assertLessEqual(os.path.getsize(os.path.join(ROOT, srcs.pop())), 40 * 1024)
-            body = re.sub(r'<svg class="(?:grill-fire|icons)".*?</svg>', '', html.split('</head>')[1], flags=re.S)
-            self.assertNotIn('<path', body, '%s: большие SVG не инлайним (кроме огня акции и спрайта значков кнопок)' % l)
+            # fixes-1612: + the flat waves beside the desktop menu (≤ 1 KB, colours from tokens — TestMenuWaves)
+            body = re.sub(r'<svg class="(?:grill-fire|icons|mm-waves)".*?</svg>', '', html.split('</head>')[1], flags=re.S)
+            self.assertNotIn('<path', body, '%s: большие SVG не инлайним (кроме огня акции, спрайта значков кнопок и волн меню)' % l)
 
     def test_intro_behaviour_in_node(self):
         node = find_node()
@@ -409,9 +410,10 @@ class TestPage(unittest.TestCase):
         внутри нет других элементов управления. «Курица гриль» — во всех кофейнях (11.11)"""
         hash_re = re.search(r'const MENU_HASH=/(.*?)/;', self.live['ru']).group(1)
         nb = '\u00a0'
-        labels = {'ru': 'Курица гриль за 3%s990%s₸ вместо 6%s000%s₸ — смотреть в меню' % (nb, nb, nb, nb),
-                  'kk': 'Грильдегі тауық, 3%s990%s₸ — Мәзірді қарау' % (nb, nb),
-                  'en': 'Grilled chicken: 3%s990%s₸ instead of 6%s000%s₸ — See the menu' % (nb, nb, nb, nb)}
+        # owner 16.12: grill price 4 500 (6 000 struck out)
+        labels = {'ru': 'Курица гриль за 4%s500%s₸ вместо 6%s000%s₸ — смотреть в меню' % (nb, nb, nb, nb),
+                  'kk': 'Грильдегі тауық, 4%s500%s₸ — Мәзірді қарау' % (nb, nb),
+                  'en': 'Grilled chicken: 4%s500%s₸ instead of 6%s000%s₸ — See the menu' % (nb, nb, nb, nb)}
         for l, html in self.pages.items():
             tile = re.search(r'\n *<a class="promo-card grill-promo" ([^>]*)>\n(.*?)\n *</a>\n', html, re.S)
             self.assertIsNotNone(tile, '%s: карточка «Курицы гриль» — ссылка' % l)
@@ -422,7 +424,7 @@ class TestPage(unittest.TestCase):
             self.assertIn("track('cta_grill')" if l != 'ru' else 'openGrill()', attrs['onclick'], l)
             self.assertNotRegex(body, r'<(?:a|button|input)\b|tabindex="0"', '%s: внутри ссылки нет других элементов управления' % l)
             self.assertIn('<span class="pc-cap" aria-hidden="true">', body, '%s: подпись — для глаз, диктор читает aria-label' % l)
-            self.assertRegex(body, r'<span class="grill-price"><s>6%s000%s₸</s><span class="sale">3%s990%s₸</span></span>' % (nb, nb, nb, nb), l)
+            self.assertRegex(body, r'<span class="grill-price"><s>6%s000%s₸</s><span class="sale">4%s500%s₸</span></span>' % (nb, nb, nb, nb), l)
             self.assertIn('<video class="grill-video"', body)
             self.assertIn('<span class="sticker">%s</span>' % self.i18n[l]['home']['sticker'], body, l)
         flat = lambda x: re.sub(r'(?m)^[ \t]+(?=<)', '', x)     # на /kk/ и /en/ отступов в <body> нет (seo.light) — сравниваем без них
@@ -430,7 +432,7 @@ class TestPage(unittest.TestCase):
         self.assertEqual(vid(self.pages['kk']).replace('"/assets/', '"assets/'), flat(vid(self.pages['ru'])), 'на /kk/ — то же видео, что на главной')
         html = self.pages['ru']
         # во всех кофейнях: у позиции нет only, в разметке — нет availableAtOrFrom, в текстовых меню — нет «только: …»
-        self.assertRegex(html, r"\{n:'Курица гриль', p:3990, old:6000, m:\['new'\]\}")
+        self.assertRegex(html, r"\{n:'Курица гриль', p:4500, old:6000, m:\['new'\]\}")   # owner 16.12: grill price 4 500
         ld = json.loads(re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', html, re.S).group(1))
         menu = next(n for n in ld['@graph'] if n.get('@id', '').endswith('#menu'))
         it = [i for s in menu['hasMenuSection'] for i in s['hasMenuItem'] if i['name'] == 'Курица гриль']
@@ -625,7 +627,12 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertIn(need, fab, l)
             self.assertNotRegex(fab, r'(?:^|;)(?:left|transform|--tone-)', '%s: без центровки, сдвига и своего тона' % l)
             z = int(re.search(r'z-index:(\d+)', fab).group(1))
-            others = [(sel, body) for sel, body in re.findall(r'([^{}]+)\{([^{}]*position:fixed[^{}]*)\}', css) if '.fab-menu' not in sel]
+            # .mm-waves (fixes-1612): a layer inside the menu overlay (#menu-modal, z-index 120 > «меню»); its z-index −1 counts only
+            # inside the overlay, under the sheet
+            if '.mm-waves{' in css:
+                self.assertRegex(html, r'<div class="menu-modal" id="menu-modal"[^>]*>\n(?: <!--[^\n]*-->\n)? <svg class="mm-waves"', l)
+            others = [(sel, body) for sel, body in re.findall(r'([^{}]+)\{([^{}]*position:fixed[^{}]*)\}', css)
+                      if '.fab-menu' not in sel and sel.strip() != '.mm-waves']
             self.assertTrue(others or l != 'ru', l)
             for sel, body in others:
                 self.assertGreater(int(re.search(r'z-index:(\d+)', body).group(1)), z, '%s: %s — закреплено и не поверх «меню»' % (l, sel))
@@ -1304,43 +1311,62 @@ console.log(JSON.stringify(out));
         self.assertEqual(root_vars(self.pages['ru'])['--r-md'], '20px')
 
     def test_hero_video_files_and_credits(self):
-        """видео налива кофе (владелец 1.11, Mixkit; owner 16.12: app style — теперь первый экран, а не плитка подписки): файлы
-        с хэшем, webm первым, постер маленький и в preload (картинка первого экрана), источник и лицензия Mixkit в разметке и
+        """видео первого экрана (владелец 1.11 — видео; owner 16.12: app style — первый экран; owner 16.12 «видео и картинки
+        стали слишком пережаты», fixes-1612 — вертикальный клип «латте печенье» из приложения вместо горизонтального Mixkit
+        960×654): файлы с хэшем, webm первым, постер ≤ 30 КБ и в preload (картинка первого экрана), источник в разметке и
         docs; само видео — без autoplay и preload, играет только на экране (seo.VIDEO_JS в общем файле)"""
         for l, html in self.pages.items():
             zone = re.search(r'<div class="hero-zone">(.*?)<nav class="hero-nav"', html, re.S).group(1)
-            self.assertIn('<!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License', zone, l)
+            if l == 'ru':     # /kk/ /en/ — без комментария (свой клип, лицензия не нужна; /kk/ на пределе веса)
+                self.assertIn('<!-- видео: своё, клип приложения «латте печенье» (создано ИИ); tools/build_hero_video.py; docs/LICENSES-media.md -->', zone, l)
             vid = re.search(r'<video class="hero-video" ([^>]*)>\s*<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)" type="video/mp4">\s*</video>', zone)
             self.assertIsNotNone(vid, '%s: видео во весь первый экран, webm первым' % l)
             attrs, webm, mp4 = vid.groups()
             poster = re.search(r'poster="([^"]+)"', attrs).group(1)
-            for f, rx in ((webm, r'latte-pour\.[0-9a-f]{8}\.webm$'), (mp4, r'latte-pour\.[0-9a-f]{8}\.mp4$'), (poster, r'latte-pour-poster\.[0-9a-f]{8}\.webp$')):
+            for f, rx in ((webm, r'latte-hero\.[0-9a-f]{8}\.webm$'), (mp4, r'latte-hero\.[0-9a-f]{8}\.mp4$'), (poster, r'latte-hero-poster\.[0-9a-f]{8}\.webp$')):
                 self.assertRegex(f, rx, l)
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, f.lstrip('/'))), f)
-            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'aria-hidden="true"'):
+            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'aria-hidden="true"', 'width="720" height="1280"'):
                 self.assertIn(a, attrs, l)
             self.assertNotIn('autoplay', attrs, '%s: играет только на экране — через IntersectionObserver' % l)
             self.assertIn('<link rel="preload" href="%s" as="image" fetchpriority="high">' % poster, html.split('</head>')[0], l)
-            self.assertNotRegex(html, r'<link[^>]+latte-pour\.[0-9a-f]{8}\.(?:mp4|webm)', '%s: видео не в preload' % l)
+            self.assertNotRegex(html, r'<link[^>]+latte-(?:pour|hero)\.[0-9a-f]{8}\.(?:mp4|webm)', '%s: видео не в preload' % l)
+            self.assertNotIn('latte-pour', html, '%s: старый горизонтальный клип больше не на странице (файлы остаются)' % l)
             self.assertIn(seo.site_tag(), html, l)
             self.assertNotRegex(html, r'(?i)lottie|brewing-coffee|sub-anim|sub-video', '%s: от Lottie и плитки подписки ничего не осталось' % l)
         for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4'):
             self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', f)), 1.2 * 1024 * 1024, f)
         self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', 'latte-pour-poster.eace987c.webp')), 30 * 1024, 'постер маленький')
+        # fixes-1612: vertical 720×1280, about 1.5 Mbit/s H.264 / 0.8 Mbit/s VP9; ≤ 2.5 MB each (main terminal 16.12); poster
+        # 1080×1920 — still ≤ 30 KB, like the old one; the mp4 carries the XMP mark «создано ИИ» like the app media (07.12)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import xmp_ai
+        hero = re.search(r'<video class="hero-video" poster="([^"]+)".*?<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)"', self.pages['ru'], re.S).groups()
+        for f in hero[1:]:
+            self.assertLessEqual(os.path.getsize(os.path.join(ROOT, f)), 2.5 * 1024 * 1024, f)
+        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, hero[0])), 30 * 1024, 'постер маленький')
+        with open(os.path.join(ROOT, hero[0]), 'rb') as fh:
+            head = fh.read(30)                                       # lossy webp: RIFF, «VP8 », frame header, 14-bit width/height
+        self.assertEqual(head[12:16], b'VP8 ')
+        self.assertEqual(tuple(v & 0x3FFF for v in struct.unpack('<HH', head[26:30])), (1080, 1920), 'постер 1080×1920')
+        with open(os.path.join(ROOT, hero[2]), 'rb') as fh:
+            self.assertEqual(xmp_ai.source_type(fh.read()), xmp_ai.SOURCE_TYPE, 'hero mp4: XMP «создано ИИ»')
         self.assertIn(seo.script_body(seo.VIDEO_JS), seo.site_js()[1], 'загрузчик — в общем файле assets/site.<хэш>.js')
         css = style(self.pages['ru'])
         self.assertIn('.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover', css)
-        self.assertNotIn('latte-pour.', re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1).replace('latte-pour-poster', ''))
+        self.assertNotRegex(re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1), r'latte-(?:pour|hero)\.', 'видео не в PRECACHE')
         for gone in ('assets/lottie_light.23cd2c01.js', 'assets/brewing-coffee.df6fc172.json', 'assets/brewing-coffee-poster.b7411dfe.webp',
                      'assets/brewing-coffee.2e74c5d9.json', 'assets/brewing-coffee-poster.f762aef7.webp', 'tools/lottie_brand.py'):
             self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), 'удалено: ' + gone)
         lic = read('docs/LICENSES-media.md')
         for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', 'assets/latte-pour.eaff9eed.mp4',
-                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py'):
+                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py',
+                     'media/app/v11/latte-pechenye.mp4', 'tools/build_hero_video.py') + tuple(hero):
             self.assertIn(need, lic)
-        tool = read('tools/build_sub_video.py')
-        self.assertIn('xfade', tool, 'петля без рывка')
-        self.assertIn('-an', tool.split('X264')[0] + tool, 'без звука')
+        for name in ('build_sub_video', 'build_hero_video'):
+            tool = read('tools/%s.py' % name)
+            self.assertIn('xfade', tool, '%s: петля без рывка' % name)
+            self.assertIn("'-an'", tool, '%s: без звука' % name)
 
     def test_video_loader_in_node(self):
         """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — hero и карточка акции): после load каждое видео
@@ -1492,6 +1518,108 @@ console.log(JSON.stringify(out));
         self.assertEqual(got['pill_near_saved'], 'Розыбакиева, 247/8', 'выбранная точка важнее ближайшей')
         self.assertEqual(got['menu_cafe'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты · Сервисный сбор 10% добавляется к счёту.</p>')
         self.assertEqual(got['menu_togo'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты</p>', 'bakery — без сервисного сбора')
+
+
+class TestMenuWaves(unittest.TestCase):
+    """owner 16.12 (fixes-1612): «давай туда волны цветные поставим, типа красный и кобальтовый» — on a computer (≥ 1024) the
+    sides of the open menu are flat colour waves of the app palette instead of the dim. Tokens only (no new colours), no
+    shadow, blur or gradient; an inline SVG under the sheet that clicks go through — a click on the side still closes the menu;
+    a very slow drift that never shows an edge, still under reduced motion; phones and tablets unchanged; small."""
+    TOKENS = {'--c-accent', '--fl-special', '--c-highlight', '--fl-coffee', '--fl-matcha', '--fl-kitchen'}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = read('index.html')
+        cls.svg = re.search(r'<svg class="mm-waves"[^>]*>.*?</svg>', cls.html, re.S).group(0)
+        cls.rules = []                                   # (media, selector, body)
+
+        def walk(css, media):
+            for r in seo.css_rules(css):
+                pre, body = r.split('{', 1)
+                pre = pre.strip()
+                if pre.startswith('@media'):
+                    walk(body[:-1], pre)
+                elif not pre.startswith('@'):
+                    cls.rules.append((media, pre, body[:-1]))
+        walk(css_flat(cls.html), '')
+        cls.waves = [(m, sel, b) for m, sel, b in cls.rules if 'mm-waves' in sel]
+
+    def test_markup_under_the_sheet(self):
+        self.assertEqual(self.html.count('class="mm-waves"'), 1)
+        m = re.search(r'<div class="menu-modal" id="menu-modal"[^>]*>\n(?: <!--[^\n]*-->\n)? (<svg class="mm-waves".*?</svg>)\n <div class="mm-sheet">',
+                      self.html, re.S)
+        self.assertIsNotNone(m, 'first child of #menu-modal, before the sheet')
+        self.assertIn('aria-hidden="true" focusable="false"', self.svg)
+        self.assertIn('preserveAspectRatio="none"', self.svg)
+        self.assertNotRegex(self.svg, r'fill=|style=|#[0-9a-fA-F]{3}|rgb|<(?:image|use|filter|linearGradient|radialGradient)',
+                            'colours only from CSS tokens, nothing but paths')
+        for p in ('kk/index.html', 'en/index.html'):
+            self.assertNotIn('mm-waves', read(p), '%s: no menu overlay there' % p)
+
+    def test_flat_token_colours(self):
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        self.assertIn('background:var(--c-accent)', base, 'top band — cobalt')
+        fills = {int(n): t for m, n, t in ((m, *re.fullmatch(r'\.mm-waves>:nth-child\((\d)\)', sel).groups(),
+                                              re.fullmatch(r'fill:var\((--[\w-]+)\)', b).group(1))
+                                             for m, sel, b in self.waves if 'nth-child' in sel)}
+        paths = re.findall(r'<path d="([^"]+)"/>', self.svg)
+        self.assertEqual(sorted(fills), list(range(1, len(paths) + 1)), 'every band has a token fill')
+        self.assertGreaterEqual(len(paths), 4)
+        used = set(fills.values()) | {'--c-accent'}
+        self.assertLessEqual(used, self.TOKENS, 'app palette only')
+        self.assertLessEqual({'--c-accent', '--fl-special', '--c-highlight'}, used, 'cobalt, raspberry, lemon')
+        self.assertTrue(set(fills.values()) & {'--fl-coffee', '--fl-matcha', '--fl-kitchen'})
+        self.assertLessEqual(used, set(root_vars(self.html)), 'existing tokens')
+        for m, sel, b in self.waves:
+            self.assertNotRegex(b, r'#[0-9a-fA-F]{3}|rgba?\(|gradient|shadow|blur|filter|opacity', sel)
+
+    def test_bands_never_touch(self):
+        """each band: a wave edge from x 0 past x 1600, then down to the bottom; the next band starts ≥ 40 units lower"""
+        edges = []
+        for d in re.findall(r'<path d="([^"]+)"/>', self.svg):
+            self.assertTrue(d.startswith('M0 ') and d.endswith('V900H0Z'), d)
+            nums = [int(x) for x in re.findall(r'\d+', d[:-len('V900H0Z')])]
+            pts = list(zip(nums[0::2], nums[1::2]))
+            self.assertGreaterEqual(max(x for x, _ in pts), 1600, 'the edge reaches the right side')
+            ys = [y for _, y in pts]
+            edges.append((min(ys), max(ys)))
+            self.assertLessEqual(max(ys) - min(ys), 90, 'calm: a soft wave, not a zigzag')
+        for (_, low), (high, _) in zip(edges, edges[1:]):
+            self.assertGreaterEqual(high - low, 40, 'bands stay apart')
+
+    def test_desktop_only_behind_and_click_through(self):
+        shown = [(m, sel, b) for m, sel, b in self.waves if 'display:block' in b]
+        self.assertEqual(shown, [('@media(min-width:1024px)', '.mm-waves', 'display:block')], 'only ≥ 1024; phones unchanged')
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        for need in ('display:none', 'position:fixed', 'z-index:-1', 'pointer-events:none', 'top:0', 'height:100%'):
+            self.assertIn(need, base)
+        for m, sel, b in self.rules:
+            if sel == '.mm-sheet':
+                self.assertNotIn('position', b, 'the sheet stays an in-flow block above the z-index −1 layer')
+        self.assertIn('if(e.target===modal) closeMenu();', read('tools/home.js'), 'a click on the side closes the menu')
+        self.assertIn(('@media(min-width:681px)', '.menu-modal', 'background:var(--c-scrim)'), self.rules, 'tablet: the dim as before')
+
+    def test_slow_drift_never_shows_an_edge(self):
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        left = float(re.search(r'left:(-?[\d.]+)%', base).group(1))
+        width = float(re.search(r'width:([\d.]+)%', base).group(1))
+        anim = [(m, b) for m, sel, b in self.waves if 'animation' in b]
+        self.assertEqual(len(anim), 1)
+        m, b = anim[0]
+        self.assertEqual(m, '@media(min-width:1024px) and (prefers-reduced-motion:no-preference)', 'still under reduced motion')
+        name, secs = re.fullmatch(r'animation:([\w-]+) (\d+)s ease-in-out infinite alternate', b).groups()
+        self.assertGreaterEqual(int(secs), 60, 'very slow')
+        kf = re.search(r'@keyframes %s\{(.*?\})\}' % name, css_flat(self.html)).group(1)
+        moves = [float(x) for x in re.findall(r'translateX\((-?[\d.]+)%\)', kf)]
+        self.assertTrue(moves and set(re.findall(r'([\w-]+):', re.sub(r'\([^)]*\)', '', kf))) == {'transform'})
+        for t in moves:
+            self.assertLessEqual(left + t * width / 100, 0, 'left edge covered')
+            self.assertGreaterEqual(left + width + t * width / 100, 100, 'right edge covered')
+
+    def test_small(self):
+        self.assertLessEqual(len(self.svg.encode('utf-8')), 1024, 'a small inline SVG (test_css_hidden_without_js_and_on_reduced_motion)')
+        css = '\n'.join('%s{%s}' % (sel, b) for m, sel, b in self.waves)
+        self.assertLessEqual(len(gzip.compress((self.svg + css).encode('utf-8'), 9)), 1536, '≤ 1.5 KB gzip')
 
 
 if __name__ == '__main__':

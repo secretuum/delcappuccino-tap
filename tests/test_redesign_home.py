@@ -160,12 +160,15 @@ class TestHitsShelf(Base):
             shelf = shelf.group(1)
             self.assertIn('<h2 id="hits-h">%s</h2>' % self.i18n[l]['home']['hits_h2'], shelf, l)
             self.assertRegex(shelf, r'<a class="more" href="/?#menu(?:-%s)?"[^>]*>%s ›</a>' % (l, re.escape(self.i18n[l]['home']['hits_all'])), l)
-            tiles = re.findall(r'<a class="hit" href="([^"]+)" onclick="([^"]+)"><span class="ph"><img src="([^"]+)" width="480" height="(\d+)" '
+            tiles = re.findall(r'<a class="hit" href="([^"]+)" onclick="([^"]+)"><span class="ph"><img src="([^"]+)" srcset="([^" ]+) 2x" width="480" height="(\d+)" '
                                r'loading="lazy" decoding="async" alt=""></span><span class="t-name">([^<]+)</span><b class="t-price">([^<]+)</b></a>', shelf)
             self.assertEqual(len(tiles), len(got), l)
-            for (sec, it, card), (href, click, src, h, name, price) in zip(got, tiles):
+            for (sec, it, card), (href, click, src, full, h, name, price) in zip(got, tiles):
                 self.assertEqual(src.lstrip('/'), card['img480'], l)
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, card['img480'])), card['img480'])
+                # owner 16.12 «картинки стали слишком пережаты» (fixes-1612): high-DPR screens take the full photo
+                self.assertEqual((full.lstrip('/'), full.startswith('/')), (card['img'], l != 'ru'), l)
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, card['img'])), card['img'])
                 self.assertEqual(int(h), round(480 * card['ar'][1] / card['ar'][0]), l)
                 self.assertIn('hit', it['m'])
                 self.assertIn(card, (cards.get(it['n'] + ' @ ' + sec), cards.get(it['n'])))
@@ -293,6 +296,79 @@ class TestHeroContrast(Base):
         # the section pills on the phone (white on --c-glass-dark over the shade): ≥ 3:1 even over white at the first line
         glass = tuple(x * 0.88 + 255 * 0.12 for x in under(full))
         self.assertGreaterEqual(ratio((255, 255, 255), glass), 3.0)
+
+class TestFabAfterHero(Base):
+    """owner 16.12 (fixes-1612, screenshot): on a phone the floating «меню» (bottom right, owner 11.11) lay over the intro text and
+    the KMDB badge. With JS it now waits until the whole hero — photo, KMDB badge, actions — has left the screen: one
+    IntersectionObserver on .hero (no scroll handler), class on = shown; fade + slide, at once with reduced motion. The hidden
+    state needs class fio on <html>, set in <head> only when IntersectionObserver exists, so nothing flashes on load; without JS
+    (or without IntersectionObserver) the button is there as before. The 88 px reserve under the footer stays
+    (test_redesign.test_fab_menu_right_corner)."""
+
+    def test_css_and_head_class(self):
+        for l, html in self.pages.items():
+            css = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+            mob = ''.join(re.findall(r'@media\(max-width:1023px\)\{(.*?\})\s*\}', css, re.S))
+            self.assertIn('.fab-menu{display:inline-flex}', mob, '%s: without JS the button shows on phones as before' % l)
+            hide = re.search(r'\.fio \.fab-menu:not\(\.on\)\{([^}]*)\}', mob)
+            self.assertIsNotNone(hide, '%s: hidden only under .fio and only on phones' % l)
+            for need in ('opacity:0', 'visibility:hidden', 'transform:translateY(16px)'):
+                self.assertIn(need, hide.group(1), l)
+            move = re.search(r'\.fio \.fab-menu\{transition:([^}]*)\}', mob).group(1)
+            for need in ('background-color .15s', 'opacity .3s', 'transform .3s', 'visibility .3s'):
+                self.assertIn(need, move, l)
+            reduced = ''.join(re.findall(r'@media\(prefers-reduced-motion:reduce\)\{(.*?\})\s*\}', css, re.S))
+            self.assertIn('.fio .fab-menu{transition:none}', reduced, '%s: reduced motion — at once' % l)
+            base = re.search(r'(?:^|\})\s*\.fab-menu\{([^}]*)\}', css).group(1)
+            self.assertNotRegex(base, r'opacity|visibility', '%s: no hiding outside .fio' % l)
+            self.assertNotRegex(html, r'class="fab-menu[^"]', '%s: markup unchanged (no state class)' % l)
+            head = html.split('</head>')[0]
+            self.assertEqual(head.count(seo.FIO_JS), 1, l)
+            self.assertLess(head.index(seo.FIO_JS), head.index('<style>'), '%s: class before first paint' % l)
+            self.assertEqual(seo.FIO_JS, "<script>'IntersectionObserver'in window&&document.documentElement.classList.add('fio')</script>")
+            hero = re.search(r'<section class="hero">(.*?)</section>', html, re.S).group(1)
+            for part in ('class="hero-zone"', '<img class="halal"', 'class="actions"'):
+                self.assertIn(part, hero, '%s: %s is inside the observed .hero — the button cannot cover it' % (l, part))
+
+    def test_one_observer_in_shared_code(self):
+        js = seo.script_body(seo.FAB_JS)
+        self.assertIn(js, seo.site_js()[1], 'in assets/site.<hash>.js (/, /kk/, /en/)')
+        self.assertNotRegex(js, r'scroll|requestAnimationFrame|setInterval', 'no scroll handler')
+        self.assertEqual(js.count('new IntersectionObserver('), 1)
+        self.assertIn(".observe(h)", js)
+        self.assertIn("querySelector('.hero')", js)
+
+    def test_behaviour_in_node(self):
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        harness = r"""
+const vm = require('vm'); const js = %s; const out = {};
+function run(io, hero) {
+  const cls = new Set(), seen = []; let cb = null;
+  const fab = { classList: { add: c => cls.add(c), toggle: (c, on) => on ? cls.add(c) : cls.delete(c) } };
+  const ctx = { document: { querySelector: s => s === '.fab-menu' ? fab : (s === '.hero' ? hero : null) } };
+  if (io) ctx.IntersectionObserver = function (f) { cb = f; this.observe = el => seen.push(el); };
+  ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
+  const states = [cls.has('on')];
+  if (cb) for (const v of [true, false, true, false]) { cb([{ isIntersecting: v }]); states.push(cls.has('on')); }
+  return { states, observed: seen.length, sameHero: seen[0] === hero };
+}
+out.io = run(true, { id: 'hero' }); out.noIo = run(false, { id: 'hero' }); out.noHero = run(true, null);
+console.log(JSON.stringify(out));
+""" % json.dumps(seo.script_body(seo.FAB_JS))
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, 'fab.js')
+            with open(f, 'w', encoding='utf-8') as fh:
+                fh.write(harness)
+            r = subprocess.run([node, f], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        got = json.loads(r.stdout.strip().splitlines()[-1])
+        # hero on screen → hidden; scrolled past → shown; back up → hidden again
+        self.assertEqual(got['io'], {'states': [False, False, True, False, True], 'observed': 1, 'sameHero': True})
+        self.assertEqual(got['noIo']['states'], [False], 'no IntersectionObserver — no class fio either, the button shows')
+        self.assertEqual(got['noHero']['states'], [True], 'no hero — shown at once')
+
 
 class TestBranchCards(Base):
     def test_card_structure(self):

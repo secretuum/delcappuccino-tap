@@ -10,7 +10,8 @@ from test_perf import as_run  # noqa: E402  главная с кодом из as
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, 'index.html')
 
-GRILL_SALE = {'Курица гриль': (3990, 6000), 'Рибай на кости': (3990, 7200),
+# owner 16.12: grill price 4 500 — «Курица гриль» 4500 instead of 6000; «Рибай на кости» and «Ти-бон» stay 3990
+GRILL_SALE = {'Курица гриль': (4500, 6000), 'Рибай на кости': (3990, 7200),
               'Ти-бон стейк с молодым картофелем': (3990, 7200)}
 
 
