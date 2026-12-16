@@ -187,7 +187,7 @@ class TestAnalytics(unittest.TestCase):
         handlers = [H.unescape(x) for x in re.findall(r'\son(?:click|toggle)="([^"]*)"', page)]
         pick = lambda sub: next(x for x in handlers if sub in x)
         actions = {   # действие посетителя → ровно одна цель
-            'hero_menu': ([pick("track('cta_menu');openMenu()")], ['menu_open']),
+            'hero_menu': ([pick("track('cta_menu',{src:'hero'});openMenu()")], ['menu_open']),   # owner 16.12: app style — чипы на фото hero
             'nav_menu': ([pick("track('cta_menu',{src:'nav'})")], ['menu_open']),
             'hbar_menu': ([pick("track('cta_menu',{src:'hbar_m'})")], ['menu_open']),
             'card_menu': ([pick("track('loc_menu'")], ['menu_open']),
@@ -200,7 +200,7 @@ class TestAnalytics(unittest.TestCase):
             'card_wa': ([pick("track('loc_wa'")], ['whatsapp']),
             'card_call': ([pick("track('loc_call'")], ['call']),
             'card_route': ([pick("track('loc_route'")], ['route']),
-            'order': ([pick("track('cta_order')")], ['order_app']),
+            # «Заказать в приложении» неактивна до приложения для iPhone (owner 16.12) — цели order_app на главной нет
             'instagram': ([pick("track('cta_instagram',{net:'instagram'})")], ['instagram']),   # соцсети значками, параметр net
             'lang_kk': ([pick("track('lang_switch',{lang:'kk'})")], ['lang_switch']),
             'faq': ([pick("if(this.open)track('faq_open'")], ['faq_open']),
@@ -234,15 +234,19 @@ class TestAnalytics(unittest.TestCase):
             page = self.pages[p]
             for ev in ('loc_call', 'loc_route', 'loc_wa'):
                 self.assertEqual(page.count("track('%s'" % ev), n, '%s: %s на каждой точке' % (p, ev))
-            for ev in ('cta_book', 'cta_order', 'cta_menu', 'cta_instagram', 'cta_ugolok', 'loc_menu'):   # cta_wa_contact убран 31.10
+            for ev in ('cta_book', 'cta_menu', 'cta_instagram', 'cta_ugolok', 'loc_menu'):   # cta_wa_contact убран 31.10
                 self.assertIn("track('%s'" % ev, page, p)
-            self.assertEqual(page.count("track('lang_switch'"), 2, '%s: два других языка; у текущего события нет' % p)
+            # owner 16.12: inactive until the iPhone app — на главных кнопка заказа без события
+            self.assertNotIn("track('cta_order'", page, p)
+            # owner 16.12: app style — язык в трёх местах: список в шапке (телефон), сегменты в шапке (компьютер) и в подвале
+            self.assertEqual(page.count("track('lang_switch'"), 6, '%s: по два других языка; у текущего события нет' % p)
             self.assertEqual(page.count("track('faq_open'"), faq_n, '%s: раскрытие каждого вопроса' % p)
         for p in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
             for ev in ('cta_menu', 'cta_order', 'cta_instagram'):
                 self.assertIn("track('%s'" % ev, self.pages[p], p)
         main = self.pages['index.html']
-        self.assertEqual(main.count("track('lang_switch'"), 2, 'переключатель в шапке главной: ҚАЗ и ENG')
+        self.assertEqual(main.count("track('lang_switch'"), 6, 'ҚАЗ и ENG: список и сегменты в шапке, сегменты в подвале (owner 16.12: app style)')
+        self.assertNotIn("track('cta_order'", main, 'кнопка заказа неактивна до приложения для iPhone (owner 16.12)')
         for page in (main, self.pages['kk/index.html'], self.pages['en/index.html']):
             self.assertNotRegex(page, r'aria-current="page"[^>]*onclick', 'клик по текущему языку — не цель')
         self.assertIn('class="dist ym-hide-content"', main, 'вебвизор не пишет расстояния до точек (по ним видно, где посетитель)')

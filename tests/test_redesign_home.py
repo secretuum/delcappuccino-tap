@@ -1,0 +1,296 @@
+"""Главные /, /kk/, /en/ в виде приложения del Cappuccino (owner 16.12: app style; макеты Main / Branches / Desktop, одобрены
+с правками: подписки нет — «кофейную подписку не продаем еще», значок КМДБ — картинкой, «Заказать в приложении» — неактивна,
+пока приложение только для Android).
+Стражи: подписки нет; значок КМДБ — картинка с alt; карточка «Курица гриль»; полка «хиты меню» — из данных меню и
+menu/cards.json; карточка точки; нижний лист выбора филиала; кнопка заказа — неактивная, без ссылки и события.
+Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
+import html as H, json, os, re, subprocess, sys, tempfile, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import seo_jsonld as seo  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_perf import as_run, find_node  # noqa: E402
+
+PAGES = {'ru': 'index.html', 'kk': 'kk/index.html', 'en': 'en/index.html'}
+NB = ' '
+
+
+def read(p):
+    with open(os.path.join(ROOT, p), encoding='utf-8') as f:
+        return f.read()
+
+
+def body(html):
+    return html.split('</head>', 1)[1]
+
+
+def css_rule(html, sel):
+    """тело первого правила вне @media (правило с новой строки)"""
+    m = re.search(r'\n' + re.escape(sel) + r'\{([^}]*)\}', re.sub(r'/\*.*?\*/', '', html, flags=re.S))
+    return m.group(1) if m else None
+
+
+class Base(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pages = {l: read(p) for l, p in PAGES.items()}
+        cls.i18n = seo.i18n()
+
+
+class TestNoSubscription(Base):
+    def test_no_subscription_anywhere_on_home_pages(self):
+        """владелец 16.12: «кофейную подписку не продаем еще» — ни плитки, ни текста, ни видео-загрузчика подписки; ссылок
+        на сторы нет; скрипт сборки ролика и сами файлы остаются (ролик налива кофе — теперь в hero)"""
+        for l, html in self.pages.items():
+            self.assertNotRegex(html, r'sub-tile|sub-video|class="sub"|<!-- подписка', l)
+            self.assertNotRegex(body(html), r'(?i)подписк|жазылым|subscription|30 чашек|coffee every day', '%s: о подписке ни слова' % l)
+            self.assertNotRegex(html, r'apps\.apple\.com|itunes\.apple|play\.google\.com', '%s: ссылок на сторы нет' % l)
+        for l in PAGES:
+            self.assertNotIn('sub', self.i18n[l], '%s: строк подписки в tools/pages_i18n.json нет' % l)
+        self.assertFalse(hasattr(seo, 'SUB_JS') or hasattr(seo, 'SUB_VIDEO') or hasattr(seo, 'APP_LINKS'))
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, 'tools', 'build_sub_video.py')))
+        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4', 'latte-pour-poster.eace987c.webp'):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, 'assets', f)), f)
+        self.assertNotIn('`sub.', read('menu/kk_review.md'))
+
+
+class TestHalalBadge(Base):
+    def test_kmdb_badge_is_an_image_with_alt(self):
+        """владелец 16.12: «значок надо показывать, а не писать текст» — картинка КМДБ Halal 64 px (компьютер 72) рядом с
+        текстом под фото, alt на языке страницы; текстовой плашки «сертифицировано» больше нет"""
+        alts = {'ru': 'КМДБ Halal — продукция сертифицирована', 'kk': self.i18n['kk']['page']['halal_alt'], 'en': self.i18n['en']['page']['halal_alt']}
+        for l, html in self.pages.items():
+            intro = re.search(r'<div class="hero-intro">(.*?)</div>', html, re.S).group(1)
+            img = re.findall(r'<img class="halal" ([^>]*)>', intro)
+            self.assertEqual(len(img), 1, l)
+            a = dict(re.findall(r'([\w-]+)="([^"]*)"', img[0]))
+            self.assertEqual(a['alt'], alts[l], l)
+            self.assertRegex(a['src'], r'^/?assets/halal-104\.webp$', l)
+            self.assertEqual((a['width'], a['height']), ('104', '104'), l)
+            self.assertIn('156w', a['srcset'], l)
+            for f in re.findall(r'(\S+) \d+w', a['srcset']):
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, f.lstrip('/'))), f)
+            self.assertNotIn('hero-badge', html, l)
+        self.assertRegex(self.i18n['kk']['page']['halal_alt'], r'^ҚМДБ Halal — ')
+        self.assertRegex(self.i18n['en']['page']['halal_alt'], r'^KMDB Halal — ')
+        css = self.pages['ru']
+        self.assertIn('.halal{flex:none;width:64px;height:64px;', css)
+        self.assertIn('.halal{width:72px;height:72px}', css)
+
+
+class TestOrderButton(Base):
+    def test_order_inactive_everywhere(self):
+        """владелец 16.12: «кнопку заказать в приложении надо … сделать неактивной, так как у нас приложение только андроид»:
+        каждая «Заказать в приложении» на /, /kk/, /en/ — одна общая форма: <button disabled> «… скоро», не ссылка, без href и
+        без track('cta_order'); включается одной константой seo.ORDER_ON (до приложения для iPhone)"""
+        self.assertIs(seo.ORDER_ON, False)
+        for l, html in self.pages.items():
+            d = self.i18n[l]['home']
+            want = '<button type="button" class="btn secondary" disabled>%s <small>%s</small></button>' % (d['order'], d['soon'])
+            self.assertEqual(seo.order_btn(l), want, l)
+            self.assertEqual(body(html).count(d['order']), 2, '%s: в шапке компьютера и под фото' % l)
+            self.assertEqual(body(html).count(want), 2, l)
+            self.assertNotIn("track('cta_order'", html, l)
+            self.assertNotRegex(html, r'<a\b[^>]*>\s*%s' % re.escape(d['order']), '%s: не ссылка' % l)
+            header = re.search(r'<header>(.*?)</header>', html, re.S).group(1)
+            self.assertIn(want, header, l)
+            actions = re.search(r'<div class="actions">(.*?)</div>', html, re.S).group(1)
+            btns = re.findall(r'<(?:a|button)\b[^>]*>.*?</(?:a|button)>', actions)
+            self.assertEqual(len(btns), 3, l)
+            self.assertRegex(btns[0], r'^<(?:a|button) class="btn"[^>]*track\(\'cta_book\'', '%s: главная кнопка — бронь столика' % l)
+            self.assertRegex(btns[1], r'^<(?:a|button) class="btn secondary"[^>]*track\(\'cta_route\'', '%s: потом маршрут' % l)
+            self.assertEqual(btns[2], want, '%s: неактивная — последней' % l)
+        self.assertEqual((self.i18n['ru']['home']['order'], self.i18n['ru']['home']['soon']), ('Заказать в приложении', 'скоро'))
+        self.assertIn('owner 16.12: inactive until the iPhone app', read('tools/seo_jsonld.py'))
+        self.assertIn('.btn:disabled{--tone-bg:var(--c-disabled);--tone-p:var(--c-disabled);color:var(--c-muted);cursor:default}', self.pages['ru'])
+
+    def test_switch_on_makes_a_link(self):
+        """ORDER_ON = True — та же кнопка становится ссылкой на приложение с событием cta_order (проверка переключателя)"""
+        seo.ORDER_ON = True
+        try:
+            on = seo.order_btn('ru')
+        finally:
+            seo.ORDER_ON = False
+        self.assertRegex(on, r'^<a class="btn secondary" href="https://[^"]+" target="_blank" rel="noopener" onclick="track\(\'cta_order\'\)">Заказать в приложении</a>$')
+
+
+class TestGrillCard(Base):
+    def test_one_grill_card_with_menu_prices(self):
+        """«акции» — одна карточка «Курица гриль»: видео (без автозапуска) с постером, лимонная наклейка, название, старая
+        цена зачёркнута, новая — в лимонной пилюле; цены — из MENU_KITCHEN (старая — поле old); JSON-LD-предложение осталось"""
+        html = self.pages['ru']
+        item = re.search(r"\{n:'Курица гриль', p:(\d+), old:(\d+)", html)
+        new, old = (('{:,}'.format(int(x)).replace(',', NB) + NB + '₸') for x in item.groups())
+        for l, page in self.pages.items():
+            promo = re.search(r'<section class="promo sec shell" id="promo"[^>]*>(.*?)</section>', page, re.S).group(1)
+            cards = re.findall(r'<a class="promo-card grill-promo" [^>]*>.*?</a>', promo, re.S)
+            self.assertEqual(len(cards), 1, l)
+            c = cards[0]
+            self.assertIn('<span class="sticker">%s</span>' % self.i18n[l]['home']['sticker'], c, l)
+            self.assertIn('<span class="grill-price"><s>%s</s><span class="sale">%s</span></span>' % (old, new), c, l)
+            self.assertRegex(c, r'<video class="grill-video" poster="/?assets/grill-poster\.[0-9a-f]{8}\.webp" width="910" height="512" muted loop playsinline preload="none"', l)
+            self.assertNotIn('autoplay', c)
+            self.assertIn('<b class="t-big">%s</b>' % seo.tr_dict(html, l)[seo.GRILL] if l != 'ru' else '<b class="t-big">Курица гриль</b>', c, l)
+        ld = json.loads(re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', html, re.S).group(1))
+        self.assertIn('Курица гриль', json.dumps(ld, ensure_ascii=False), 'предложение «Курицы гриль» в JSON-LD')
+        self.assertIn('position:relative;display:block;height:240px;', css_rule(html, '.promo-card'))
+        self.assertIn('border-radius:var(--r-lg)', css_rule(html, '.promo-card'))
+        self.assertIn('background:var(--c-highlight);color:var(--c-on-highlight)', css_rule(html, '.sticker'), 'текст наклейки — --c-on-highlight')
+
+
+class TestHitsShelf(Base):
+    def test_hits_from_menu_data_and_cards(self):
+        """«хиты меню»: позиции с пометкой hit, у которых есть фото в menu/cards.json (img480), по одной на раздел, бар /
+        кухня / десерты вперемешку, не больше seo.HITS_MAX; цена — из меню («от» у нескольких объёмов); нажатие на главной —
+        карточка блюда в меню (openDish), на /kk/ и /en/ — меню главной на своём языке; справа «всё меню ›»"""
+        html = self.pages['ru']
+        with open(os.path.join(ROOT, 'menu', 'cards.json'), encoding='utf-8') as f:
+            cards = json.load(f)
+        got = seo.hits(html)
+        self.assertTrue(3 <= len(got) <= seo.HITS_MAX, len(got))
+        secs = [s for s, _, _ in got]
+        self.assertEqual(len(secs), len(set(secs)), 'по одной позиции на раздел')
+        for l, page in self.pages.items():
+            shelf = re.search(r'<section class="hits sec" id="hits" aria-labelledby="hits-h">(.*?)</section>', page, re.S)
+            self.assertIsNotNone(shelf, l)
+            shelf = shelf.group(1)
+            self.assertIn('<h2 id="hits-h">%s</h2>' % self.i18n[l]['home']['hits_h2'], shelf, l)
+            self.assertRegex(shelf, r'<a class="more" href="/?#menu(?:-%s)?"[^>]*>%s ›</a>' % (l, re.escape(self.i18n[l]['home']['hits_all'])), l)
+            tiles = re.findall(r'<a class="hit" href="([^"]+)" onclick="([^"]+)"><span class="ph"><img src="([^"]+)" width="480" height="(\d+)" '
+                               r'loading="lazy" decoding="async" alt=""></span><span class="t-name">([^<]+)</span><b class="t-price">([^<]+)</b></a>', shelf)
+            self.assertEqual(len(tiles), len(got), l)
+            for (sec, it, card), (href, click, src, h, name, price) in zip(got, tiles):
+                self.assertEqual(src.lstrip('/'), card['img480'], l)
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, card['img480'])), card['img480'])
+                self.assertEqual(int(h), round(480 * card['ar'][1] / card['ar'][0]), l)
+                self.assertIn('hit', it['m'])
+                self.assertIn(card, (cards.get(it['n'] + ' @ ' + sec), cards.get(it['n'])))
+                ps = str(it['p']).split('/')
+                want = '{:,}'.format(int(ps[0])).replace(',', NB) + NB + '₸'
+                self.assertEqual(price, self.i18n[l]['home']['from'].format(p=want) if len(ps) > 1 else want, l)
+                if l == 'ru':
+                    self.assertEqual(name, it['n'])
+                    self.assertEqual(click, "event.preventDefault();track('cta_menu',{src:'hit'});openDish('%s','%s',this)" % (seo.js_attr(it['n']), seo.js_attr(sec)))
+                else:
+                    self.assertEqual(H.unescape(name), seo.tr_dict(html, l)[it['n']], l)
+                    self.assertEqual((href, click), ('/#menu-%s' % l, "track('cta_menu',{src:'hit'})"), l)
+        css = re.sub(r'/\*.*?\*/', '', html)
+        self.assertIn('.hit-row{display:flex;gap:var(--s-12);overflow-x:auto;scroll-snap-type:x mandatory', css, 'телефон — полка с прокруткой')
+        self.assertIn('grid-template-columns:repeat(5,minmax(0,1fr))', re.search(r'@media\(min-width:1024px\)\{.*?\.hit-row\{([^}]*)\}', css, re.S).group(1),
+                      'компьютер — 5 колонок')
+
+    def test_open_dish_is_wired(self):
+        """openDish(название, раздел, плитка) — в коде главной: меню, загрузка карточек, карточка блюда (тот же путь, что
+        у тестов меню); заглушка раннего нажатия есть"""
+        home = seo.home_js()[1]
+        self.assertIn('\nfunction openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }', home)
+        self.assertRegex(self.pages['ru'], r"\[(?:'\w+',)*'openDish'(?:,'\w+')*\]\.forEach\(function\(n\)\{w\[n\]=function")
+
+
+class TestBranchCards(Base):
+    def test_card_structure(self):
+        """карточка точки: белая (радиус 20, без рамки) на полосе surface; название и часы пилюлей (accent-soft, текст
+        accent-dk), адрес, удобства; кнопки позвонить · WhatsApp · маршрут (события loc_*), у bakery — «Меню»; ближайшая —
+        первой, с кольцом акцента и «ближайшая к вам» (tools/near.js, текст — в разметке на языке страницы); компьютер — 3 колонки"""
+        for l, html in self.pages.items():
+            loc = re.search(r'<section class="locations sec" id="locations">(.*?)</section>', html, re.S).group(1)
+            self.assertIn('<p class="near-tag" hidden>%s</p>' % self.i18n[l]['home']['near'], loc, l)
+            cards = re.findall(r'<div class="loc-card">\n *<div class="lc-head"><small>[^<]+</small><span class="lc-hrs">[^<]+</span></div>\n *<h3>[^<]+</h3>'
+                               r'.*?<div class="loc-links">(.*?)</div>', loc, re.S)
+            self.assertEqual(len(cards), 5, l)
+            for links in cards:
+                evs = re.findall(r"track\('(loc_\w+)'", links)
+                self.assertEqual(evs[:3], ['loc_call', 'loc_wa', 'loc_route'], l)
+        css = re.sub(r'/\*.*?\*/', '', self.pages['ru'])
+        rule = lambda sel: css_rule(self.pages['ru'], sel)
+        self.assertIn('border-radius:var(--r-md);background:var(--c-bg)', rule('.loc-card'))
+        self.assertIn('outline:2px solid var(--c-accent)', rule('.loc-card.near'))
+        self.assertIn('background:var(--c-accent-soft);color:var(--c-accent-dk)', rule('.lc-hrs'))
+        self.assertIn('.loc-grid{grid-template-columns:repeat(3,minmax(0,1fr))', css)
+        near = read('tools/near.js')
+        self.assertIn("near.c.className += ' near';", near)
+        self.assertIn("d.querySelector('.near-tag')", near)
+        self.assertIn('window.dcPick', near)
+
+
+SHEET_HARNESS = r"""
+const fs = require('fs'), vm = require('vm');
+const { html } = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const els = {};
+const el = id => ({ id, innerHTML: '', textContent: '', style: { setProperty() {}, removeProperty() {} }, dataset: {}, scrollTop: 0,
+  classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, addEventListener() {}, removeEventListener() {},
+  appendChild(x) { return x; }, insertAdjacentHTML() {}, contains() { return false; }, getAttribute() { return null; }, scrollIntoView() {},
+  querySelector() { return el('q'); }, querySelectorAll() { return []; }, getBoundingClientRect() { return { top: 0, bottom: 0 }; },
+  scrollTo() {}, setAttribute() {}, removeAttribute() {}, focus() {}, closest() { return null; } });
+const document = { getElementById: id => els[id] || (els[id] = el(id)), querySelector: () => el('q'), querySelectorAll: () => [],
+  addEventListener() {}, createElement: () => el('x'), body: el('body'), documentElement: el('html'), head: el('head'), activeElement: null };
+const ctx = { document, console, setTimeout: () => 0, clearTimeout() {}, requestAnimationFrame: () => 0, requestIdleCallback: () => 0,
+  matchMedia: () => ({ matches: true, addEventListener() {}, addListener() {} }), IntersectionObserver: function () { return { observe() {} }; },
+  fetch: () => new Promise(() => {}), localStorage: { getItem: () => null, setItem() {} }, navigator: {},
+  location: { hash: '', pathname: '/', search: '' }, history: { replaceState() {} }, addEventListener() {}, scrollTo() {} };
+ctx.window = ctx; vm.createContext(ctx);
+scripts.forEach(s => vm.runInContext(s, ctx));
+const out = {};
+for (const intent of ['book', 'route']) {
+  vm.runInContext("openModal('" + intent + "')", ctx);
+  out[intent] = els['branch-list'].innerHTML;
+}
+// выбор строки: кольцо и галочка переходят на неё, aria-expanded — следом
+const rows = [0, 1].map(i => { const cls = new Set(i ? [] : ['on']), attrs = {};
+  const btn = { setAttribute: (k, v) => { attrs[k] = String(v); } };
+  const r = { classList: { toggle: (c, on) => on ? cls.add(c) : cls.delete(c) }, firstElementChild: btn, _cls: cls, _a: attrs };
+  btn.parentNode = r; return r; });
+els['branch-list'].querySelectorAll = s => s === '.branch-row' ? rows : [];
+els['branch-list'].onclick({ target: { closest: s => s === '.br-pick' ? rows[1].firstElementChild : null } });
+out.pick = rows.map(r => [r._cls.has('on'), r._a['aria-expanded']]);
+console.log(JSON.stringify(out));
+"""
+
+
+class TestSheet(Base):
+    def test_sheet_css(self):
+        """нижний лист как в приложении: светлое стекло, верх 40 (на ≥ 640 — окно по центру), строки белые 18, выбранная —
+        кольцо акцента и галочка; крестик — белый круг; без JS листа нет (его открывают кнопки кода)"""
+        css = re.sub(r'/\*.*?\*/', '', self.pages['ru'])
+        rule = lambda sel: css_rule(self.pages['ru'], sel)
+        self.assertIn('border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--c-glass-plain)', rule('.sheet'))
+        self.assertEqual(re.search(r'--r-sheet:\s*(\d+px)', css).group(1), '40px')
+        self.assertIn('border-radius:18px;background:var(--c-bg)', rule('.branch-row'))
+        self.assertIn('outline:2px solid var(--c-accent)', rule('.branch-row.on'))
+        self.assertIn('background:var(--c-accent)', rule('.on .br-dot'))
+        self.assertIn('.on .br-acts{display:grid}', css)
+        self.assertIn('<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-h"', self.pages['ru'])
+
+    def test_sheet_rows_in_node(self):
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        with tempfile.TemporaryDirectory() as d:
+            h, data = os.path.join(d, 'h.js'), os.path.join(d, 'data.json')
+            with open(h, 'w', encoding='utf-8') as f:
+                f.write(SHEET_HARNESS)
+            with open(data, 'w', encoding='utf-8') as f:
+                json.dump({'html': as_run(self.pages['ru'])}, f)
+            r = subprocess.run([node, h, data], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        got = json.loads(r.stdout)
+        n = len(re.findall(r"\{n:'\d+ · ", re.search(r'const BRANCHES = \[(.*?)\n\];', self.pages['ru'], re.S).group(1)))
+        for intent, first in (('book', 'modal_wa'), ('route', 'modal_route')):
+            rows = re.findall(r'<div class="branch-row( on)?">\s*<button class="br-pick" type="button" aria-expanded="(\w+)">(.*?)</button>\s*'
+                              r'<div class="br-acts">(.*?)</div>\s*</div>', got[intent], re.S)
+            self.assertEqual(len(rows), n, intent)
+            self.assertEqual([(on, ex) for on, ex, _, _ in rows], [(' on', 'true')] + [('', 'false')] * (n - 1), '%s: выбрана первая' % intent)
+            for _, _, pick, acts in rows:
+                self.assertRegex(pick, r'<span class="bn"><b>[^<\d][^<]*</b><small>[^<]+ · [^<]+</small></span><span class="br-dot" aria-hidden="true"></span>$')
+                evs = re.findall(r"track\('(modal_\w+)'", acts)
+                self.assertEqual(evs[0], first, '%s: главное действие во всю ширину' % intent)
+                self.assertEqual(sorted(evs[:3]), ['modal_call', 'modal_route', 'modal_wa'], intent)
+                self.assertRegex(acts, r'^<a class="btn small(?: wa)?" ', 'первая — акцентная')
+            self.assertEqual(sum('modal_menu' in a for _, _, _, a in rows), 1, 'у bakery — «Меню»')
+        self.assertEqual(got['pick'], [[False, 'false'], [True, 'true']], 'нажатие переносит выбор на строку')
+
+
+if __name__ == '__main__':
+    unittest.main()

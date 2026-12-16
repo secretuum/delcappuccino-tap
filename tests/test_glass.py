@@ -210,9 +210,15 @@ class TestFlatButtons(unittest.TestCase):
 
     def test_button_tones(self):
         css = self.css['ru']
+        ON_PHOTO = ('.pill-point', '.lang-dd summary', '.sheet .x')   # owner 16.12: app style — на телефоне поверх фото hero: светлое стекло
+        self.assertEqual(tone_of(css, '.sheet .x'), 'runner', 'крестик нижнего листа — белый круг на стекле (owner 16.12: app style)')
         for t, sels in TONES.items():
             for sel in sels:
-                self.assertEqual(tone_of(css, sel), t, sel)
+                if sel not in ON_PHOTO:
+                    self.assertEqual(tone_of(css, sel), t, sel)
+        for c in [css] + [self.css[l] for l in ('kk', 'en')]:
+            self.assertIn(('@media(max-width:1023px)', '.pill-point,.lang-dd summary', '--tone-bg:var(--btn-glass);--tone-p:var(--btn-glass-p)'), rules(c),
+                             'пилюля точки и язык на фото — стекло; на компьютере (белая шапка) — светлый тон из общего правила')
         for sel in ('.btn', '.fab-menu'):
             self.assertIsNone(tone_of(css, sel), '%s — акцент по умолчанию (тон слоя)' % sel)
         self.assertEqual(rule(css, ','.join(TONES['light'])), LIGHT)
@@ -223,7 +229,7 @@ class TestFlatButtons(unittest.TestCase):
         # «!» у позиций меню лежит на подложке раздела (surface) — светлая заливка с ней сливается: тонкий контур, как до стекла
         self.assertIn('border:1.3px solid var(--c-accent)', rule(css, '.mm-only'))
         for l in ('kk', 'en'):
-            for sel, t in (('.btn.secondary', 'light'), ('.ib', 'light'), ('.pill-point', 'light'), ('.lang-dd summary', 'light'),
+            for sel, t in (('.btn.secondary', 'light'), ('.ib', 'light'),
                            ('.ib.route', 'accent'), ('.ib.wa', 'wa'), ('.btn.highlight', 'highlight'), ('.btn.ghost', 'ghost')):
                 self.assertEqual(tone_of(self.css[l], sel), t, '%s %s' % (l, sel))
             self.assertNotRegex(self.css[l], r'\.mm-|\.sheet', l)
@@ -336,7 +342,8 @@ class TestChips(unittest.TestCase):
         self.assertNotRegex(re.search(r'\.mm-mode-btn\{[^}]*\}', mob).group(0), r'overflow:hidden', 'обрезка срезала бы касание')
 
     def test_pill_point_size_untouched(self):
-        self.assertIn('min-height:var(--h-touch);padding:0 var(--s-16)', rule(self.css, '.pill-point'))
+        # owner 16.12: app style — пилюля точки как в приложении: 44 px (--h-btn-sm), слева лимонный кружок с булавкой
+        self.assertIn('min-height:var(--h-btn-sm);padding:0 var(--s-12) 0 var(--s-8)', rule(self.css, '.pill-point'))
 
     def test_text_menus_chips(self):
         for p in TEXT_MENUS:

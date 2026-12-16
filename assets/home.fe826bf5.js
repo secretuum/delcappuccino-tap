@@ -1,6 +1,6 @@
 /* Код главной. Собран tools/seo_jsonld.py из tools/home.js, руками не править */
 /* Код главной (tap.delcappuccino.kz/): окно выбора филиала, меню-оверлей (вкладки, разделы, поиск, языки), карточка блюда,
-   «Курица гриль», глубокие ссылки /#menu…, видео плитки «Курицы гриль».
+   «Курица гриль», хиты меню (openDish), глубокие ссылки /#menu…. Видео hero и акции — в общем файле assets/site.<хэш>.js.
    Данные — BRANCHES, MENU_*, TOGO_*, MK, LEGEND, MENU_UI, MENU_TR — остаются в index.html, во встроенном <script> прямо перед
    тегом этого файла: их правят там (точки, меню из Excel), их же читают tools/seo_jsonld.py и menu/*.py.
    Исходник общего файла assets/home.<хэш>.js (вынесен 11.11.2026: запас веса главной без подъёма пределов
@@ -9,7 +9,7 @@
    оболочку при установке (tools/sw_version.py вписывает имя в PRECACHE) — меню офлайн работает, как раньше.
    Собранный файл руками не править: правка здесь → python3 tools/seo_jsonld.py → python3 tools/sw_version.py.
    defer: файл выполняется после разбора страницы, до DOMContentLoaded — вся разметка уже есть. До этого кнопки с onclick
-   (goHome, openModal, openMenu, openGrill) — заглушки из index.html (перед <header>): вызов ждёт в window.dcQ, в конце
+   (goHome, openModal, openMenu, openGrill, openDish) — заглушки из index.html (перед <header>): вызов ждёт в window.dcQ, в конце
    файла повторяется последний — и поверх меню, открытого по #menu в адресе (клик важнее метки); не повторяется только
    уже исполненное: openMenu при открытом меню, openModal при открытом окне. */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
@@ -24,7 +24,7 @@ function gone(el,done){if(!el)return;if(RM.matches){el.classList.remove('closing
   el._ae=e=>{if(/^(out|sink|down)$/.test(e.animationName))fin()};el.addEventListener('animationend',el._ae);el._t=setTimeout(fin,260)}
 function enter(el){el.classList.add('pre','anim');const go=()=>{el.classList.remove('pre');el.classList.add('in');setTimeout(()=>el.classList.remove('anim'),320)};
   RM.matches?go():requestAnimationFrame(()=>requestAnimationFrame(go))}
-function bg(off){const o=id=>document.getElementById(id).classList.contains('open');if(!off&&(o('menu-modal')||o('modal')))return;document.body.classList.toggle('ovl',off);document.querySelectorAll('.grill-video,.sub-video').forEach(v=>{if(off){if(!v.paused){v._w=1;v.pause()}}else if(v._w){v._w=0;v.play().catch(()=>{})}})}
+function bg(off){const o=id=>document.getElementById(id).classList.contains('open');if(!off&&(o('menu-modal')||o('modal')))return;document.body.classList.toggle('ovl',off);document.querySelectorAll('.hero-video,.grill-video').forEach(v=>{if(off){if(!v.paused){v._w=1;v.pause()}}else if(v._w){v._w=0;v.play().catch(()=>{})}})}
 function stay(el){if(!el||!el._c)return;el._c=0;clearTimeout(el._t);el.removeEventListener('animationend',el._ae);el.classList.remove('closing');el._done=null}
 function openModal(intent){
   intent=intent||'route';
@@ -45,21 +45,18 @@ function openModal(intent){
       draw(ordered,true);
     },4000);
   } else { status.textContent='Выберите филиал вручную. '+hint; draw(BRANCHES,false); }
+  /* строка — точка (owner 16.12: app style, нижний лист): нажатие выбирает её — кольцо, галочка и действия под ней */
+  list.onclick=e=>{const p=e.target.closest('.br-pick');if(p)list.querySelectorAll('.branch-row').forEach(r=>{const on=r===p.parentNode;r.classList.toggle('on',on);r.firstElementChild.setAttribute('aria-expanded',on)})};
   function draw(arr,showDist){
-    /* как карточки точек (владелец 31.10): название без номера, часы — кроме 24/7, круглые значки из спрайта #i-… */
+    /* выбрана первая (ближайшая); действия — главное по намерению во всю ширину (маршрут или WhatsApp), под ним остальные
+       два — WhatsApp или маршрут и «позвонить»; у bakery — ещё «Меню» */
     const ic=id=>`<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
-    list.innerHTML = arr.map(b=>`
-      <div class="branch-row">
-        <div class="br-top">
-          <div class="bn"><small>${b.n.replace(/^\d+\s*·\s*/,'')}</small><b>${b.addr}</b>${b.hours!=='24/7'?`<span class="hrs">${b.hours}${b.note?` · ${b.note}`:''}</span>`:''}</div>
-          ${showDist&&b.d!==undefined?`<span class="dist ym-hide-content">${N.km(b.d)}</span>`:''}
-        </div>
-        <div class="br-acts">
-          <a class="ib route" href="${b.route}" target="_blank" rel="noopener" onclick="track('modal_route',{branch:'${b.n}'})" aria-label="Маршрут" title="Маршрут">${ic('pin')}</a>
-          <a class="ib" href="tel:${b.phone}" onclick="track('modal_call',{branch:'${b.n}'})" aria-label="Позвонить" title="Позвонить">${ic('phone')}</a>
-          <a class="ib wa" href="${branchWa(b)}" target="_blank" rel="noopener" onclick="track('modal_wa',{branch:'${b.n}',intent:'${intent}'})" aria-label="WhatsApp" title="WhatsApp">${ic('wa')}</a>
-          ${b.menu?`<button class="pill" type="button" onclick="track('modal_menu',{branch:'${b.n}'});closeModal();openMenu('${b.menu}')">Меню</button>`:''}
-        </div>
+    const route=(b,c)=>`<a class="btn small${c}" href="${b.route}" target="_blank" rel="noopener" onclick="track('modal_route',{branch:'${b.n}'})">${ic('pin')}Маршрут</a>`,
+      wa=(b,c)=>`<a class="btn small${c} wa" href="${branchWa(b)}" target="_blank" rel="noopener" onclick="track('modal_wa',{branch:'${b.n}',intent:'${intent}'})">${ic('wa')}WhatsApp</a>`;
+    list.innerHTML = arr.map((b,i)=>`
+      <div class="branch-row${i?'':' on'}">
+        <button class="br-pick" type="button" aria-expanded="${!i}"><span class="bn">${showDist&&!i?'<i>ближайшая</i>':''}<b>${b.n.replace(/^\d+\s*·\s*/,'')}</b><small>${b.addr} · ${b.hours}</small></span>${showDist&&b.d!==undefined?`<span class="dist ym-hide-content">${N.km(b.d)}</span>`:''}<span class="br-dot" aria-hidden="true"></span></button>
+        <div class="br-acts">${intent==='route'?route(b,'')+wa(b,' secondary'):wa(b,'')}<a class="btn small secondary" href="tel:${b.phone}" onclick="track('modal_call',{branch:'${b.n}'})">${ic('phone')}Позвонить</a>${intent==='route'?'':route(b,' secondary')}${b.menu?`<button class="btn small secondary" type="button" onclick="track('modal_menu',{branch:'${b.n}'});closeModal();openMenu('${b.menu}')">Меню</button>`:''}</div>
       </div>`).join('');
   }
 }
@@ -597,6 +594,9 @@ function setTopH(){
 
 /* Акция «Курица гриль»: открыть меню на разделе «Блюда на гриле» (функции меню — зона menu-i18n, здесь только вызовы) */
 function openGrill(){ track('cta_grill'); showGrill(); }
+/* Хиты меню на главной (owner 16.12: app style): карточка блюда поверх меню; n — название как в n:, s — раздел (t секции),
+   o — плитка (фокус вернётся к ней). Нет карточки — просто меню */
+function openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }
 /* раздел — по индексу в данных: и в меню ҚАЗ / ENG. Меню уже открыто (по #menu в адресе, а «Курицу гриль» нажали, пока грузился
    этот файл) — лента кофеен с начала и к грилю, без повторного входа и второго menu_open */
 function showGrill(){
@@ -606,16 +606,6 @@ function showGrill(){
   if(i>=0)requestAnimationFrame(function(){goMenuCat(i,true)});
 }
 menuFromHash(); addEventListener('hashchange',menuFromHash);
-/* Видео акции: без autoplay/preload — play() только когда блок виден (IntersectionObserver), пауза вне экрана; reduced-motion — только постер */
-(function(){
-  var v=document.querySelector('.grill-video'); if(!v)return;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  v.muted=true;
-  function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
-  if(!('IntersectionObserver'in window)){play();return}
-  new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?play():v.pause()})},{threshold:.25}).observe(v);
-})();
-
 /* Ранний клик: пока файл грузился, заглушки из index.html складывали вызовы в window.dcQ — повторить последний. Клик —
    последнее намерение человека, он важнее метки #menu в адресе (меню по ней уже открыл menuFromHash выше): не повторяем
    только уже исполненное — openMenu при открытом меню, openModal при открытом окне. goHome закроет меню, openGrill перейдёт

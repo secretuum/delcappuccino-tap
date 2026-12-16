@@ -4,6 +4,8 @@
 reduced-motion, без JS страница видна сразу; для поиска и аналитики всё на месте (h1, JSON-LD, hreflang, .f-legal).
 Правки владельца 31.10: без чипов и лент блюд, «Формат» без цифр; в блоке «акция» — карточка «кофейная подписка — скоро,
 в приложении» (с 1.11 — видео налива кофе, лениво, без JS — постер); шапка оверлея меню — одна строка и пилюли.
+owner 16.12: app style — подписки нет (видео налива кофе — в hero), «акции» — одна карточка «Курица гриль»; стражи новых
+блоков главной — tests/test_redesign_home.py.
 Поведение скриптов (заставка, загрузчик видео, пилюля точки, заметка меню) гоняется в node на заглушке DOM, если node есть.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import glob, gzip, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
@@ -166,7 +168,9 @@ class TestTokensAndFonts(unittest.TestCase):
             self.assertNotRegex(html, OLD_FONTS, '%s: прежние шрифты главные не грузят (owner 16.12: app style — только Onest)' % l)
         head = self.pages['ru'].split('</head>')[0]
         pre = re.findall(r'<link rel="preload" href="([^"]+)"', head)
-        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic'], 'one preload: Onest cyrillic')
+        # owner 16.12: app style — второй preload — постер видео hero (картинка первого экрана), шрифт — по-прежнему один
+        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic', 'latte-pour-poster'],
+                         'one font preload (Onest cyrillic) + the hero poster')
         for p in pre:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, p)), p)
         sw = read('sw.js')
@@ -348,7 +352,7 @@ class TestPage(unittest.TestCase):
             self.assertIn('<meta property="og:title"', html, l)
             self.assertIn(seo.AN_MARK, html.split('</head>')[0], l)
             foot = re.search(r'<footer\b.*?</footer>', html, re.S).group(0)
-            self.assertIn('<span class="f-legal"><a class="f-ugolok" href="/ugolok/" onclick="track(\'cta_ugolok\')">', foot, l)
+            self.assertIn('<a class="btn secondary f-ugolok" href="/ugolok/" onclick="track(\'cta_ugolok\')">', foot, l)   # owner 16.12: app style
         self.assertIn('<h1>Вкус,<br>который<br>собирает <span>близких</span></h1>', self.pages['ru'], 'h1 главной — прежний текст (без точки — 1.11)')
 
     def test_headings_without_trailing_period(self):
@@ -361,122 +365,70 @@ class TestPage(unittest.TestCase):
                      for m in re.finditer(r'<h([123])\b[^>]*>(.*?)</h\1>', body, re.S)]
             self.assertGreaterEqual(len(heads), 15, l)
             self.assertEqual([t for _, t in heads if t.endswith('.')], [], '%s: заголовки с точкой в конце' % l)
-        self.assertIn('<h3 id="modal-h">Выберите<br>филиал</h3>', self.pages['ru'], 'заголовок окна выбора филиала (имя диалога — aria-labelledby)')
+        self.assertIn('<h3 id="modal-h">Выберите филиал</h3>', self.pages['ru'], 'заголовок окна выбора филиала (имя диалога — aria-labelledby)')
 
     def test_owner_cuts_31_10(self):
         """правки владельца 31.10: без чипов и лент блюд, «Формат» без цифр и надзаголовка; кнопки hero остаются"""
         for l, html in self.pages.items():
             self.assertNotRegex(html, r'class="(?:chips?|rail[^"]*|dish|feed[^"]*)"', '%s: чипов и лент блюд нет' % l)
             self.assertNotRegex(html, r'openMenuAt|[?&]at=|menu_chip|menu_pick', l)
-            feats = re.search(r'<section class="features" id="features">(.*?)</section>', html, re.S).group(1)
+            feats = re.search(r'<div class="f-grid" id="features">(.*?)\n *</div>', html, re.S).group(1)   # owner 16.12: app style — плитки в «о нас»
             self.assertNotIn('<p class="tag">', feats, '%s: без надзаголовка «больше, чем кофейня»' % l)
             self.assertNotRegex(feats, r'<b>\d+</b>', '%s: без цифр 01–06' % l)
             self.assertEqual(len(re.findall(r'<article><svg class="f-ic"[^>]*><use href="#f-[\w-]+"/></svg><h3>', feats)), 6, l)   # 1.11: со значком
             actions = re.search(r'<div class="actions">(.*?)</div>', html, re.S).group(1)
-            for ev in ('cta_book', 'cta_order', 'cta_menu'):
-                self.assertIn("track('%s')" % ev, actions, l)
+            # owner 16.12: бронь — главная кнопка, маршрут, заказ в приложении — неактивен (без события); меню — чипы на фото
+            for ev in ('cta_book', 'cta_route'):
+                self.assertIn("track('%s'" % ev, actions, l)
+            self.assertNotIn('cta_order', actions, l)
+            self.assertIn("track('cta_menu',{src:'hero'})", html, l)
         self.assertNotIn('больше, чем кофейня', self.pages['ru'])
 
-    def test_subscription_card_soon_without_links(self):
-        if any(seo.APP_LINKS.values()):
-            self.skipTest('ссылки на сторы уже вписаны в APP_LINKS')
-        for l, html in self.pages.items():
-            S = self.i18n[l]['sub']
-            promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', html, re.S)
-            self.assertIsNotNone(promo, '%s: блок акции' % l)
-            card = re.search(r'<div class="promo-tile sub-tile">(.*?)\n *</div>', promo.group(1), re.S)
-            self.assertIsNotNone(card, '%s: плитка подписки — в блоке акций' % l)
-            self.assertIn('<p class="tile-cap"><b class="promo-t">%s</b> <span class="promo-s">%s</span></p>' % (S['title'], S['soon']), card.group(1), l)
-            self.assertNotRegex(html, r'apps\.apple\.com|itunes\.apple|play\.google\.com|app_store', '%s: ссылок на сторы пока нет' % l)
-            self.assertEqual(html.count('sub-tile"'), 1, '%s: подписка — один раз' % l)
-            self.assertNotRegex(html, r'class="sub"|кофе каждый день|30 чашек|күн сайын кофе|coffee every day', '%s: отдельной плашки нет' % l)
-        self.assertEqual((self.i18n['ru']['sub']['title'], self.i18n['ru']['sub']['soon']), ('кофейная подписка', 'скоро, в приложении'))
-        promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', self.pages['ru'], re.S).group(1)
-        self.assertLess(promo.index('class="promo-tile grill-promo"'), promo.index('class="promo-tile sub-tile"'), '«Курица гриль» остаётся первой')
-        review = read('menu/kk_review.md')
-        for k, v in self.i18n['kk']['sub'].items():
-            self.assertIn('| `sub.%s` |' % k, review)
-            self.assertIn(v, review)
+    # owner 16.12 («кофейную подписку не продаем еще»): плитки подписки нет — страж «подписки нет ни на одной главной»
+    # перенесён в tests/test_redesign_home.py (TestNoSubscription); видео налива кофе теперь в hero (test_hero_video_files_and_credits)
 
-    def test_promo_tiles(self):
-        """акции (владелец 31.10): две плитки делят ширину контейнера пополам с зазором колонок hero, без серых подложек;
-        «Курица гриль» — сама огненная рамка, в окне видео и одна цена (11.11: подписи нет), плитка — ссылка на меню, с 11.11 и
-        на /kk/, /en/; подписка — та же форма 910×620 на фирменном зелёном. Ширины по CSS: 2000 и 1280 → (1112 − 32) / 2 = 540;
-        ≤ 900 (как hero) — одна под другой: 768 → 720, 360 → 328"""
+    def test_promo_card(self):
+        """owner 16.12: app style — «акции» — одна карточка приложения «Курица гриль» (радиус 28, видео во всю карточку,
+        тень снизу, лимонная наклейка «акция», название, старая цена зачёркнута, новая — в лимонной пилюле); подписки нет"""
         for l, html in self.pages.items():
-            promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', html, re.S).group(1)
-            self.assertIn('<div class="row-head"><h2 id="promo-h">%s</h2></div>' % self.i18n[l]['sub']['h2'], promo, '%s: «акции» — множественное' % l)
-            self.assertNotIn('promo-card', promo)
-            self.assertIn('<div class="promo-tile sub-tile">', promo)
-            self.assertEqual(re.findall(r'\n\s*<(?:div|a) class="promo-tile ([\w-]+)"', promo), ['grill-promo', 'sub-tile'], l)
-        self.assertEqual([self.i18n[l]['sub']['h2'] for l in ('ru', 'kk', 'en')], ['акции', 'акциялар', 'offers'])
-        html = self.pages['ru']
-        promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', html, re.S).group(1)
-        css = re.sub(r'/\*.*?\*/', '', style(html), flags=re.S)
+            promo = re.search(r'<section class="promo sec shell" id="promo"[^>]*>(.*?)</section>', html, re.S).group(1)
+            self.assertIn('<h2 id="promo-h">%s</h2>' % self.i18n[l]['home']['promo_h2'], promo, '%s: «акции» — множественное' % l)
+            self.assertEqual(re.findall(r'<a class="(promo-card[^"]*)"', promo), ['promo-card grill-promo'], l)
+            self.assertNotRegex(promo, r'promo-tile|sub-tile|grill-frame', l)
+        self.assertEqual([self.i18n[l]['home']['promo_h2'] for l in ('ru', 'kk', 'en')], ['акции', 'акциялар', 'offers'])
+        css = re.sub(r'/\*.*?\*/', '', style(self.pages['ru']), flags=re.S)
         rule = lambda sel: re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
-        hero = rule('.hero')
-        self.assertIn('grid-template-columns:1fr 1fr;gap:var(--s-32)', rule('.promo-grid'))
-        self.assertIn('grid-template-columns:1fr 1fr;gap:var(--s-32)', hero, 'тот же зазор, что у колонок hero')
-        self.assertIn('padding:var(--s-8) var(--s-24)', rule('.promo'), 'край контейнера — как у hero (отступ 24)')
-        self.assertIn('aspect-ratio:910/620', rule('.promo-tile'))
-        self.assertIn('aspect-ratio:910/620', rule('.grill-frame'))
-        self.assertNotRegex(rule('.promo-tile'), r'background|padding', 'у плитки нет подложки — огненная рамка и есть плитка')
-        self.assertIn('background:var(--c-accent)', rule('.sub-tile'))
-        self.assertNotIn('.grill-cap', css, '11.11: подписи на видео нет — только цена')
-        price = rule('.grill-price')
-        for need in ('position:absolute', 'left:4%', 'bottom:6%', 'background:#FFE500', 'white-space:nowrap'):
-            self.assertIn(need, price, 'метка цены — компактная, сплошная, в углу окна')
-        self.assertIn('cursor:pointer', rule('.grill-promo'))
-        # пламя целиком (с языками) — во весь бокс SVG 910×620, рамка = плитка: края, верх и низ — как у плитки подписки
-        sys.path.insert(0, os.path.join(ROOT, 'tools'))
-        import flame_frame as ff
-        xs = [p[0] for seg in ff.OUTER for p in seg[1:]]
-        ys = [p[1] for seg in ff.OUTER for p in seg[1:]]
-        self.assertEqual((min(xs), max(xs), min(ys), max(ys)), (0, ff.W, 0, ff.H), 'габарит пламени = бокс')
-        self.assertNotIn('.grill-promo .grill-frame', css, 'без сдвигов и растяжек рамки — она сама по плитке')
-        self.assertIn('position:relative;aspect-ratio:910/620', rule('.grill-frame'))
-        # кайма прежней толщины: окно отстоит от края пламени на 30 ед. с боков и снизу (как до правки)
-        wx = [p[0] for p in ff.flatten(ff.WINDOW)]
-        wy = [p[1] for p in ff.flatten(ff.WINDOW)]
-        self.assertEqual((round(min(wx)), round(ff.W - max(wx)), round(ff.H - max(wy))), (30, 30, 30))
-        for cell in (540, 358):                                                         # 2000 px и 390 px
-            self.assertEqual(round(cell * 620 / 910), round(cell * ff.H / ff.W), 'пламя = плитка подписки по высоте')
-        mid = re.search(r'@media\(max-width:900px\)\{(.*?)\}\}', css, re.S).group(1)
-        self.assertIn('.promo-grid{grid-template-columns:1fr', mid, 'на телефоне и планшете — одна под другой, как hero')
+        self.assertIn('border-radius:var(--r-lg)', rule('.promo-card'))
+        self.assertEqual(root_vars(self.pages['ru'])['--r-lg'], '28px')
+        self.assertIn('background:var(--c-highlight);color:var(--c-on-highlight)', rule('.grill-price .sale'))
 
     def test_grill_tile_price_only_and_link(self):
-        """владелец 11.11: «полупрозрачная рамка и текст занимают слишком много места курицы — лучше без неё, оставить только
-        цену; само видео кликабельное». В окне огня — видео и метка цены, подписи нет; вся плитка — ссылка: на главной открывает
-        меню на «Блюда на гриле» (openGrill, событие cta_grill), на /kk/ и /en/ — меню главной на своём языке сразу на гриле;
-        имя для экранного диктора — название и цена; фокус с клавиатуры — у ссылки. «Курица гриль» — во всех кофейнях (11.11)"""
+        """карточка «Курицы гриль» (владелец 11.11: «само видео кликабельное»; owner 16.12: app style — подпись и цена поверх
+        видео): вся карточка — ссылка: на главной открывает меню на «Блюда на гриле» (openGrill, событие cta_grill), на /kk/ и
+        /en/ — меню главной на своём языке сразу на гриле; имя для экранного диктора — название и цены (подпись aria-hidden);
+        внутри нет других элементов управления. «Курица гриль» — во всех кофейнях (11.11)"""
         hash_re = re.search(r'const MENU_HASH=/(.*?)/;', self.live['ru']).group(1)
-        labels = {'ru': 'Курица гриль за 3990 ₸ вместо 6000 ₸ — смотреть в меню', 'kk': 'Грильдегі тауық, 3 990 ₸ — Мәзірді қарау',
-                  'en': 'Grilled chicken, 3 990 ₸ — See the menu'}
+        nb = '\u00a0'
+        labels = {'ru': 'Курица гриль за 3%s990%s₸ вместо 6%s000%s₸ — смотреть в меню' % (nb, nb, nb, nb),
+                  'kk': 'Грильдегі тауық, 3%s990%s₸ — Мәзірді қарау' % (nb, nb),
+                  'en': 'Grilled chicken: 3%s990%s₸ instead of 6%s000%s₸ — See the menu' % (nb, nb, nb, nb)}
         for l, html in self.pages.items():
-            tile = re.search(r'\n *<a class="promo-tile grill-promo" ([^>]*)>\n(.*?)\n *</a>\n', html, re.S)
-            self.assertIsNotNone(tile, '%s: плитка «Курицы гриль» — ссылка' % l)
+            tile = re.search(r'\n *<a class="promo-card grill-promo" ([^>]*)>\n(.*?)\n *</a>\n', html, re.S)
+            self.assertIsNotNone(tile, '%s: карточка «Курицы гриль» — ссылка' % l)
             attrs, body = dict(re.findall(r'([\w-]+)="([^"]*)"', tile.group(1))), tile.group(2)
             self.assertEqual(attrs['aria-label'], labels[l], l)
             self.assertRegex(attrs['href'].lstrip('/'), hash_re, '%s: ссылка проходит через MENU_HASH главной' % l)
             self.assertIn('-grill', attrs['href'], l)
             self.assertIn("track('cta_grill')" if l != 'ru' else 'openGrill()', attrs['onclick'], l)
             self.assertNotRegex(body, r'<(?:a|button|input)\b|tabindex="0"', '%s: внутри ссылки нет других элементов управления' % l)
-            self.assertNotRegex(body, r'grill-cap|promo-t|promo-s|Толе Би|Серкебаева|Tole Bi|смотреть в меню', '%s: подписи на видео нет' % l)
-            self.assertEqual(re.findall(r'<span class="grill-price" aria-hidden="true">(.*?)</span>\n', body),
-                             ['<s>6000</s>&nbsp;<span class="sale">3990&nbsp;₸</span>'], l)
+            self.assertIn('<span class="pc-cap" aria-hidden="true">', body, '%s: подпись — для глаз, диктор читает aria-label' % l)
+            self.assertRegex(body, r'<span class="grill-price"><s>6%s000%s₸</s><span class="sale">3%s990%s₸</span></span>' % (nb, nb, nb, nb), l)
             self.assertIn('<video class="grill-video"', body)
-            self.assertNotIn('grill-ticker', body, 'бегущая строка — не в огне')
+            self.assertIn('<span class="sticker">%s</span>' % self.i18n[l]['home']['sticker'], body, l)
         flat = lambda x: re.sub(r'(?m)^[ \t]+(?=<)', '', x)     # на /kk/ и /en/ отступов в <body> нет (seo.light) — сравниваем без них
-        self.assertEqual(re.search(r'\n *<a class="promo-tile grill-promo" [^>]*>\n(.*?)\n *</a>', self.pages['kk'], re.S).group(1).replace('"/assets/', '"assets/'),
-                         flat(re.search(r'\n *<a class="promo-tile grill-promo" [^>]*>\n(.*?)\n *</a>', self.pages['ru'], re.S).group(1)), 'на /kk/ — та же плитка, что на главной')
-        # строка «ВНИМАНИЕ» — полосой под обеими плитками на всю ширину контейнера и только на главной (текст русский)
+        vid = lambda h: re.search(r'<video class="grill-video".*?</video>', h, re.S).group(0)
+        self.assertEqual(vid(self.pages['kk']).replace('"/assets/', '"assets/'), flat(vid(self.pages['ru'])), 'на /kk/ — то же видео, что на главной')
         html = self.pages['ru']
-        promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', html, re.S).group(1)
-        self.assertRegex(promo, r'</div>\n    <div class="promo-run" onclick="openGrill\(\)"><div class="grill-ticker" aria-hidden="true">')
-        self.assertGreater(promo.index('class="promo-run"'), promo.index('<!-- /подписка -->'))
-        for l in ('kk', 'en'):
-            self.assertNotIn('grill-ticker', self.pages[l])
-        self.assertIn('@media(prefers-reduced-motion:reduce){.grill-ticker span{animation:none}}', style(html))
         # во всех кофейнях: у позиции нет only, в разметке — нет availableAtOrFrom, в текстовых меню — нет «только: …»
         self.assertRegex(html, r"\{n:'Курица гриль', p:3990, old:6000, m:\['new'\]\}")
         ld = json.loads(re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', html, re.S).group(1))
@@ -488,63 +440,53 @@ class TestPage(unittest.TestCase):
             row = re.search(r'<li><span class="n">%s\b(.*?)</li>' % re.escape(name), read(path)).group(1)
             self.assertNotRegex(row, r'(?i)только|тек мына|only at|<em>', '%s: у курицы нет «только: …»' % path)
 
-    def test_attention_strip_flush_to_tiles(self):
-        """владелец 11.11: полосу «ВНИМАНИЕ» — «прям на низ рамок с видео»: сразу после ряда плиток, зазор 0 по каскаду на
-        компьютере, планшете и телефоне (там плитки друг под другом — полоса у низа ряда), ширина — как у ряда (тот же контейнер);
-        нижние углы обеих плиток прямые (пламя — прямой низ во всю ширину, подписка — скругление только сверху), скругление внизу
-        у полосы; при прокрутке блок акций появляется целиком (плитки и полоса не разъезжаются). На /kk/ и /en/ полосы нет"""
-        html = self.pages['ru']
-        css = css_flat(html)
-        promo = re.search(r'<section class="promo shell"[^>]*>(.*?)</section>', html, re.S).group(1)
-        self.assertRegex(promo, r'\n    </div>\n    <div class="promo-run" ', 'полоса — следующий элемент сразу за рядом плиток')
-        for w in (1200, 768, 375):
-            self.assertEqual(cascade(css, 'div', ['promo-run'], w).get('margin-top'), '0', '%d px: над полосой зазора нет' % w)
-            grid = cascade(css, 'div', ['promo-grid'], w)
-            self.assertEqual((grid.get('margin-bottom'), grid.get('padding-bottom')), ('0', '0'), '%d px: под рядом плиток' % w)
-            for tag, cls in (('a', ['promo-tile', 'grill-promo']), ('div', ['promo-tile', 'sub-tile'])):
-                self.assertEqual(cascade(css, tag, cls, w).get('margin-bottom'), '0', '%d px: %s' % (w, cls[1]))
-        rule = lambda sel: re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
-        self.assertIn('border-radius:var(--r-lg) var(--r-lg) 0 0', rule('.sub-tile'))
-        self.assertIn('border-radius:0 0 var(--r-lg) var(--r-lg)', rule('.promo-run'))
-        outer = re.search(r'<path class="grill-fire-outer" fill="[^"]+" d="([^"]+)"', html).group(1)
-        self.assertTrue(outer.startswith('M0 620 L910 620 '), 'низ пламени — прямая во всю ширину бокса: %s' % outer[:40])
+    def test_attention_strip_gone(self):
+        """owner 16.12: app style — полосы «ВНИМАНИЕ» под акцией больше нет (была 11.11); блок акций появляется целиком"""
+        for l, html in self.pages.items():
+            self.assertNotIn('promo-run', html, l)
+            self.assertNotIn('ВНИМАНИЕ', html.split('</head>')[1], l)
         self.assertIn('.promo,', seo.MOTION_SEL)
-        self.assertNotIn('.promo-tile', seo.MOTION_SEL, 'плитки не въезжают отдельно от полосы')
-        for l in ('kk', 'en'):
-            self.assertNotIn('promo-run', self.pages[l])
+        self.assertNotIn('.promo-card', seo.MOTION_SEL, 'карточка не въезжает отдельно от заголовка')
 
     def test_branches_large(self):
-        """владелец 11.11 (окно выбора филиала): «очень скромно написано, очень мелко — надо крупно всё сделать, эти филиалы»:
-        название 22, адрес 17–18, примечания 15, круглые кнопки 56 со значком 26, «Меню» той же высоты; то же у карточек точек
-        главной (/kk/, /en/) и /otzyv; касание ≥ 44, текст — тёмный или приглушённый на белом (≥ 4,5:1)"""
-        sizes = lambda css, sel: dict(re.findall(r'(font-size|width|height|min-height):([^;}]+)', re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)))
+        """размеры точек (владелец 11.11: «крупно»; owner 16.12: app style — одобренный макет приложения): нижний лист —
+        заголовок 22, строка точки: название 15 жирно, адрес и часы 13, «ближайшая» 12, кнопки 44 (касание ≥ 44) по 15;
+        карточки точек /, /kk/, /en/: название 16 жирно, часы пилюлей 12, адрес 14, кнопки 36 + поле касания; /otzyv — как было;
+        текст — тёмный или приглушённый на белом (≥ 4,5:1)"""
+        sizes = lambda css, sel: dict(re.findall(r'(font-size|line-height|width|height|min-height):([^;}]+)', re.search(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)))
         css = css_flat(self.pages['ru'])
-        want = {'.sheet h3': {'font-size': 'var(--fs-heading)'}, '.sheet .tag': {'font-size': 'var(--fs-body)'}, '.sheet .status': {'font-size': '15px'},
-                '.branch-row .bn small': {'font-size': 'var(--fs-title)'}, '.branch-row .bn b': {'font-size': '17px'},
-                '.branch-row .bn .hrs': {'font-size': '15px'}, '.branch-row .dist': {'font-size': '15px'},
-                '.loc-card .ib,.branch-row .ib': {'width': '56px', 'height': '56px'}, '.loc-card .ic,.branch-row .ic': {'width': '26px', 'height': '26px'},
-                '.loc-card .pill,.branch-row .pill': {'min-height': '56px', 'font-size': 'var(--fs-body)'}}
+        want = {'.sheet h3': {'font-size': 'var(--fs-title)'}, '.sheet .status': {'font-size': 'var(--fs-small)'},
+                '.bn b': {'font-size': '15px', 'line-height': '20px'}, '.bn small': {'font-size': '13px'},
+                '.bn i': {'font-size': 'var(--fs-caption)'}, '.br-pick': {'min-height': '64px'},
+                '.br-acts .btn': {'min-height': 'var(--h-btn-sm)', 'font-size': '15px'}}
+        for sel, need in want.items():
+            got = sizes(css, sel)
+            for k, v in need.items():
+                self.assertEqual(got.get(k), v, 'ru: %s %s' % (sel, k))
         for l, html in self.pages.items():
             c = css_flat(html)
-            loc = {'.loc-card small': {'font-size': 'var(--fs-title)'}, '.loc-card h3': {'font-size': '18px'}, '.loc-meta': {'font-size': '15px'},
-                   '.loc-about': {'font-size': '15px'}, '.loc-amen': {'font-size': 'var(--fs-small)'}}
-            for sel, need in dict(loc, **(want if l == 'ru' else {k: v for k, v in want.items() if k.startswith('.loc-card')})).items():
+            loc = {'.lc-head small': {'font-size': 'var(--fs-body)'}, '.lc-hrs': {'font-size': 'var(--fs-caption)'},
+                   '.loc-card h3': {'font-size': 'var(--fs-small)'}, '.loc-meta,.loc-about,.loc-amen': {'font-size': 'var(--fs-caption)'}}
+            for sel, need in loc.items():
                 got = sizes(c, sel)
                 for k, v in need.items():
                     self.assertEqual(got.get(k), v, '%s: %s %s' % (l, sel, k))
         v = root_vars(self.pages['ru'])
-        self.assertEqual((v['--fs-title'], v['--fs-heading'], v['--fs-body']), ('22px', '28px', '16px'))
+        self.assertEqual((v['--fs-title'], v['--fs-body'], v['--fs-small'], v['--fs-caption'], v['--h-btn-sm'], v['--h-btn-xs']),
+                         ('22px', '16px', '14px', '12px', '44px', '36px'))
+        self.assertIn(".btn.xs::after{content:'';position:absolute;inset:-4px 0}", style(self.pages['ru']), 'маленькая кнопка — поле касания 44')
         oz = css_flat(read('otzyv/index.html'))
         for sel, need in {'.fb-card h2': {'font-size': '22px'}, '.fb-addr': {'font-size': '18px'}, '.fb-phone': {'font-size': '15px'},
                           '.fb-btn': {'min-height': '56px', 'font-size': '17px'}, '.fb-btn .ic': {'width': '22px', 'height': '22px'}}.items():
             got = sizes(oz, sel)
             for k, val in need.items():
                 self.assertEqual(got.get(k), val, '/otzyv: %s %s' % (sel, k))
-        # текст карточек — --c-text / --c-muted / --c-accent на белом: ≥ 4,5:1
+        # текст карточек — --c-text / --c-muted / --c-accent на белом, часы — accent-dk на accent-soft: ≥ 4,5:1
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import test_polish_main as pm
         for tok in ('--c-text', '--c-muted', '--c-accent'):
             self.assertGreaterEqual(pm.contrast(pm.hexrgb(v[tok]), pm.hexrgb(v['--c-bg'])), 4.5, tok)
+        self.assertGreaterEqual(pm.contrast(pm.hexrgb(v['--c-accent-dk']), pm.hexrgb(v['--c-accent-soft'])), 4.5, 'часы на пилюле')
 
     def test_grill_deep_link_in_node(self):
         """плитка на /kk/ и /en/ ведёт на /#menu-grill-kk|-en: меню главной открывается на этом языке сразу на «Блюда на гриле»
@@ -578,28 +520,25 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertNotIn('cta_grill', got['events'], '%s: переход по ссылке — не нажатие на плитку' % hsh)
 
     def test_no_247_and_numbers_in_cards_and_modal(self):
+        """номера точек — только в данных и событиях (владелец 31.10); owner 16.12: app style — часы пилюлей на каждой
+        карточке («24/7» или «07:00–22:00», как в одобренном макете), белые карточки без рамки на полосе surface"""
         for l, html in self.pages.items():
-            loc = re.search(r'<section class="locations" id="locations">(.*?)</section>', html, re.S).group(1)
+            loc = re.search(r'<section class="locations sec" id="locations">(.*?)</section>', html, re.S).group(1)
             self.assertNotIn('<p class="tag">', loc, '%s: без надзаголовка «алматы · 5 точек»' % l)
             cards = loc.split('<div class="loc-card">')[1:]          # карточка — до следующей (на /kk/, /en/ отступов нет, seo.light)
             self.assertEqual(len(cards), 5)
             for c in cards:
-                vis = re.sub(r'<[^>]+>', ' ', c)
-                self.assertNotIn('24/7', vis, '%s: «24/7» в карточке не пишем' % l)
                 self.assertNotRegex(re.search(r'<small>([^<]*)</small>', c).group(1), r'^\d')
-            self.assertEqual(len(re.findall(r'<p class="loc-meta"><b>[^<]*07:00–22:00</b>', loc)), 1, '%s: у bakery часы остались' % l)
+            self.assertEqual(re.findall(r'<span class="lc-hrs">([^<]*)</span>', loc), ['24/7'] * 4 + ['07:00–22:00'], l)
         css = style(self.pages['ru'])
-        self.assertIn('background:var(--c-bg)', re.search(r'\.locations\{([^}]*)\}', css).group(1), 'фон секции — белый')
+        self.assertIn('background:var(--c-surface)', re.search(r'\.locations\{([^}]*)\}', css).group(1), 'фон раздела — surface')
         card = re.search(r'\.loc-card\{([^}]*)\}', css).group(1)
-        self.assertIn('border:1px solid var(--c-border)', card, '11.11: плоско — рамка вместо тени')
-        self.assertNotIn('box-shadow', card)
-        self.assertIn('text-align:center', card)
-        self.assertIn('justify-content:center', re.search(r'\.loc-links\{([^}]*)\}', css).group(1))
+        self.assertIn('background:var(--c-bg)', card)
+        self.assertNotRegex(card, r'border:|box-shadow', 'белая карточка на surface — без рамки и тени')
         draw = re.search(r'function draw\(arr,showDist\)\{(.*?)\n  \}\n', self.live['ru'], re.S).group(1)
-        self.assertIn("<small>${b.n.replace(/^\\d+\\s*·\\s*/,'')}</small>", draw, 'окно выбора филиала — без номеров')
-        self.assertIn("${b.hours!=='24/7'?", draw, 'окно — без «24/7»')
-        for cls, ev, ic in (('ib route', 'modal_route', 'pin'), ('ib', 'modal_call', 'phone'), ('ib wa', 'modal_wa', 'wa')):
-            self.assertRegex(draw, r'<a class="%s" [^>]*onclick="track\(\'%s\'[^>]*aria-label="[^"]+" title="[^"]+">\$\{ic\(\'%s\'\)\}</a>' % (cls, ev, ic))
+        self.assertIn("<b>${b.n.replace(/^\\d+\\s*·\\s*/,'')}</b>", draw, 'нижний лист — без номеров')
+        for ev, ic in (('modal_route', 'pin'), ('modal_call', 'phone'), ('modal_wa', 'wa')):
+            self.assertRegex(self.live['ru'], r'<a class="btn small[^"]*" [^>]*onclick="track\(\'%s\'[^>]*>\$\{ic\(\'%s\'\)\}' % (ev, ic))
         self.assertNotIn('br-btn', self.live['ru'], 'старых кнопок окна нет')
 
     def test_whatsapp_green(self):
@@ -612,12 +551,13 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             self.assertNotRegex(html, r'class="btn[^"]*"[^>]*>WhatsApp<', '%s: текстовых кнопок WhatsApp нет' % l)
 
     def test_contacts_social_icons(self):
+        """соцсети — круглыми значками (owner 16.12: app style — в подвале; блока «загляните на кофе» больше нет)"""
         want = [('instagram', 'Instagram', 'https://instagram.com/del.cappuccino', 'ig'),
                 ('youtube', 'YouTube', 'https://www.youtube.com/@DelCappuccino', 'yt'),
                 ('threads', 'Threads', 'https://www.threads.com/@del.cappuccino', 'th')]
         for l, html in self.pages.items():
-            sec = re.search(r'<section class="contact shell" id="contacts">(.*?)</section>', html, re.S).group(1)
-            self.assertNotIn('<img', sec, '%s: без логотипа dC над заголовком' % l)
+            self.assertNotIn('class="contact shell"', html, l)
+            sec = re.search(r'<footer\b.*?</footer>', html, re.S).group(0)
             self.assertNotRegex(sec, r'WhatsApp|cta_wa_contact', '%s: без кнопки WhatsApp' % l)
             got = re.findall(r'<a class="ib so" href="([^"]+)" target="_blank" rel="noopener" onclick="track\(\'cta_instagram\',\{net:\'(\w+)\'\}\)" '
                              r'aria-label="([^"]+)" title="([^"]+)"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-(\w+)"/></svg></a>', sec)
@@ -626,8 +566,6 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             self.assertNotIn('?hl=', sec)
             for _, _, _, ic in want:
                 self.assertIn('<symbol id="i-%s"' % ic, html)
-            self.assertIn('<footer', html)
-            self.assertRegex(re.search(r'<footer\b.*?</footer>', html, re.S).group(0), r'logo-mono-192\.webp', '%s: логотип в подвале остался' % l)
             ld = json.loads(re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', html, re.S).group(1))
             org = next(n for n in ld['@graph'] if n['@type'] == 'Organization')
             self.assertEqual(org['sameAs'], [u for _, _, u, _ in want], '%s: sameAs — Instagram, YouTube, Threads' % l)
@@ -636,14 +574,14 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             self.assertIn(need, lic)
 
     def test_feature_icons_and_large_type(self):
-        """«Место для ваших планов» (владелец 1.11): у каждой из 6 карточек свой линейный SVG-значок (сетка 48, обводка 2,
-        скруглённые концы, currentColor = forest), без эмодзи; заголовок 28 px, текст 20 px (телефон 22 / 17), значок 60 / 48 px"""
+        """плитки «о нас» (владелец 1.11 — свой линейный значок у каждой из 6, без эмодзи; owner 16.12: app style — плитка
+        surface радиус 20, значок в белом круге 40 цвета акцента, заголовок 15, текст 13; компьютер — 16 / 14, три колонки)"""
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import feature_icons as fi
         self.assertEqual(fi.FEATURE_IDS, ['f-247', 'f-breakfast', 'f-kids', 'f-vip', 'f-banquet', 'f-namaz'])
         emoji = re.compile('[\U0001F300-\U0001FAFF☀-➿]')
         for l, html in self.pages.items():
-            feats = re.search(r'<section class="features" id="features">(.*?)</section>', html, re.S).group(1)
+            feats = re.search(r'<div class="f-grid" id="features">(.*?)\n *</div>', html, re.S).group(1)
             arts = re.findall(r'<article>(.*?)</article>', feats, re.S)
             self.assertEqual(len(arts), 6, l)
             got = [re.match(r'<svg class="f-ic" aria-hidden="true" focusable="false"><use href="#([\w-]+)"/></svg><h3>', a) for a in arts]
@@ -657,14 +595,15 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertNotRegex(sym.group(1), r'#[0-9A-Fa-f]{3,6}|<image|<text', 'только линии в currentColor')
             css = re.sub(r'/\*.*?\*/', '', style(html), flags=re.S)
             ic = re.search(r'\.f-ic\{([^}]*)\}', css).group(1)
-            self.assertIn('width:60px;height:60px', ic, l)
-            self.assertIn('color:var(--c-accent)', ic, l)
-            self.assertIn('font-size:var(--fs-heading)', re.search(r'\.f-grid h3\{([^}]*)\}', css).group(1), l)
-            self.assertIn('font-size:20px;line-height:1.5', re.search(r'\.f-grid p\{([^}]*)\}', css).group(1), l)
-            mob = re.search(r'@media\(max-width:680px\)\{(.*?)\}\}', css, re.S).group(1)
-            for need in ('.f-ic{width:48px;height:48px', '.f-grid h3{font-size:var(--fs-title)}', '.f-grid p{font-size:17px}'):
-                self.assertIn(need, mob, l)
-        self.assertEqual(root_vars(self.pages['ru'])['--fs-heading'], '28px')
+            for need in ('width:40px;height:40px', 'border-radius:50%', 'background:var(--c-bg)', 'color:var(--c-accent)'):
+                self.assertIn(need, ic, l)
+            art = re.search(r'\.f-grid article\{([^}]*)\}', css).group(1)
+            self.assertIn('border-radius:var(--r-md)', art, l)
+            self.assertIn('background:var(--c-surface)', art, l)
+            self.assertIn('font-size:15px', re.search(r'\.f-grid h3\{([^}]*)\}', css).group(1), l)
+            self.assertIn('font-size:13px', re.search(r'\.f-grid p\{([^}]*)\}', css).group(1), l)
+            desk = re.search(r'@media\(min-width:1024px\)\{(.*?)\}\}', css, re.S).group(1)
+            self.assertIn('.f-grid{grid-template-columns:repeat(3,minmax(0,1fr))', desk, l)
 
     def test_fab_menu_right_corner(self):
         """плавающая «меню» на телефоне: зелёная таблетка (02.11), плоская (11.11; тон — из общего слоя кнопок, tests/test_glass.py),
@@ -687,10 +626,11 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             self.assertTrue(others or l != 'ru', l)
             for sel, body in others:
                 self.assertGreater(int(re.search(r'z-index:(\d+)', body).group(1)), z, '%s: %s — закреплено и не поверх «меню»' % (l, sel))
-            mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', css))
+            # owner 16.12: app style — «меню» на телефоне и планшете (< 1024; на компьютере — кнопки в шапке)
+            mob = ''.join(re.findall(r'@media\(max-width:1023px\)\{(.*?\})\}', css))
             self.assertIn('.fab-menu{display:inline-flex}', mob, l)
-            # итоговый нижний отступ подвала на телефоне — по каскаду (footer class="shell": .shell перебивал footer{…}, 11.11)
-            bottom = cascade(css_flat(html), 'footer', ['shell'], 375)['padding-bottom']
+            # итоговый нижний отступ подвала на телефоне — по каскаду (с 16.12 контейнер .shell — внутри подвала)
+            bottom = cascade(css_flat(html), 'footer', [], 375)['padding-bottom']
             room = int(re.match(r'calc\((\d+)px \+ env\(safe-area-inset-bottom\)\)$', bottom).group(1))
             self.assertGreaterEqual(room, 16 + 44 + 8, '%s: последние строки подвала — над «меню», не под ней' % l)
             shared = re.search(r'(?:^|\})\.btn,\.fab-menu\{([^}]*)\}', css).group(1)
@@ -706,9 +646,10 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
         (владелец 11.11: «чуть отсоедини от полосы»), а 88 px под «меню» на телефоне не применялись. Проверка — по итоговому
         каскаду на ширине компьютера и телефона, не по тексту правила; горизонтальные поля .shell / .wrap не тронуты"""
         want = {   # страница: (классы подвала, {ширина: ожидаемые стороны})
-            'index.html': (['shell'], {1200: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-24)', 'padding-left': 'var(--s-24)', 'padding-right': 'var(--s-24)'},
-                                       375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(88px + env(safe-area-inset-bottom))',
-                                             'padding-left': 'var(--s-16)', 'padding-right': 'var(--s-16)'}}),
+            # owner 16.12: app style — подвал главных — полоса surface во всю ширину, поля — у .shell внутри (<footer id="contacts">)
+            'index.html': ([], {1200: {'padding-top': '40px', 'padding-bottom': '40px', 'padding-left': '0', 'padding-right': '0'},
+                                375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(120px + env(safe-area-inset-bottom))',
+                                      'padding-left': '0', 'padding-right': '0'}}),
             'ugolok/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '20px', 'padding-left': x, 'padding-right': x}
                                               for w, x in ((1200, '24px'), (375, '16px'))}),
             'otzyv/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '8px', 'padding-left': x, 'padding-right': x}
@@ -722,7 +663,7 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             want[twin] = want[of]
         for p, (cls, by_width) in want.items():
             html = read(p)
-            self.assertIn('<footer%s>' % (' class="%s"' % ' '.join(cls) if cls else ''), html, p)
+            self.assertIn('<footer%s>' % (' class="%s"' % ' '.join(cls) if cls else ' id="contacts"' if p in PAGES.values() else ''), html, p)
             for w, sides in by_width.items():
                 got = cascade(css_flat(html), 'footer', cls, w)
                 for side, val in sides.items():
@@ -1115,13 +1056,13 @@ function run(opts) {
   const grid = mk('.f-grid', 0, null); grid.matches = s => s === '.f-grid';
   const a = mk('article', 2000, grid), b = mk('article', 2000, grid, a), c = mk('article', 2000, grid, b);
   const seen = mk('.loc-card', 100, grid);             // уже в экране при загрузке
-  const photo = mk('img', 1500, mk('.story-photo', 1500, null));
+  const photo = mk('video', 1500, mk('.hero-zone', 1500, null));   // owner 16.12: app style — параллакс у видео hero
   const menu = mk('#menu-modal', 0, null), feed = mk('.mm-feed', 0, menu);       // меню-оверлей: подложки разделов
   const s1 = mk('.mm-sec', 2000, feed), s2 = mk('.mm-sec', 2000, feed, s1);
   menu.querySelectorAll = s => s === '.mm-sec' ? [s1, s2] : [];
   const timers = [], ios = [], scroll = [], errs = [];
   const tick = () => timers.splice(0).forEach(f => { try { f(); } catch (e) { errs.push(String(e)); } });
-  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s.indexOf('logo-art') >= 0 ? [photo] : []),
+  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s === '.hero-video' ? [photo] : []),
       getElementById: id => id === 'menu-modal' ? menu : null, documentElement: mk('html', 0, null) },
     innerHeight: 800, matchMedia: q => ({ matches: q.indexOf('reduce') >= 0 ? !!opts.reduce : (q.indexOf('901') >= 0 ? !!opts.desk : false) }),
     setTimeout: f => timers.push(f), requestAnimationFrame: f => f(),
@@ -1308,110 +1249,119 @@ console.log(JSON.stringify(out));
 
     def test_location_names_without_numbers(self):
         for l, html in self.pages.items():
-            names = re.findall(r'<div class="loc-card">\n *<small>([^<]+)</small>', html)
+            names = re.findall(r'<div class="loc-card">\n *<div class="lc-head"><small>([^<]+)</small>', html)   # owner 16.12: app style
             self.assertEqual(len(names), 5, l)
             for n in names:
                 self.assertNotRegex(n, r'^\d', '%s: номер в видимом названии точки: %s' % (l, n))
         self.assertIn("track('loc_call',{branch:'01 · ЖК Вавилон'})", self.pages['ru'], 'события — с номером, как были')
 
     def test_location_icon_buttons(self):
+        """owner 16.12: app style — кнопки карточки точки текстом со значком (маленькие светлые пилюли, как в приложении):
+        позвонить, WhatsApp, маршрут; у bakery — ещё «Меню» акцентом; значки — из спрайта, без эмодзи"""
         emoji = re.compile('[\U0001F300-\U0001FAFF☀-➿☎\U0001F4DE\U0001F4CD]')
-        labels = {'ru': ('Маршрут', 'Позвонить'), 'kk': (self.i18n['kk']['page']['route'], self.i18n['kk']['page']['call']),
-                  'en': (self.i18n['en']['page']['route'], self.i18n['en']['page']['call'])}
+        P_ = lambda l: self.i18n[l]['page']
+        labels = {'ru': ('Позвонить', 'Маршрут', 'Меню'), 'kk': (P_('kk')['call'], P_('kk')['route'], P_('kk')['card_menu']),
+                  'en': (P_('en')['call'], P_('en')['route'], P_('en')['card_menu'])}
         for l, html in self.pages.items():
             self.assertEqual(html.count('<svg class="icons"'), 1, '%s: один спрайт значков' % l)
             for sym in ('i-pin', 'i-phone', 'i-wa'):
                 self.assertIn('<symbol id="%s"' % sym, html, l)
-            cards = re.findall(r'<div class="loc-card">(.*?)\n    </div>', html, re.S)
+            cards = re.findall(r'<div class="loc-card">(.*?)\n *</div>\n *</div>', html, re.S)
+            self.assertEqual(len(cards), 5, l)
             for c in cards:
-                links = re.search(r'<div class="loc-links">(.*?)</div>', c, re.S).group(1)
+                links = re.search(r'<div class="loc-links">(.*?)$', c, re.S).group(1)
                 self.assertNotRegex(links, emoji, '%s: без эмодзи' % l)
-                btns = re.findall(r'<a class="ib( route| wa)?" href="([^"]+)"[^>]*onclick="track\(\'(loc_\w+)\'[^"]*" aria-label="([^"]+)" title="([^"]+)">'
-                                  r'<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-(\w+)"/></svg></a>', links)
-                self.assertEqual([(cl, ev, lab, tit, ic) for cl, _, ev, lab, tit, ic in btns],
-                                 [(' route', 'loc_route', labels[l][0], labels[l][0], 'pin'), ('', 'loc_call', labels[l][1], labels[l][1], 'phone'),
-                                  (' wa', 'loc_wa', 'WhatsApp', 'WhatsApp', 'wa')], l)
-                self.assertTrue(btns[1][1].startswith('tel:') and btns[2][1].startswith('https://wa.me/'))
-            self.assertEqual(len(re.findall(r'<a class="pill" [^>]*>[^<]+</a>', html)), 1, '%s: «Меню» у bakery — текстовой пилюлей' % l)
+                btns = re.findall(r'<a class="btn xs secondary( wa)?" href="([^"]+)"[^>]*onclick="track\(\'(loc_\w+)\'[^"]*">'
+                                  r'<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-(\w+)"/></svg>([^<]+)</a>', links)
+                self.assertEqual([(cl, ev, ic, lab) for cl, _, ev, ic, lab in btns],
+                                 [('', 'loc_call', 'phone', labels[l][0]), (' wa', 'loc_wa', 'wa', 'WhatsApp'), ('', 'loc_route', 'pin', labels[l][1])], l)
+                self.assertTrue(btns[0][1].startswith('tel:') and btns[1][1].startswith('https://wa.me/'))
+            self.assertEqual(re.findall(r'<a class="btn xs" [^>]*>([^<]+)</a>', html), [labels[l][2]], '%s: «Меню» у bakery' % l)
         css = style(self.pages['ru'])
-        ib = re.search(r'\}\.ib\{([^}]*)\}', css).group(1)
-        self.assertIn('width:var(--h-touch);height:var(--h-touch)', ib, 'касание 48 px')
-        self.assertNotIn('background', ib, 'заливка — тоном из общего слоя кнопок (tests/test_glass.py), не своя')
-        self.assertRegex(css, r'\.ib\.route,[^{]*\{--tone-bg:var\(--btn-accent\);[^}]*color:var\(--c-on-accent\)\}', 'маршрут — акцент (owner 16.12: app style)')
+        self.assertIn('.btn.wa{text-transform:none}', css, 'WhatsApp — имя собственное, не строчными')
         lic = read('docs/LICENSES-media.md')
         for need in ('Lucide', 'ISC', 'Simple Icons', 'CC0', 'map-pin', 'phone', 'whatsapp'):
             self.assertIn(need, lic)
 
     def test_faq_collapsed_details(self):
+        """owner 16.12: app style — вопросы строками-аккордеоном на surface (радиус 20): первые seo.FAQ_SHOWN видны свёрнутыми,
+        остальные — под «все вопросы» (тоже <details>, по умолчанию закрыт, раскрытие — событие faq_list); без JS"""
         faq = json.loads(read('tools/faq.json'))
         for l, html in self.pages.items():
-            sec = re.search(r'<section class="faq" id="faq">(.*?)</section>', html, re.S).group(1)
-            box = re.search(r'<details class="faq-box"([^>]*)>\n\s*<summary class="faq-sum"><h2>([^\n]+)</h2></summary>(.*?)</details>\n\s*<p class="faq-more">', sec, re.S)
-            self.assertIsNotNone(box, '%s: вопросы — в свёрнутой плашке <details>' % l)
-            self.assertNotRegex(box.group(1), r'(?:^|\s)open(?:[\s=>]|$)', '%s: по умолчанию свёрнуто' % l)
-            self.assertEqual(len(re.findall(r'<details ontoggle="if\(this\.open\)track\(\'faq_open\'', box.group(3))), len(faq), l)
+            sec = re.search(r'<section class="faq sec shell" id="faq">(.*?)</section>', html, re.S).group(1)
+            self.assertNotRegex(sec, r'<details[^>]*\sopen\b', '%s: по умолчанию свёрнуто' % l)
+            rows = re.findall(r'<details ontoggle="if\(this\.open\)track\(\'faq_open\',\{q:(\d+)\}\)"><summary>', sec)
+            self.assertEqual([int(x) for x in rows], list(range(1, len(faq) + 1)), l)
+            head, rest = sec.split('<details class="faq-all"')
+            self.assertEqual(len(re.findall(r"track\('faq_open'", head)), seo.FAQ_SHOWN, '%s: видно сразу' % l)
+            self.assertRegex(rest, r'^ ontoggle="if\(this\.open\)track\(\'faq_list\'\)"><summary>%s</summary><div class="faq-list">'
+                             % re.escape(self.i18n[l]['home']['faq_all']), l)
             self.assertNotIn('<script', sec)
+        self.assertEqual(seo.FAQ_SHOWN, 5)
         css = style(self.pages['ru'])
-        self.assertIn('max-width:760px;margin:0 auto', re.search(r'\.faq-box\{([^}]*)\}', css).group(1))
-        self.assertIn('justify-content:center', re.search(r'\.faq-sum\{([^}]*)\}', css).group(1))
+        self.assertIn('border-radius:var(--r-md);background:var(--c-surface)', re.search(r'\.faq-list details\{([^}]*)\}', css).group(1))
+        self.assertEqual(root_vars(self.pages['ru'])['--r-md'], '20px')
 
-    def test_subscription_video_files_and_credits(self):
-        """плитка подписки — видео налива кофе (владелец 1.11, вместо Lottie): файлы с хэшем, webm первым, постер маленький,
-        источник и лицензия Mixkit в разметке и docs; анимация, плеер и tools/lottie_brand.py удалены"""
-        V = seo.SUB_VIDEO
-        for k in ('webm', 'mp4', 'poster'):
-            self.assertRegex(V[k], r'^/assets/latte-pour(?:-poster)?\.[0-9a-f]{8}\.(webm|mp4|webp)$', k)
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, V[k].lstrip('/'))), V[k])
-        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, V['mp4'].lstrip('/'))), 1.2 * 1024 * 1024, 'mp4 ≤ 1,2 МБ')
-        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, V['webm'].lstrip('/'))), 1.2 * 1024 * 1024)
-        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, V['poster'].lstrip('/'))), 30 * 1024, 'постер маленький')
+    def test_hero_video_files_and_credits(self):
+        """видео налива кофе (владелец 1.11, Mixkit; owner 16.12: app style — теперь первый экран, а не плитка подписки): файлы
+        с хэшем, webm первым, постер маленький и в preload (картинка первого экрана), источник и лицензия Mixkit в разметке и
+        docs; само видео — без autoplay и preload, играет только на экране (seo.VIDEO_JS в общем файле)"""
         for l, html in self.pages.items():
-            tile = re.search(r'<div class="promo-tile sub-tile">(.*?)\n *</div>', html, re.S).group(1)
-            self.assertIn('<!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License', tile)
-            vid = re.search(r'<video class="sub-video" ([^>]*)>\s*<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)" type="video/mp4">\s*</video>', tile)
-            self.assertIsNotNone(vid, '%s: видео во всю плитку, webm первым' % l)
-            attrs = vid.group(1)
-            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'poster="%s"' % V['poster']):
+            zone = re.search(r'<div class="hero-zone">(.*?)<nav class="hero-nav"', html, re.S).group(1)
+            self.assertIn('<!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License', zone, l)
+            vid = re.search(r'<video class="hero-video" ([^>]*)>\s*<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)" type="video/mp4">\s*</video>', zone)
+            self.assertIsNotNone(vid, '%s: видео во весь первый экран, webm первым' % l)
+            attrs, webm, mp4 = vid.groups()
+            poster = re.search(r'poster="([^"]+)"', attrs).group(1)
+            for f, rx in ((webm, r'latte-pour\.[0-9a-f]{8}\.webm$'), (mp4, r'latte-pour\.[0-9a-f]{8}\.mp4$'), (poster, r'latte-pour-poster\.[0-9a-f]{8}\.webp$')):
+                self.assertRegex(f, rx, l)
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, f.lstrip('/'))), f)
+            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'aria-hidden="true"'):
                 self.assertIn(a, attrs, l)
             self.assertNotIn('autoplay', attrs, '%s: играет только на экране — через IntersectionObserver' % l)
-            self.assertEqual((vid.group(2), vid.group(3)), (V['webm'], V['mp4']))
-            self.assertNotIn(seo.SUB_JS, html, l)
-            self.assertIn(seo.script_body(seo.SUB_JS), seo.site_js()[1], 'загрузчик — в общем файле assets/site.<хэш>.js')
+            self.assertIn('<link rel="preload" href="%s" as="image" fetchpriority="high">' % poster, html.split('</head>')[0], l)
+            self.assertNotRegex(html, r'<link[^>]+latte-pour\.[0-9a-f]{8}\.(?:mp4|webm)', '%s: видео не в preload' % l)
             self.assertIn(seo.site_tag(), html, l)
-            self.assertNotRegex(html, r'<link[^>]+latte-pour', '%s: видео не в preload' % l)
-            self.assertNotRegex(html, r'(?i)lottie|brewing-coffee|sub-anim', '%s: от Lottie ничего не осталось' % l)
+            self.assertNotRegex(html, r'(?i)lottie|brewing-coffee|sub-anim|sub-video', '%s: от Lottie и плитки подписки ничего не осталось' % l)
+        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4'):
+            self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', f)), 1.2 * 1024 * 1024, f)
+        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', 'latte-pour-poster.eace987c.webp')), 30 * 1024, 'постер маленький')
+        self.assertIn(seo.script_body(seo.VIDEO_JS), seo.site_js()[1], 'загрузчик — в общем файле assets/site.<хэш>.js')
         css = style(self.pages['ru'])
-        self.assertIn('.sub-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover', css)
-        self.assertIn('background:rgba(20,14,10,.75)', re.search(r'\.tile-cap\{([^}]*)\}', css).group(1), 'ровная плашка под подписью (11.11)')
-        self.assertNotIn('latte-pour', re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1))
+        self.assertIn('.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover', css)
+        self.assertNotIn('latte-pour.', re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1).replace('latte-pour-poster', ''))
         for gone in ('assets/lottie_light.23cd2c01.js', 'assets/brewing-coffee.df6fc172.json', 'assets/brewing-coffee-poster.b7411dfe.webp',
                      'assets/brewing-coffee.2e74c5d9.json', 'assets/brewing-coffee-poster.f762aef7.webp', 'tools/lottie_brand.py'):
             self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), 'удалено: ' + gone)
         lic = read('docs/LICENSES-media.md')
-        for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', V['mp4'].lstrip('/'),
-                     V['webm'].lstrip('/'), V['poster'].lstrip('/'), 'tools/build_sub_video.py'):
+        for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', 'assets/latte-pour.eaff9eed.mp4',
+                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py'):
             self.assertIn(need, lic)
         tool = read('tools/build_sub_video.py')
         self.assertIn('xfade', tool, 'петля без рывка')
         self.assertIn('-an', tool.split('X264')[0] + tool, 'без звука')
 
-    def test_subscription_video_loader_in_node(self):
+    def test_video_loader_in_node(self):
+        """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — hero и карточка акции): после load каждое видео
+        под своим IntersectionObserver-наблюдением: на экране — play (muted), вне экрана — pause; reduced-motion и без
+        IntersectionObserver — только постер"""
         node = find_node()
         if not node:
             self.skipTest('нет node')
-        js = re.search(r'<script>(.*)</script>', seo.SUB_JS, re.S).group(1)
+        js = re.search(r'<script>(.*)</script>', seo.VIDEO_JS, re.S).group(1)
         harness = r"""
 const vm = require('vm'); const js = %s; const out = {};
 function run(opts) {
   const log = [], loadL = [];
-  const v = { muted: false, play() { log.push(['play', this.muted]); return Promise.resolve(); }, pause() { log.push(['pause']); } };
-  const ctx = { document: { querySelector: s => s === '.sub-video' ? v : null, readyState: opts.ready || 'complete' },
+  const mk = n => ({ n, muted: false, play() { log.push(['play', n, this.muted]); return Promise.resolve(); }, pause() { log.push(['pause', n]); } });
+  const vs = [mk('hero'), mk('grill')];
+  const ctx = { document: { querySelectorAll: s => s === '.hero-video,.grill-video' ? vs : [], readyState: opts.ready || 'complete' },
     matchMedia: () => ({ matches: !!opts.reduce }), addEventListener: (t, f) => loadL.push([t, f]) };
-  if (!opts.noIO) ctx.IntersectionObserver = function (cb, o) { this.observe = el => log.push(['observe', el === v, o.threshold]); ctx.__cb = cb; };
+  if (!opts.noIO) ctx.IntersectionObserver = function (cb, o) { this.observe = el => log.push(['observe', el.n, o.threshold]); ctx.__cb = cb; };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
   if (opts.ready === 'loading') { log.push(['before load']); loadL.forEach(([t, f]) => t === 'load' && f()); }
-  const fire = on => ctx.__cb && ctx.__cb([{ isIntersecting: on }]);
-  fire(true); fire(false); fire(true);
+  const fire = (v, on) => ctx.__cb && ctx.__cb([{ isIntersecting: on, target: v }]);
+  fire(vs[0], true); fire(vs[1], true); fire(vs[0], false);
   return log;
 }
 out.normal = run({}); out.before_load = run({ ready: 'loading' }); out.reduce = run({ reduce: true }); out.no_io = run({ noIO: true });
@@ -1424,7 +1374,7 @@ console.log(JSON.stringify(out));
             r = subprocess.run([node, f], capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
         got = json.loads(r.stdout)
-        want = [['observe', True, .25], ['play', True], ['pause'], ['play', True]]
+        want = [['observe', 'hero', .25], ['observe', 'grill', .25], ['play', 'hero', True], ['play', 'grill', True], ['pause', 'hero']]
         self.assertEqual(got['normal'], want, 'на экране — play (muted), вне экрана — pause')
         self.assertEqual(got['before_load'], [['before load']] + want, 'до load ничего не грузим')
         self.assertEqual(got['reduce'], [], 'reduced-motion — только постер')
@@ -1496,13 +1446,19 @@ const out = {};
 let p;
 for (const [name, h] of [['open', 10], ['closed', 20]]) {     // UTC 10:00 = 15:00 в Алматы, UTC 20:00 = 01:00
   p = page({ store: { dc_point: '05' }, utcHour: h }); const pill = p.els['pill-point'];
-  out['pill_' + name] = [pill.querySelector('b').textContent, pill.querySelector('span').textContent];
+  out['pill_' + name] = [pill.querySelector('b').textContent, pill.querySelector('small').textContent];
 }
+// owner 16.12: app style — точку строки листа или карточки узнаём по её ссылке tel:
 p = page({});
-const addr = { textContent: 'Абая, 44А' }, card = { querySelector: s => s === 'h3,.bn b' ? addr : null };
+const tel = { getAttribute: k => k === 'href' ? 'tel:+77770355617' : null }, card = { querySelector: s => s === 'a[href^="tel:"]' ? tel : null };
 const target = { closest: s => s === 'a,button' ? {} : (s === '.branch-row,.loc-card' ? card : null) };
 p.listeners.click.forEach(f => f({ target }));
-out.pill_click = [p.store.dc_point, p.els['pill-point'].querySelector('b').textContent, p.els['pill-point'].querySelector('span').textContent];
+out.pill_click = [p.store.dc_point, p.els['pill-point'].querySelector('b').textContent, p.els['pill-point'].querySelector('small').textContent];
+// ближайшая от tools/near.js — показывается, но не запоминается; выбранная человеком важнее
+p = page({}); p.ctx.dcPick('+77773278566');
+out.pill_near = [p.store.dc_point || null, p.els['pill-point'].querySelector('b').textContent];
+p = page({ store: { dc_point: '01' } }); p.ctx.dcPick('+77773278566');
+out.pill_near_saved = p.els['pill-point'].querySelector('b').textContent;
 for (const mode of ['cafe', 'togo']) {
   p = page({}); vm.runInContext("openMenu(" + (mode === 'togo' ? "'togo'" : '') + ")", p.ctx);
   out['menu_' + mode] = (p.els['mm-cols'].innerHTML.match(/<div class="mm-intro">(.*?)<\/div>/) || [])[1];
@@ -1518,9 +1474,12 @@ console.log(JSON.stringify(out));
             r = subprocess.run([node, h, data], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         got = json.loads(r.stdout)
-        self.assertEqual(got['pill_open'], ['Жандосова, 94/12', ' · открыто до 22:00'])
-        self.assertEqual(got['pill_closed'], ['Жандосова, 94/12', ' · откроется в 07:00'])
-        self.assertEqual(got['pill_click'], ['03', 'Абая, 44А', ' · открыто 24/7'])
+        # owner 16.12: app style — пилюля: адрес жирным, под ним статус
+        self.assertEqual(got['pill_open'], ['Жандосова, 94/12', 'открыто до 22:00'])
+        self.assertEqual(got['pill_closed'], ['Жандосова, 94/12', 'откроется в 07:00'])
+        self.assertEqual(got['pill_click'], ['03', 'Абая, 44А', 'открыто 24/7'])
+        self.assertEqual(got['pill_near'], [None, 'Жандосова, 94/12'], 'ближайшую не запоминаем')
+        self.assertEqual(got['pill_near_saved'], 'Розыбакиева, 247/8', 'выбранная точка важнее ближайшей')
         self.assertEqual(got['menu_cafe'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты · Сервисный сбор 10% добавляется к счёту.</p>')
         self.assertEqual(got['menu_togo'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты</p>', 'bakery — без сервисного сбора')
 

@@ -120,13 +120,14 @@ class TestVersions(unittest.TestCase):
             # 11.11: + общий файл «ближайшая точка — сверху» (<script src=/assets/near.<хэш>.js defer>, tests/test_near.py); без JS порядок тот же
             # 11.11 (запас веса): движение, загрузчики видео подписки и курицы и загрузка gtag.js — один общий файл с главной
             # assets/site.<хэш>.js (defer); встроенными остались ранние скрипты <head> и JSON-LD
+            # owner 16.12: app style — подписки нет; один загрузчик видео (seo.VIDEO_JS: hero и акция) — в том же общем файле
             self.assertEqual(len(re.findall(r'<script\b', page)), 7, 'аналитика, переход, язык, заставка, JSON-LD, near, общий код')
             self.assertEqual(re.findall(r'<script\b[^>]*\bsrc=[^>]*>', page),
                              [t.replace('</script>', '') for t in (seo.near_tag(self.main), seo.site_tag())], 'внешние — near и общий код')
             self.assertTrue(all('gtag' in s or '"@context"' in s or "classList.add('intro-on')" in s or s == seo.VT_JS or s == seo.LANG_JS
                                 for s in scripts))
             site = seo.site_js()[1]
-            for js in (seo.MOTION_JS, seo.SUB_JS, seo.GRILL_JS):
+            for js in (seo.MOTION_JS, seo.VIDEO_JS):
                 self.assertNotIn(js, page)
                 self.assertIn(seo.script_body(js), site, 'движение и видео — в общем файле')
             self.assertIn('googletagmanager.com/gtag/js?id=%s' % seo.GA_ID, site, 'gtag.js — после load, из общего файла')
@@ -155,7 +156,7 @@ class TestVersions(unittest.TestCase):
             ids = re.findall(r'<symbol id="([\w-]+)"', sprite)
             used = set(re.findall(r'href="#([\w-]+)"', body.replace(sprite, '')))
             self.assertEqual(set(ids), used & main_ids, '%s: в спрайте ровно используемые значки' % l)
-            self.assertLessEqual(used - {'top', 'about', 'features', 'locations', 'faq', 'contacts'}, set(ids), '%s: каждый значок нашёлся' % l)
+            self.assertLessEqual(used - {'top', 'promo', 'about', 'features', 'locations', 'faq', 'contacts'}, set(ids), '%s: каждый значок нашёлся' % l)
             self.assertTrue(set(ids) < main_ids, '%s: значки меню главной (лупа, фото) сюда не нужны' % l)
             self.assertNotRegex(body, r'(?m)^[ \t]+<', '%s: отступов перед тегами нет' % l)
             self.assertNotRegex(body, r'<(?:pre|textarea)\b', l)
@@ -166,7 +167,11 @@ class TestVersions(unittest.TestCase):
             page = self.pages[('home', l)]
             self.assertIn('href="/#menu-%s"' % l, page, 'меню главной на этом языке')
             self.assertIn('href="/#menu-togo-%s"' % l, page, 'меню bakery to go на этом языке')
-            self.assertIn('href="https://delcappuccino.kz/"', page)
+            # owner 16.12: inactive until the iPhone app — заказ в приложении не ссылка, а неактивная кнопка «скоро»
+            # заказ онлайн на сайте — пока только строкой в ответах FAQ (уточняется у владельца)
+            self.assertNotIn('href="https://delcappuccino.kz/"', re.sub(r'<section class="faq.*?</section>', '', page, flags=re.S))
+            self.assertIn('<button type="button" class="btn secondary" disabled>%s <small>%s</small></button>'
+                          % (seo.i18n()[l]['home']['order'], seo.i18n()[l]['home']['soon']), page)
             self.assertIn('href="/%s"' % MENU[l][1][len(SITE):], page, 'ссылка на текстовое меню')
             # каждая ссылка на меню главной проходит через MENU_HASH из её JS — иначе меню не откроется
             js_re = re.search(r'const MENU_HASH=/(.*?)/;', as_run(self.main)).group(1)

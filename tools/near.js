@@ -14,7 +14,10 @@
      .fb-grid (/otzyv) — спрашиваем сразу при открытии: человек пришёл выбрать филиал, часто по QR прямо в кафе;
      .loc-grid (/, /kk/, /en/) — не при входе, а когда блок попал в экран (IntersectionObserver); если разрешение уже
        дано (Permissions API, где он есть) — сразу, без ожидания блока (запроса браузер не покажет).
-     Ближайшая — первой, на каждой — расстояние; точка без координат — в конце. Перестановка: блок на экране — FLIP
+     Ближайшая — первой, на каждой — расстояние; точка без координат — в конце. На /, /kk/, /en/ ближайшая ещё с кольцом
+     (класс near) и подписью «ближайшая к вам» — её текст на языке страницы лежит в разметке (<p class="near-tag" hidden>),
+     скрипт переносит его в карточку; пилюля точки в шапке главной показывает ближайшую через window.dcPick(телефон), если
+     человек ещё не выбирал точку (owner 16.12: app style). Сам выбор и место человека не запоминаются. Перестановка: блок на экране — FLIP
      (transform) или проявление (opacity), иначе и при reduced-motion — мгновенно. Без JS порядок исходный.
      Отказ, ошибка, тайм-аут, нет геолокации — порядок прежний, в блоке ничего; на /otzyv — одна спокойная строка .fb-geo
      (её текст — tools/pages_i18n.json, otzyv.geo; без JS скрыта).
@@ -97,6 +100,13 @@
         labels.forEach(function (x) { x[0].textContent = km(x[1], H.lang); });
       }
       paint();
+      /* ближайшая — кольцо и подпись «ближайшая к вам» (только /, /kk/, /en/; на /otzyv — now — нет) */
+      var near = list[0], tag = d.querySelector('.near-tag');
+      if (near.d < Infinity && !now) {
+        near.c.className += ' near';
+        if (tag) { tag.hidden = false; near.c.insertBefore(tag, near.c.firstChild); }
+        if (window.dcPick) window.dcPick(near.c.querySelector('a[href^="tel:"]').getAttribute('href').slice(4));
+      }
       /* /otzyv меняет язык без перезагрузки (<html lang>) — подписи следом: «км» ↔ «km» */
       if (window.MutationObserver) new MutationObserver(paint).observe(H, { attributes: true, attributeFilter: ['lang'] });
       if (focus && focus !== d.activeElement && focus.focus) try { focus.focus({ preventScroll: true }); } catch (e) {}

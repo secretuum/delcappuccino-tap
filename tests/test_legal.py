@@ -79,16 +79,17 @@ class TestLegalLinks(unittest.TestCase):
         for p in FOOTER_PAGES:
             html, foot = read(p), footer(read(p))
             self.assertTrue(foot, '%s: нет <footer>' % p)
-            m = re.search(r'<span class="f-legal">(.*?)</span>', foot, re.S)
+            m = re.search(r'<p class="f-legal">(.*?)</p>', foot, re.S)   # owner 16.12: app style — строка документов под кнопками
             self.assertIsNotNone(m, '%s: в подвале нет блока f-legal' % p)
             links = re.findall(r'<a href="([^"]*)" onclick="([^"]*)">([^<]*)</a>', m.group(1))
             ext = {'index.html': '', 'kk/index.html': '.kk', 'en/index.html': '.en'}[p]   # подвал /kk/ и /en/ — на свою языковую версию
             self.assertEqual([h for h, _, _ in links], ['/legal/%s%s.html' % (d, ext) for d in DOCS], p)
             self.assertEqual([o for _, o, _ in links], ["track('legal_open',{doc:'%s'})" % d for d in DOCS], p)
             self.assertEqual([t for _, _, t in links], DOC_TITLES[p], '%s: названия на языке страницы' % p)
-            # «Уголок потребителя» — первой ссылкой того же ряда (владелец 31.10: не кнопкой, а как документы)
-            self.assertRegex(m.group(1), r'^<a class="f-ugolok" href="/ugolok/" onclick="track\(\'cta_ugolok\'\)">[^<]+</a> <a href="/legal/offer%s\.html"' % re.escape(ext), p)
-            self.assertEqual(foot.count('class="f-ugolok"'), 1, p)
+            # owner 16.12: app style (одобренный макет) — «Уголок потребителя» снова кнопкой: белая пилюля рядом с «Жалобы и
+            # предложения» над строкой документов (было 31.10: ссылкой в ряду документов)
+            self.assertRegex(foot, r'<div class="f-btns">.*<a class="btn secondary f-ugolok" href="/ugolok/" onclick="track\(\'cta_ugolok\'\)">[^<]+</a></div>', p)
+            self.assertEqual(foot.count('f-ugolok"'), 1, p)
             # ссылки только в подвале — ровно по одной на документ на всей странице
             self.assertEqual(len(re.findall(LEGAL_REF, html)), 3, '%s: ссылки на legal/ — только три в подвале' % p)
             self.assertEqual(len(re.findall(LEGAL_REF, foot)), 3, p)
@@ -117,15 +118,14 @@ class TestLegalLinks(unittest.TestCase):
         self.assertNotIn('legal', ' '.join(seo.YM_GOALS.values()))
 
     def test_footer_styles_mobile(self):
-        # скромно (не кнопка), на телефоне — в колонке рядом с «Уголком», переносы между ссылками, без горизонтальной прокрутки
+        # owner 16.12: app style — документы скромной строкой текста (не кнопки) под кнопками подвала; абзац переносится сам,
+        # горизонтальной прокрутки нет
         for p in FOOTER_PAGES:
             html = read(p)
             css = html[html.index('<style>'):html.index('</style>')]
-            self.assertIn('.f-row .f-legal{display:inline-flex;flex-wrap:wrap;justify-content:center;', css, p)
-            self.assertIn('max-width:100%', re.search(r'\.f-row \.f-legal\{[^}]*\}', css).group(0), p)
-            self.assertNotRegex(css, r'\.f-legal[^{]*\{[^}]*(?:border|background)', '%s: ссылки на документы — не кнопки' % p)
-            self.assertRegex(css, r'@media\(max-width:680px\)\{[^@]*\.f-row \.f-legal\{order:-1', '%s: на телефоне — первым в колонке' % p)
-            self.assertNotRegex(css, r'\.f-ugolok[^{]*\{[^}]*(?:border|background|padding)', '%s: «Уголок» — не кнопка, как документы' % p)
+            self.assertIn('.f-legal{margin-top:var(--s-12);font-size:13px;line-height:18px}', css, p)
+            self.assertIn('.f-legal a{color:inherit;text-decoration:none}', css, p)
+            self.assertNotRegex(css, r'\.f-legal[^{]*\{[^}]*(?:border|background|white-space)', '%s: ссылки на документы — не кнопки' % p)
 
 
 class TestLegalHidden(unittest.TestCase):

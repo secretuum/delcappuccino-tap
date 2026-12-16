@@ -296,7 +296,10 @@ class TestFirstScreen(unittest.TestCase):
         self.assertTrue(lazy, 'ни одной lazy-картинки')
         for i in lazy:
             self.assertEqual((i.get('decoding') or '').lower(), 'async', f"строка {i['_line']}: lazy без decoding=async")
-        self.assertTrue(any((i.get('fetchpriority') or '').lower() == 'high' for i in self.page.imgs),
+        # owner 16.12: app style — герой теперь видео с постером: постер — preload с fetchpriority=high (картинки <img> в hero нет)
+        hero = re.search(r'<video class="hero-video" poster="([^"]+)"', self.html).group(1)
+        self.assertTrue(any((i.get('fetchpriority') or '').lower() == 'high' for i in self.page.imgs) or
+                        any(l.get('href') == hero and (l.get('fetchpriority') or '').lower() == 'high' for l in self.page.links),
                         'у героя нет fetchpriority=high')
 
     def test_preloads_exist(self):
@@ -327,17 +330,8 @@ class TestFirstScreen(unittest.TestCase):
         self.assertIn('rel="manifest"', head)
 
 
-def polygon_area_pct(clip):
-    """Площадь clip-path: polygon(x% y%, ...) в долях бокса (формула шнурков)."""
-    nums = [float(x) for x in re.findall(r'(-?\d+(?:\.\d+)?)%', clip)]
-    pts = list(zip(nums[0::2], nums[1::2]))
-    return abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
-                   for i in range(len(pts)))) / 2 / (100 * 100)
-
-
 class TestGrillPromo(unittest.TestCase):
-    """Акция «Курица гриль» в hero: видео не тяжелит первый экран, в окне огня его видно ≥ 75% бокса (владелец, 19.10)."""
-    VIDEO_MIN = 0.75
+    """Акция «Курица гриль»: видео не тяжелит первый экран (владелец, 19.10); с 16.12 — карточка приложения без огня"""
 
     @classmethod
     def setUpClass(cls):
@@ -367,68 +361,24 @@ class TestGrillPromo(unittest.TestCase):
         m = re.search(r'PRECACHE\s*=\s*\[(.*?)\]', sw, re.S)
         self.assertNotIn('.mp4', m.group(1), 'видео в PRECACHE sw.js')
         self.assertIn('mp4', sw.split('addEventListener(\'fetch\'')[1], 'sw.js должен пропускать видео мимо кэша')
-        self.assertIn('IntersectionObserver', self.html)
+        # 11.11: загрузчик видео — в общем файле assets/site.<хэш>.js (seo.VIDEO_JS с 16.12: hero и акция)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import seo_jsonld as seo
+        self.assertIn('IntersectionObserver', seo.site_js()[1])
+        self.assertIn(seo.site_tag(), self.html)
         self.assertIn('prefers-reduced-motion', self.html)
 
-    def test_fire_window_shows_video(self):
-        """Огонёк — SVG с плавными кривыми, видео в окне-языке видно не меньше половины своего бокса."""
-        m = re.search(r'<svg class="grill-fire"[^>]*viewBox="0 0 (\d+) (\d+)"[^>]*>(.*?)</svg>', self.html, re.S)
-        self.assertIsNotNone(m, 'нет <svg class="grill-fire">')
-        paths = re.findall(r'<path[^>]*\sd="([^"]+)"', m.group(3))
-        self.assertGreaterEqual(len(paths), 2, 'нужны внешнее пламя и внутренний язык')
-        for d in paths:
-            self.assertRegex(d, r'[CQ]', 'контур пламени должен быть плавным (кривые C/Q)')
-        self.assertNotIn('<image', m.group(3), 'рамка — только CSS/SVG, без растров')
-        self.assertIn('#FFE500', m.group(3).upper(), 'внутри пламени нет жёлтого')
-        clip = re.search(r'\.grill-win\{[^}]*clip-path:polygon\(([^)]+)\)', self.html)
-        self.assertIsNotNone(clip, 'у окна .grill-win нет clip-path: polygon(...)')
-        visible = polygon_area_pct(clip.group(1))
-        self.assertGreaterEqual(visible, self.VIDEO_MIN, f'окно оставляет {visible:.0%} бокса видео < {self.VIDEO_MIN:.0%}')
-
-    def test_video_layer_above_fire(self):
-        """Заявка 20992 вернулась: svg лежал поверх видео. Окно с видео должно рисоваться над пламенем,
-        а подпись — внутри окна (режется его контуром, на кремовом фоне текста нет). Виньетки .grill-glow нет — плоско (11.11)."""
-        def z(sel):
-            m = re.search(r'\n' + re.escape(sel) + r'\{([^}]*)\}', self.html)
-            self.assertIsNotNone(m, 'нет правила ' + sel)
-            zi = re.search(r'z-index:(-?\d+)', m.group(1))
-            return int(zi.group(1)) if zi else 0
-        self.assertGreater(z('.grill-win'), z('.grill-fire'), 'окно .grill-win должно быть над svg .grill-fire')
-        def inner(tag_start):
-            # содержимое <div …> до парного </div> (с 31.10 в окне ещё и подпись <p class="grill-cap"> — по уровню вложенности,
-            # а не по отступам)
-            i = self.html.index(tag_start) + len(tag_start)
-            depth, j = 1, i
-            while depth:
-                m = re.compile(r'<div\b|</div>').search(self.html, j)
-                depth += 1 if m.group(0) == '<div' else -1
-                j = m.end()
-            return self.html[i:m.start()]
-        frame = inner('<div class="grill-frame">')
-        self.assertLess(frame.index('<svg class="grill-fire"'), frame.index('<div class="grill-win">'),
-                        'svg пламени должен идти в DOM раньше окна с видео')
-        win = inner('<div class="grill-win">')
-        # редизайн 31.10: подпись — внутри окна, поверх видео; с 11.11 (владелец: «только цену») — одна метка цены;
-        # с 1.11 бегущая строка — не в огне, а полосой под плитками акций (её перекрывали зубцы пламени)
-        for part in ('<video class="grill-video"', '<span class="grill-price"'):
-            self.assertIn(part, win, part + ' должен быть внутри окна .grill-win')
-        self.assertNotIn('grill-ticker', win)
-        self.assertNotIn('z-index:1', re.search(r'\n\.grill-fire\{([^}]*)\}', self.html).group(1))
-        self.assertNotIn('grill-glow', self.html, 'свечения-виньетки нет (владелец 11.11: «все плоским»)')
-
-    def test_ticker_seamless_and_static_on_reduced_motion(self):
-        spans = re.findall(r'<div class="grill-ticker"[^>]*>(.*?)</div>', self.html, re.S)
-        self.assertTrue(spans)
-        parts = re.findall(r'<span>(.*?)</span>', spans[0])
-        self.assertEqual(len(parts), 2, 'бесшовный повтор — два одинаковых span')
-        self.assertEqual(parts[0], parts[1])
-        self.assertIn('ВНИМАНИЕ', parts[0])
-        self.assertRegex(self.html, r'@keyframes grill-run\{to\{transform:translateX\(-100%\)\}\}')
-        self.assertRegex(self.html, r'prefers-reduced-motion:reduce\)\{\.grill-ticker span\{animation:none\}')
-        ticker_css = re.search(r'\.grill-ticker\{([^}]*)\}', self.html).group(1)
-        self.assertIn('color:#FFE500', ticker_css, 'бегущая строка должна быть чисто-жёлтой')
-        self.assertGreaterEqual(int(re.search(r'font-weight:(\d+)', ticker_css).group(1)), 800)
-        self.assertNotIn('text-shadow', ticker_css, 'без свечения (11.11): жёлтый на сплошном --c-danger — 4,8:1 (tests/test_flat.py)')
+    def test_fire_and_ticker_gone(self):
+        """owner 16.12: app style — карточка акции как в приложении: без огненной рамки и бегущей строки «ВНИМАНИЕ»; видео —
+        во всю карточку под тенью, подпись и цена — поверх. Скрипт рамки tools/flame_frame.py остаётся (вдруг вернём)"""
+        for gone in ('grill-fire', 'grill-win', 'grill-frame', 'grill-ticker', 'grill-run'):
+            self.assertNotIn(gone, self.html.replace('.ovl .grill-ticker span', ''), gone)   # то правило — в зоне меню, уберут там
+        self.assertNotIn('ВНИМАНИЕ', self.html.split('</head>')[1])
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, 'tools', 'flame_frame.py')))
+        card = re.search(r'<a class="promo-card grill-promo"[^>]*>(.*?)</a>', self.html, re.S).group(1)
+        self.assertLess(card.index('<video class="grill-video"'), card.index('<span class="pc-cap"'), 'подпись — поверх видео')
+        self.assertIn('<span class="sticker">акция</span>', card)
+        self.assertRegex(self.html, r'\n\.promo-card::after\{[^}]*background:var\(--shade-bottom\)', 'тень снизу — под подписью')
 
 
 class TestServiceWorker(unittest.TestCase):
@@ -726,7 +676,7 @@ out.menu = els['menu-modal'].classList.contains('open');
 out.modal = els['modal'].classList.contains('open');
 out.dcQ = R('window.dcQ');
 out.events = R('dataLayer').map(a => [...a]).filter(a => a[0] === 'event').map(a => a[1]);
-out.real = R('[openMenu, openModal, openGrill, goHome].map(f => String(f).indexOf("dcQ") < 0)');
+out.real = R('[openMenu, openModal, openGrill, goHome, openDish].map(f => String(f).indexOf("dcQ") < 0)');
 out.mode = R('menuMode'); out.tab = R('menuTab'); out.cat = R('menuCat'); out.grill = R("MENU_KITCHEN.findIndex(s => s.t === 'Блюда на гриле')");
 out.went = ctx.__went || null;
 console.log(JSON.stringify(out));
@@ -790,10 +740,10 @@ class TestCodeFiles(unittest.TestCase):
             self.assertIn('const %s = [' % name, data[0], name)
         code = '\n'.join(inline)
         for sig in ('function openMenu(', 'function openModal(', 'function openCard(', 'function renderFeed(', 'function menuSearch(',
-                    'function openGrill(', 'function goHome(', 'function waLink(', "querySelector('.grill-video')", 'loadGtag'):
+                    'function openGrill(', 'function openDish(', 'function goHome(', 'function waLink(', "querySelectorAll('.hero-video,.grill-video')", 'loadGtag'):
             self.assertNotIn(sig, code, 'в странице: ' + sig)
             self.assertIn(sig, as_run(self.main), 'в файлах кода: ' + sig)
-        for js in (self.seo.MOTION_JS, self.seo.SUB_JS):
+        for js in (self.seo.MOTION_JS, self.seo.VIDEO_JS):
             self.assertNotIn(self.seo.script_body(js), code)
         self.assertIn("register('sw.js')", code, 'service worker — регистрируется, как раньше')
 
@@ -838,7 +788,7 @@ class TestCodeFiles(unittest.TestCase):
         self.assertIn('requestAnimationFrame: f => (f(), 0)', harness)
         on = lambda rx: re.search(rx + r'[^>]*onclick="([^"]*)"', self.main).group(1)
         fab, pill = on(r'<button class="fab-menu"'), on(r'<button class="pill-point" id="pill-point"')
-        grill, brand = on(r'<a class="promo-tile grill-promo"'), on(r'<a class="brand"')
+        grill, brand = on(r'<a class="promo-card grill-promo"'), on(r'<a class="brand"')   # owner 16.12: app style — карточка акции
         with tempfile.TemporaryDirectory() as d:
             h, home = os.path.join(d, 'e.js'), self.files['home'][0]
             with open(h, 'w', encoding='utf-8') as f:
@@ -852,7 +802,7 @@ class TestCodeFiles(unittest.TestCase):
             self.assertEqual((got['errors'], got['queued']), ([], ['openMenu()']), 'нажатие до кода — без ошибки, вызов ждёт')
             self.assertEqual((got['menu'], got['modal'], got['dcQ']), (True, False, None), 'код загрузился — меню открылось')
             self.assertEqual(got['events'], ['cta_menu', 'menu_open'], 'события те же: нажатие и открытие — по разу')
-            self.assertEqual(got['real'], [True] * 4, 'заглушки заменены функциями кода')
+            self.assertEqual(got['real'], [True] * 5, 'заглушки заменены функциями кода (с 16.12 и openDish — хиты меню)')
             got = run([pill, fab])
             self.assertEqual((got['errors'], got['queued']), ([], ['openModal(route)', 'openMenu()']))
             self.assertEqual((got['menu'], got['modal']), (True, False), 'выполняется последнее нажатие, окна не громоздятся')

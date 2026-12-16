@@ -129,7 +129,7 @@ class TestNearFile(unittest.TestCase):
 
     def test_tag_right_after_the_cards(self):
         for p in ('index.html', 'kk/index.html', 'en/index.html'):
-            self.assertRegex(read(p), r'(?s)<section class="locations" id="locations">(?:(?!</section>).)*</section>\n' + re.escape(seo.near_tag(self.main)),
+            self.assertRegex(read(p), r'(?s)<section class="locations[^"]*" id="locations">(?:(?!</section>).)*</section>\n' + re.escape(seo.near_tag(self.main)),
                              '%s: за блоком #locations' % p)
         self.assertIn('</main>\n' + seo.near_tag(self.main) + '\n', read('otzyv/index.html'), '/otzyv: за карточками')
 
