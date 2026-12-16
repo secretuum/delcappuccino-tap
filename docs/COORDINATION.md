@@ -31,7 +31,7 @@ Owner 16.12: redo the whole site in the style of the coffee app (kofe-app), «т
 owner). Source of the look: design system «del Cappuccino — дизайн-код приложения»
 (https://claude.ai/artifact/9ubaD9t8sCEfnGtaZ76CS2) and kofe-app `app/src/theme/` (v5 layout, store-build colours «Ұшқын»).
 Owner fixes 16.12: no coffee subscription on the site (not sold yet; the tile goes with the redesign); KMDB halal — the
-badge, not a text line. The «Курица гриль» promo (6000 → 3990 ₸) stays.
+badge, not a text line. The «Курица гриль» promo (6000 → 3990 ₸) stays; owner 16.12 later: new price 4 500 ₸, 6 000 struck out (`fixes-1612`).
 
 Flow: integration branch `redesign` (from master `2d2be3d`). Each worker branches from `origin/redesign` and opens a PR
 into `redesign`; the main terminal reviews and merges it there. `redesign` → `master` is one PR at the very end, after all

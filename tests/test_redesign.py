@@ -409,9 +409,10 @@ class TestPage(unittest.TestCase):
         внутри нет других элементов управления. «Курица гриль» — во всех кофейнях (11.11)"""
         hash_re = re.search(r'const MENU_HASH=/(.*?)/;', self.live['ru']).group(1)
         nb = '\u00a0'
-        labels = {'ru': 'Курица гриль за 3%s990%s₸ вместо 6%s000%s₸ — смотреть в меню' % (nb, nb, nb, nb),
-                  'kk': 'Грильдегі тауық, 3%s990%s₸ — Мәзірді қарау' % (nb, nb),
-                  'en': 'Grilled chicken: 3%s990%s₸ instead of 6%s000%s₸ — See the menu' % (nb, nb, nb, nb)}
+        # owner 16.12: grill price 4 500 (6 000 struck out)
+        labels = {'ru': 'Курица гриль за 4%s500%s₸ вместо 6%s000%s₸ — смотреть в меню' % (nb, nb, nb, nb),
+                  'kk': 'Грильдегі тауық, 4%s500%s₸ — Мәзірді қарау' % (nb, nb),
+                  'en': 'Grilled chicken: 4%s500%s₸ instead of 6%s000%s₸ — See the menu' % (nb, nb, nb, nb)}
         for l, html in self.pages.items():
             tile = re.search(r'\n *<a class="promo-card grill-promo" ([^>]*)>\n(.*?)\n *</a>\n', html, re.S)
             self.assertIsNotNone(tile, '%s: карточка «Курицы гриль» — ссылка' % l)
@@ -422,7 +423,7 @@ class TestPage(unittest.TestCase):
             self.assertIn("track('cta_grill')" if l != 'ru' else 'openGrill()', attrs['onclick'], l)
             self.assertNotRegex(body, r'<(?:a|button|input)\b|tabindex="0"', '%s: внутри ссылки нет других элементов управления' % l)
             self.assertIn('<span class="pc-cap" aria-hidden="true">', body, '%s: подпись — для глаз, диктор читает aria-label' % l)
-            self.assertRegex(body, r'<span class="grill-price"><s>6%s000%s₸</s><span class="sale">3%s990%s₸</span></span>' % (nb, nb, nb, nb), l)
+            self.assertRegex(body, r'<span class="grill-price"><s>6%s000%s₸</s><span class="sale">4%s500%s₸</span></span>' % (nb, nb, nb, nb), l)
             self.assertIn('<video class="grill-video"', body)
             self.assertIn('<span class="sticker">%s</span>' % self.i18n[l]['home']['sticker'], body, l)
         flat = lambda x: re.sub(r'(?m)^[ \t]+(?=<)', '', x)     # на /kk/ и /en/ отступов в <body> нет (seo.light) — сравниваем без них
@@ -430,7 +431,7 @@ class TestPage(unittest.TestCase):
         self.assertEqual(vid(self.pages['kk']).replace('"/assets/', '"assets/'), flat(vid(self.pages['ru'])), 'на /kk/ — то же видео, что на главной')
         html = self.pages['ru']
         # во всех кофейнях: у позиции нет only, в разметке — нет availableAtOrFrom, в текстовых меню — нет «только: …»
-        self.assertRegex(html, r"\{n:'Курица гриль', p:3990, old:6000, m:\['new'\]\}")
+        self.assertRegex(html, r"\{n:'Курица гриль', p:4500, old:6000, m:\['new'\]\}")   # owner 16.12: grill price 4 500
         ld = json.loads(re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', html, re.S).group(1))
         menu = next(n for n in ld['@graph'] if n.get('@id', '').endswith('#menu'))
         it = [i for s in menu['hasMenuSection'] for i in s['hasMenuItem'] if i['name'] == 'Курица гриль']

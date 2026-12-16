@@ -773,7 +773,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 {"@type":"MenuSection","name":"Блюда на гриле","hasMenuItem":[
 {"@type":"MenuItem","name":"Люля из говядины с салатом и питой","offers":{"@type":"Offer","price":3200,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Шашлычки из говядины с питой","offers":{"@type":"Offer","price":4000,"priceCurrency":"KZT"}},
-{"@type":"MenuItem","name":"Курица гриль","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
+{"@type":"MenuItem","name":"Курица гриль","offers":{"@type":"Offer","price":4500,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Рибай на кости","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Ти-бон стейк с молодым картофелем","offers":{"@type":"Offer","price":3990,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Стейк лосося с молодым картофелем","offers":{"@type":"Offer","price":7200,"priceCurrency":"KZT"}}]},
@@ -1026,10 +1026,10 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   <section class="promo sec shell" id="promo" aria-labelledby="promo-h">
     <h2 id="promo-h">акции</h2>
 <!-- Акция «Курица гриль» — карточка приложения; собирает tools/seo_jsonld.py (цены — из MENU_KITCHEN), руками не править -->
-    <a class="promo-card grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 3 990 ₸ вместо 6 000 ₸ — смотреть в меню">
+    <a class="promo-card grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 4 500 ₸ вместо 6 000 ₸ — смотреть в меню">
       <video class="grill-video" poster="assets/grill-poster.e74142ba.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"><source src="assets/grill-closeup.701739c2.mp4" type="video/mp4"></video>
       <span class="sticker">акция</span>
-      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Курица гриль</b><small>смотреть в меню</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">3 990 ₸</span></span></span>
+      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Курица гриль</b><small>смотреть в меню</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">4 500 ₸</span></span></span>
     </a>
 <!-- /акция -->
   </section>
@@ -1345,7 +1345,7 @@ const MENU_KITCHEN = [
  {t:'Блюда на гриле', items:[
   {n:'Люля из говядины с салатом и питой', p:3200, m:['new']},
   {n:'Шашлычки из говядины с питой', p:4000, m:['new']},
-  {n:'Курица гриль', p:3990, old:6000, m:['new']},
+  {n:'Курица гриль', p:4500, old:6000, m:['new']},
   {n:'Рибай на кости', vol:'300 гр', p:3990, old:7200, m:['hit','wait']},
   {n:'Ти-бон стейк с молодым картофелем', vol:'300 гр', p:3990, old:7200, m:['wait']},
   {n:'Стейк лосося с молодым картофелем', vol:'250 гр', p:7200, m:['wait']},
