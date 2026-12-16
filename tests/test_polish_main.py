@@ -191,18 +191,20 @@ class TestMarkup(unittest.TestCase):
 
 class TestFocusAndMotion(unittest.TestCase):
     def test_focus_ring_contrast(self):
-        """рамка фокуса — --c-olive-text (им же мелкий оливковый текст в 404 и /ugolok): ≥ 4,5:1 на белом и сером
-        (светлая олива давала 3,0 и 2,8:1); копии токена в 404 и /ugolok равны главной"""
+        """рамка фокуса — --c-focus (owner 16.12: app style — the accent, cobalt; before — --c-olive-text): ≥ 4,5:1 на белом
+        и сером; копии токена в 404 и /ugolok равны главной"""
         main = root_vars(read('index.html'))
         for p in ('index.html', 'kk/index.html', 'en/index.html'):
             css = css_of(read(p))
-            self.assertIn(':focus-visible{outline:2px solid var(--c-olive-text);', css, p)
-            self.assertNotRegex(css, r'focus-visible\{outline:[^}]*var\(--(?:c-)?olive\)', '%s: старая олива в рамке фокуса' % p)
-        ring = hexrgb(main['--c-olive-text'])
+            self.assertIn(':focus-visible{outline:2px solid var(--c-focus);', css, p)
+            self.assertNotRegex(css, r'focus-visible\{outline:[^}]*var\(--(?:c-)?olive', '%s: старая олива в рамке фокуса' % p)
+        res = lambda v, x: res(v, v[re.fullmatch(r'var\((--[\w-]+)\)', x).group(1)]) if x.startswith('var(') else x
+        ring = hexrgb(res(main, main['--c-focus']))
         for back in ('--c-bg', '--c-surface', '--c-raised'):
             self.assertGreaterEqual(contrast(ring, hexrgb(main[back])), 4.5, back)
         for p in ('404.html', 'ugolok/index.html'):
-            self.assertEqual(root_vars(read(p))['--c-olive-text'], main['--c-olive-text'], '%s: копия токена' % p)
+            v = root_vars(read(p))
+            self.assertEqual((v['--c-focus'], res(v, v['--c-focus'])), (main['--c-focus'], res(main, main['--c-focus'])), '%s: копия токена' % p)
 
     def test_touch_targets(self):
         css = css_of(read('index.html'))

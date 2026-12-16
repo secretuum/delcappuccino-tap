@@ -67,6 +67,12 @@ function paint() {
 labels.forEach(function (x) { x[0].textContent = km(x[1], H.lang); });
 }
 paint();
+var near = list[0], tag = d.querySelector('.near-tag');
+if (near.d < Infinity && !now) {
+near.c.className += ' near';
+if (tag) { tag.hidden = false; near.c.insertBefore(tag, near.c.firstChild); }
+if (window.dcPick) window.dcPick(near.c.querySelector('a[href^="tel:"]').getAttribute('href').slice(4));
+}
 if (window.MutationObserver) new MutationObserver(paint).observe(H, { attributes: true, attributeFilter: ['lang'] });
 if (focus && focus !== d.activeElement && focus.focus) try { focus.focus({ preventScroll: true }); } catch (e) {}
 if (!anim) return;

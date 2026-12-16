@@ -176,14 +176,17 @@ class TestNotFound(unittest.TestCase):
         self.assertRegex(head, r'<meta name="robots" content="noindex">', '404 в поиск не отдаём')
         self.assertIn('<html lang="ru">', self.html)
         hrefs = re.findall(r'<a [^>]*href="([^"]*)"', self.html)
-        self.assertEqual(set(hrefs), {'/'}, 'все ссылки 404 — на главную')
+        # owner 16.12: app style — primary «на главную» and secondary «меню» (the menu of the home page, /#menu)
+        self.assertEqual(set(hrefs), {'/', '/#menu'}, 'ссылки 404 — на главную и в меню главной')
         self.assertIn('<a class="btn" href="/">На главную</a>', self.html)
+        self.assertIn('<a class="btn secondary" href="/#menu" onclick="track(\'cta_menu\',{src:\'404\'})">Меню</a>', self.html)
 
     def test_touch_targets(self):
         self.assertEqual(decl(self.rules, '.hbar a', 'min-height'), '44px', 'логотип в шапке — касание 44')
         for prop in ('min-width', 'min-height'):
             self.assertEqual(decl(self.rules, '.f-row a', prop), '44px', 'логотип 28 px в подвале — касание 44')
-        self.assertEqual(decl(self.rules, 'a.btn', 'min-height'), 'var(--h-btn)')
+        self.assertEqual(decl(self.rules, '.btn', 'min-height'), 'var(--h-btn)')
+        self.assertEqual(decl(self.rules, '.btn.secondary', 'min-height'), 'var(--h-btn-2)')
 
     def test_full_height_on_phone(self):
         body = [b for p, b in self.rules if p == 'body'][0]
@@ -191,9 +194,12 @@ class TestNotFound(unittest.TestCase):
 
 
 class TestContrast(unittest.TestCase):
-    """мелкий текст ≥4,5:1, рамка фокуса ≥3:1 — на белом и на подложке surface"""
-    PAGES = {UGOLOK: ('--c-bg', '--c-surface', '--c-olive'), NOT_FOUND: ('--c-bg', '--c-surface', '--c-olive'),
-             LEGAL_CSS: ('--bg', '--surface', '--olive')}
+    """мелкий текст ≥4,5:1, рамка фокуса ≥3:1 — на белом и на подложке surface.
+    owner 16.12: app style — the olive second accent is gone (lemon is never text): small captions, links and the focus ring
+    are the accent (cobalt); the guard now walks every accent-coloured text"""
+    PAGES = {UGOLOK: ('--c-bg', '--c-surface', '--c-accent'), NOT_FOUND: ('--c-bg', '--c-surface', '--c-accent'),
+             LEGAL_CSS: ('--bg', '--surface', '--accent')}
+    NO_ACCENT_TEXT = {NOT_FOUND}   # owner 16.12: app style — 404 is an empty state: lemon sticker, ink title, buttons
 
     def css(self, p):
         return read(p) if p.endswith('.css') else style_of(read(p))
@@ -206,25 +212,29 @@ class TestContrast(unittest.TestCase):
             for back in (bg, surface):
                 self.assertGreaterEqual(contrast(color(ring, v), color(v[back], v)), 3, '%s: рамка фокуса на %s' % (p, back))
 
-    def test_olive_text(self):
-        # каждый селектор, у которого где-то задан текст светлой оливой, в итоге (последнее правило) читается ≥4,5:1
-        for p, (bg, surface, olive) in self.PAGES.items():
+    def test_accent_text(self):
+        # каждый селектор, у которого где-то задан текст акцентом, в итоге (последнее правило) читается ≥4,5:1; оливы больше нет
+        for p, (bg, surface, accent) in self.PAGES.items():
             css = self.css(p)
             v, (rules, _) = root_vars(css), top_rules(css)
-            hit = [s for pre, body in rules if re.search(r'(?:^|;)\s*color\s*:\s*var\(%s\)' % olive, body) for s in sels(pre)]
-            if p != LEGAL_CSS:
-                self.assertTrue(hit, '%s: проверять нечего — сторож устарел?' % p)
+            self.assertNotRegex(css, r'--(?:c-)?olive', '%s: олива — прежняя тема' % p)
+            hit = [s for pre, body in rules if re.search(r'(?:^|;)\s*color\s*:\s*var\(%s\)' % accent, body) for s in sels(pre)]
+            if p in self.NO_ACCENT_TEXT:
+                self.assertEqual(hit, [], '%s: текст акцентом появился — уберите страницу из NO_ACCENT_TEXT' % p)
+                continue
+            self.assertTrue(hit, '%s: проверять нечего — сторож устарел?' % p)
             for s in hit:
                 c = color(decl(rules, s, 'color'), v)
                 for back in (bg, surface):
                     self.assertGreaterEqual(contrast(c, color(v[back], v)), 4.5, '%s: %s на %s' % (p, s, back))
 
     def test_checker_itself(self):
-        # формула: светлая олива на подложке — 2,8:1 (было), олива 65% + текст — 5,0:1 (стало)
+        # формула на известных парах: лимон текстом на белом — 1,6:1 (так нельзя, дизайн-код приложения); серый текст на raised —
+        # 4,7:1; акцент на подложке — 11:1
         v = root_vars(style_of(read(UGOLOK)))
-        self.assertAlmostEqual(contrast(color('var(--c-olive)', v), color('var(--c-surface)', v)), 2.79, delta=0.02)
-        self.assertAlmostEqual(contrast(color('color-mix(in srgb,var(--c-olive) 65%,var(--c-text))', v),
-                                        color('var(--c-surface)', v)), 4.98, delta=0.02)
+        self.assertAlmostEqual(contrast(color('#F5C842', v), color('var(--c-bg)', v)), 1.59, delta=0.02)
+        self.assertAlmostEqual(contrast(color('var(--c-muted)', v), color('var(--c-raised)', v)), 4.69, delta=0.02)
+        self.assertAlmostEqual(contrast(color('var(--c-accent)', v), color('var(--c-surface)', v)), 11.04, delta=0.02)
 
 
 class TestUgolok(unittest.TestCase):
@@ -248,12 +258,14 @@ class TestUgolok(unittest.TestCase):
         self.assertEqual(decl(self.rules, '.row .v a', 'white-space'), 'nowrap')
 
     def test_touch_targets(self):
-        for s in ('.tb-back', '.tb-brand'):
-            self.assertEqual(decl(self.rules, s, 'min-height'), '44px', s)
+        # owner 16.12: app style — the back circle 44; languages — the segmented control of the home page (40 + 2 × 2)
+        for prop in ('width', 'height'):
+            self.assertEqual(decl(self.rules, '.tb-back', prop), '44px', '.tb-back')
         for prop in ('min-width', 'min-height'):
-            self.assertEqual(decl(self.rules, '.f-row a', prop), '44px', 'подвал: логотип 28 px и ссылка 12 px — касание 44')
-        self.assertEqual(decl(self.rules, '.lang-btn', 'min-height'), '40px')
-        self.assertEqual(decl(self.rules, '.lang-btn::after', 'inset'), '-2px 0', 'языки: 40 + 2 × 2 = 44 по высоте')
+            self.assertEqual(decl(self.rules, '.f-row a', prop), '44px', 'подвал: логотип 28 px и ссылка — касание 44')
+        self.assertEqual(decl(self.rules, '.seg-btn', 'min-height'), '40px')
+        self.assertEqual(decl(self.rules, '.seg-btn::after', 'inset'), '-2px 0', 'языки: 40 + 2 × 2 = 44 по высоте')
+        self.assertEqual(decl(self.rules, '.lrow', 'min-height'), 'var(--h-btn)', 'строка талона и контакта — 56')
 
     def test_back_link_press_like_other_glass(self):
         # своя transition у .tb-back перебивала пружину нажатия из слоёв стекла (:where — нулевая специфичность)
@@ -265,7 +277,7 @@ class TestUgolok(unittest.TestCase):
     def test_print(self):
         pr = self.media.get('@mediaprint')
         self.assertTrue(pr, '/ugolok: нет @media print')
-        for s in ('.topbar', 'footer', '.pass-btn'):
+        for s in ('.topbar', 'footer', '.pass-doc'):
             self.assertEqual(decl(pr, s, 'display'), 'none', 'печать без %s' % s)
         self.assertEqual(decl(pr, '.cards', 'grid-template-columns'), '1fr 1fr')
         for s in ('.pass', '.info', '.note'):
@@ -305,7 +317,7 @@ class TestUgolok(unittest.TestCase):
         # 11.11: язык — общий выбор сайта: скрипт языка из <head> страницы (dcLang, dcSave) идёт раньше скрипта страницы
         lang_js = [s for s in re.findall(r'<script>([\s\S]*?)</script>', self.html.split('</head>')[0]) if s.startswith('var dcLang;')][0]
         homes = len(re.findall(r'<a [^>]*href="/" data-home', self.html))
-        self.assertEqual(homes, 4, '«на главную» — шапка, название, подвал (2)')
+        self.assertEqual(homes, 3, '«на главную» — круг в шапке, подвал (2); логотипа в шапке нет (owner 16.12: app style)')
         harness = r"""
 const vm = require('vm'), fs = require('fs');
 const src = fs.readFileSync(process.argv[2], 'utf8'), lang_js = fs.readFileSync(process.argv[3], 'utf8');
@@ -375,12 +387,16 @@ class TestLegalStyle(unittest.TestCase):
         cls.rules, cls.media = top_rules(read(LEGAL_CSS))
 
     def test_touch_targets(self):
-        self.assertEqual(decl(self.rules, '.langs a', 'min-height'), '44px', 'языки — касание 44')
+        # owner 16.12: app style — languages are a segmented control: 40 + 2 × 2 = 44 of touch; documents and «← на главную» — 44
+        self.assertEqual(decl(self.rules, '.langs a', 'min-height'), '40px')
+        self.assertEqual(decl(self.rules, '.langs a::after', 'inset'), '-2px 0', 'языки — касание 44')
         self.assertEqual(decl(self.rules, '.top a', 'min-height'), '44px')
-        # «← На главную»: касание 44, а строка в ряду — прежние 32 (поля −6 px)
-        self.assertEqual(decl(self.rules, '.top a.home', 'min-height'), '44px')
-        self.assertEqual(decl(self.rules, '.top a.home', 'margin'), '-6px 0')
-        self.assertEqual(decl(self.rules, '.langs', 'align-items'), 'center', 'логотип 40 и пилюли 44 — по центру строки')
+        self.assertIsNone(decl(self.rules, '.top a.home', 'min-height'), '«← на главную» — пилюля 44 общего правила .top a')
+        self.assertEqual(decl(self.rules, '.top a.home', 'position'), 'absolute', '«← на главную» — в строке языков, слева')
+        self.assertEqual(decl(self.rules, '.top a.home', 'top'), '14px', 'по центру строки языков: 12 + (48 − 44) / 2')
+        self.assertEqual(decl(self.rules, '.langs', 'margin'), '12px max(16px, calc(50% - 344px)) 0 auto')
+        self.assertEqual(decl(self.rules, '.top a.home', 'left'), 'max(16px, calc(50% - 344px))', 'пилюля и языки — по краям колонки 720')
+        self.assertEqual(decl(self.rules, '.langs', 'align-items'), 'center')
 
     def test_print(self):
         pr = self.media.get('@mediaprint')

@@ -12,8 +12,11 @@
   на каждой — расстояние; делает общий файл assets/near.<хэш>.js (исходник tools/near.js, тот же, что у #locations главной),
   тег — за карточками; отказ или ошибка — порядок прежний и одна спокойная строка .fb-geo (otzyv.geo; без JS скрыта);
 - тексты — tools/pages_i18n.json, раздел otzyv у ru / kk / en (казахские уходят на вычитку в menu/kk_review.md);
-- вид — токены v5 и плоский слой кнопок главной (:root и правила её <style>; плоские с 11.11), шрифты — её @font-face;
-  WhatsApp — тон кнопки WhatsApp главной (#25D366, решение владельца 09.11), «Позвонить» — светлый тон, как звонок в карточке точки;
+- вид (owner 16.12: app style — the whole site in the style of the coffee app, draft approved): tokens — the home page :root,
+  fonts — its @font-face, the flat button layer and the base classes .seg / .seg-btn — its rules (base_css, copied, not retyped);
+  top bar as an app screen header: back circle 44 · caption and title 22/28 · languages as a segmented control (on a phone —
+  a second row, full width); the branch list — white cards on a surface sheet (as «адреса» in the approved draft);
+  WhatsApp — the main action of a card, accent (the draft: WhatsApp in the accent); «Позвонить» — the light tone (.btn.secondary);
 - аналитика — блок analytics_head, события feedback_wa / feedback_call {branch:'01'…'05'|'sputnik'}, без номеров телефонов;
   открытие страницы с подвала /, /kk/, /en/ — feedback_open (кнопка рядом с «Уголком потребителя»).
 Адрес страницы — SLUG (выбор главного; владелец может сменить): поменять здесь, переименовать папку, поправить ссылку
@@ -47,8 +50,12 @@ EXTRA_POINTS = (
               'en': '8a Mamyr-1 microdistrict, ground floor'}},
 )
 
-ARROW = ('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
-         'stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>')
+# «назад» — a chevron to the left, as the back button of the app (owner 16.12: app style); 20 px in the top circle, 16 in the footer
+ARROW = ('<svg width="%(s)d" height="%(s)d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+         'stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>')
+# base classes of the home page (redesign-base) used here: (selector on this page, the class looked up on the home page)
+BASE = (('.seg', '.seg'), ('.seg-btn', '.seg-btn'), ('.seg-btn::after', '.seg-btn::after'),
+        ('.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]', '.seg-btn.on'))
 
 
 def phone_text(p):
@@ -108,7 +115,7 @@ def main_css(html):
 
 def tone(html, sel):
     """тон кнопки главной: тела всех её правил (вне :where и @media), где sel в списке селекторов и задаются --tone-*,
-    по порядку каскада — «.ib.wa» = цвет WhatsApp и белый логотип, «.mm-lang-btn.on» = зелёный и белый текст"""
+    по порядку каскада — «.btn.secondary» = светлый тон (owner 16.12: «Позвонить» и круг «назад»)"""
     import seo_jsonld as S
     bodies = []
     for r in S.css_rules(main_css(html)):
@@ -120,6 +127,23 @@ def tone(html, sel):
     if not bodies:
         sys.exit('feedback_page: на главной нет тона кнопки %s — поправьте tone()' % sel)
     return ';'.join(bodies)
+
+
+def base_css(html):
+    """base classes of the home page (BASE): one rule each, its body — the bodies of all home rules that name the class
+    (outside :where and @media), in cascade order. A changed base class on the home page comes here with the next build"""
+    import seo_jsonld as S
+    out = []
+    for mine, key in BASE:
+        bodies = []
+        for r in S.css_rules(main_css(html)):
+            pre, body = r.split('{', 1)
+            if not pre.startswith(('@', ':where')) and key in [s.strip() for s in pre.split(',')]:
+                bodies.append(body[:-1].rstrip(';'))
+        if not bodies:
+            sys.exit('feedback_page: на главной нет базового класса %s (redesign-base) — поправьте BASE' % key)
+        out.append('%s{%s}' % (mine, ';'.join(bodies)))
+    return '\n'.join(out)
 
 
 def sprite():
@@ -172,9 +196,8 @@ def page(html):
     e = lambda s: H.escape(s, quote=False)
     url = S.SITE + SLUG
     preload = '\n'.join(S.root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/fonts/[^>]*>', html))
-    btn = '\n'.join([S.btn_css(html, '.fb-btn,.lang-btn,.tb-back', '.fb-btn.call,.lang-btn,.tb-back'),
-                     '.fb-btn.wa{%s}' % tone(html, '.ib.wa'), '.lang-btn.on{%s}' % tone(html, '.mm-lang-btn.on')])
-    langs = '\n'.join('    <button type="button" class="lang-btn%s" data-lang="%s" lang="%s" aria-pressed="%s" onclick="setLang(\'%s\')">%s</button>'
+    btn = '\n'.join([base_css(html), S.btn_css(html, '.fb-btn,.seg-btn,.tb-back'), '.fb-btn.call,.tb-back{%s}' % tone(html, '.btn.secondary')])
+    langs = '\n'.join('    <button type="button" class="seg-btn lang-btn%s" data-lang="%s" lang="%s" aria-pressed="%s" onclick="setLang(\'%s\')">%s</button>'
                       % (' on' if l == 'ru' else '', l, l, 'true' if l == 'ru' else 'false', l, LANG_BTN[l]) for l in ('kk', 'ru', 'en'))
     i18n_js = S.dumps(dict_js(T, ps)).replace('</', '<\\/')
     return '''<!DOCTYPE html>
@@ -218,62 +241,54 @@ html{scroll-behavior:smooth}
 main.lang-in{animation:lang-in .24s var(--ez-in)}
 @media(prefers-reduced-motion:reduce){main.lang-in{animation:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body);-webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-h1,h2{font-family:var(--font-display);font-weight:700;text-transform:lowercase;letter-spacing:-.01em}
+h1,h2{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em}
+h1{text-transform:lowercase}   /* заголовок страницы — строчными; названия точек — как написаны (как в приложении) */
 .shell{max-width:960px;margin:0 auto;padding:0 24px}
-:focus-visible{outline:2px solid var(--c-olive-text);outline-offset:2px}
+:focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
 .icons{position:absolute;width:0;height:0;overflow:hidden}
-/* шапка — как на /ugolok: «← на главную» · логотип · языки; кнопки — плоские, слой и тона главной (ниже) */
-.topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:64px}
-.tb-brand{display:inline-flex;align-items:center;flex:none;min-height:44px}
-.tb-brand img{height:40px;width:auto;display:block;border-radius:10px}
-.lang-switch{display:flex;gap:4px;flex:none}
-.lang-btn{position:relative;color:var(--c-text);font-family:var(--font-body);font-weight:500;font-size:12px;letter-spacing:.03em;padding:6px 12px;min-height:40px;border-radius:var(--r-pill);cursor:pointer}
-.lang-btn::after{content:'';position:absolute;inset:-2px 0}
-.tb-back{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;white-space:nowrap;min-height:44px;padding:6px 13px 6px 10px;border-radius:var(--r-pill);color:var(--c-text);font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1.2;text-decoration:none}
-.tb-back svg{flex:none}
-.tb-back span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* заголовок и строка под ним */
-.fb-hero{padding-top:32px;padding-bottom:8px}   /* только по вертикали: боковые поля — от .shell (сокращение padding их обнуляло, 11.11) */
-.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-olive-text);font-weight:700;margin-bottom:6px}
-.fb-hero h1{font-size:34px;line-height:1.08}
-.fb-lead{margin-top:12px;max-width:560px;font-size:var(--fs-body);color:var(--c-muted);line-height:1.5}
-.fb-geo{margin-top:8px;max-width:560px;font-size:var(--fs-small);color:var(--c-muted);line-height:1.4}   /* место не определили — показывает near.js */
-/* карточки точек — как карточки точек главной: белые, рамка 1px (плоско, 11.11); кнопки — плоские, высотой 52, переносятся целиком */
-main{padding:24px 0 32px}
-.fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
-.fb-card{display:flex;flex-direction:column;padding:24px;border-radius:var(--r-lg);background:var(--c-bg);border:1px solid var(--c-border)}
-.fb-card h2{font-size:22px;line-height:1.2;color:var(--c-text)}
-.fb-addr{margin-top:6px;font-size:18px;font-weight:500;color:var(--c-muted);line-height:1.4}
-.fb-phone{margin-top:4px;font-size:15px;color:var(--c-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.fb-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:20px}
-.fb-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:8px 16px;border-radius:var(--r-pill);font-family:var(--btn-font);font-size:17px;font-weight:700;line-height:1.2;text-transform:lowercase;text-decoration:none;white-space:nowrap;color:var(--c-text)}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* шапка — как шапка экрана в приложении (owner 16.12: app style), как на /ugolok: круг «назад» 44 · подпись и заголовок 22/28 ·
+   языки сегментами; на телефоне языки — второй строкой во всю ширину. Кнопки — плоский слой и базовые классы главной (ниже) */
+.topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8) var(--s-12);padding:var(--s-8) max(var(--s-24),calc(50%% - 456px))}
+.tb-back{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r-pill);color:var(--c-text)}
+.tb-head{flex:1 1 0;min-width:0}
+.tb-head h1{font-size:var(--fs-title);line-height:var(--lh-title);overflow-wrap:anywhere}
+.eyebrow{font-size:var(--fs-caption);line-height:var(--lh-caption);text-transform:lowercase;color:var(--c-accent);font-weight:600}
+.lang-switch{flex:none}
+.lang-btn{text-transform:lowercase}
+/* под шапкой — строка о странице и (без места) строка .fb-geo */
+.shell.fb-hero{padding-top:var(--s-16);padding-bottom:var(--s-24)}   /* только по вертикали, .shell.… — сильнее полей 0 у .shell (и в @media) */
+.fb-lead{max-width:560px;color:var(--c-muted)}
+.fb-geo{margin-top:var(--s-8);max-width:560px;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}   /* место не определили — показывает near.js */
+/* точки — белые карточки на листе surface, как «адреса» в утверждённом макете; без рамок и теней. Крупно (владелец 11.11):
+   название 22, адрес 18, телефон 15, кнопки 56: WhatsApp — акцент (главное действие), «Позвонить» — светлая */
+main{background:var(--c-surface);border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s-24) 0}
+.fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--s-12)}
+.fb-card{display:flex;flex-direction:column;padding:var(--s-24);border-radius:var(--r-lg);background:var(--c-bg)}
+.fb-card h2{font-size:var(--fs-title);line-height:var(--lh-title);color:var(--c-text)}
+.fb-addr{margin-top:var(--s-4);font-size:18px;line-height:24px;font-weight:500;color:var(--c-muted)}
+.fb-phone{margin-top:var(--s-4);font-size:15px;line-height:20px;color:var(--c-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb-links{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:auto;padding-top:var(--s-16)}
+.fb-btn{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8);min-height:56px;padding:var(--s-8) var(--s-16);border-radius:var(--r-pill);font-family:var(--btn-font);font-size:17px;font-weight:500;line-height:22px;text-transform:lowercase;text-decoration:none;white-space:nowrap;color:var(--c-on-accent)}
+.fb-btn.call{color:var(--c-text)}
 .fb-btn .ic{width:22px;height:22px;flex:none}
 %(btn)s
-/* подвал — как на /ugolok */
-footer{border-top:1px solid var(--c-border)}
-footer.shell{margin-top:8px;padding-top:24px;padding-bottom:40px}   /* margin и padding .shell сильнее footer{…} */
-.f-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:var(--fs-caption);color:var(--c-muted)}
+/* подвал — продолжение листа surface: логотип · «на главную» белой пилюлей · © */
+footer{padding:var(--s-8) 0 var(--s-32);background:var(--c-surface)}
+.f-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-12);flex-wrap:wrap;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
 .f-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .f-row img{height:28px;width:auto;border-radius:6px;display:block}
-.f-row a.back{gap:7px;color:var(--c-accent);font-weight:600;text-decoration:none}
-.f-row a.back:hover{text-decoration:underline}
+.f-row a.back{gap:6px;padding:0 var(--s-16) 0 var(--s-12);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-text);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500;text-transform:lowercase;text-decoration:none}
+.f-row a.back:hover{color:var(--c-accent)}
 @media(max-width:720px){
   .shell{padding:0 16px}
-  .topbar{padding:7px 14px}
-  .fb-hero{padding-top:24px;padding-bottom:4px}
-  .fb-hero h1{font-size:28px}
-  main{padding:20px 0 24px}
-  .fb-grid{gap:12px}
-  .f-row{justify-content:center;text-align:center}
-}
-@media(max-width:560px){.tb-brand{display:none}}
-@media(max-width:374px){
-  .topbar{gap:8px;padding:7px 10px}
-  .tb-back{font-size:12px;padding:6px 10px 6px 8px;gap:5px}
-  .lang-btn{padding:6px 9px}
+  .topbar{padding:var(--s-8) var(--s-16) var(--s-12)}
+  .lang-switch{display:flex;flex:1 1 100%%}   /* языки — второй строкой во всю ширину */
+  main{padding:var(--s-16) 0}
   .fb-card{padding:20px}
+  .f-row{justify-content:center;text-align:center}
 }
 </style>
 </head>
@@ -282,31 +297,32 @@ footer.shell{margin-top:8px;padding-top:24px;padding-bottom:40px}   /* margin и
 
 <div class="topbar">
   <a class="tb-back" href="/" data-home>
-    %(arrow)s
-    <span data-i18n="back">%(back)s</span>
+    %(arrow20)s
+    <span class="vh" data-i18n="back">%(back)s</span>
   </a>
-  <a class="tb-brand" href="/" data-home aria-label="Del Cappuccino"><img src="/assets/logo-lockup-256.webp" srcset="/assets/logo-lockup-128.webp 128w, /assets/logo-lockup-256.webp 256w" sizes="81px" width="256" height="127" alt="Del Cappuccino"></a>
-  <div class="lang-switch" role="group" aria-label="Тіл / Язык / Language">
+  <div class="tb-head">
+    <p class="eyebrow" data-i18n="eyebrow">%(eyebrow)s</p>
+    <h1 data-i18n="h1">%(h1)s</h1>
+  </div>
+  <div class="lang-switch seg" role="group" aria-label="Тіл / Язык / Language">
 %(langs)s
   </div>
 </div>
 
 <header class="fb-hero shell">
-  <p class="eyebrow" data-i18n="eyebrow">%(eyebrow)s</p>
-  <h1 data-i18n="h1">%(h1)s</h1>
   <p class="fb-lead" data-i18n="lead">%(lead)s</p>
   <p class="fb-geo" data-i18n="geo" hidden>%(geo)s</p>
 </header>
 
-<main class="shell">
-  <div class="fb-grid">
+<main>
+  <div class="fb-grid shell">
 %(cards)s
   </div>
 </main>
 %(near)s
 
-<footer class="shell">
-  <div class="f-row">
+<footer>
+  <div class="f-row shell">
     <a href="/" data-home aria-label="Del Cappuccino"><img src="/assets/logo-mono-192.webp" width="192" height="192" loading="lazy" decoding="async" alt="dC"></a>
     <a class="back" href="/" data-home>
       %(arrow)s
@@ -358,7 +374,7 @@ function setLang(lang, quiet){
 </html>
 ''' % {'title': H.escape(t['title']), 'description': H.escape(t['description']), 'url': url, 'analytics': S.analytics_head(S.YM_ID) + S.HEAD_JS,
        'preload': preload, 'og_image': S.OG_IMAGE, 'fonts': S.font_faces(html), 'tokens': S.tokens_css(html), 'btn': btn,
-       'sprite': sprite(), 'arrow': ARROW, 'back': e(t['back']), 'langs': langs, 'eyebrow': e(t['eyebrow']), 'h1': e(t['h1']),
+       'sprite': sprite(), 'arrow': ARROW % {'s': 16}, 'arrow20': ARROW % {'s': 20}, 'back': e(t['back']), 'langs': langs, 'eyebrow': e(t['eyebrow']), 'h1': e(t['h1']),
        'lead': e(t['lead']), 'geo': e(t['geo']), 'cards': '\n'.join(card(T, p) for p in ps), 'i18n': i18n_js, 'ga': S.GA_ID,
        'near': S.near_tag(html)}
 

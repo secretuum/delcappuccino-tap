@@ -73,8 +73,8 @@ class TestSalePrices(unittest.TestCase):
         rule = re.search(r'^\.sale\{([^}]*)\}', self.html, re.M)
         self.assertIsNotNone(rule, 'нет правила .sale')
         self.assertIn('underline', rule.group(1))
-        self.assertIn('var(--sale)', rule.group(1))
-        red = re.search(r'--sale:#([0-9A-Fa-f]{6})', self.html)
+        self.assertIn('var(--c-danger)', rule.group(1))     # owner 16.12: app style — the old alias --sale is gone, the token is --c-danger
+        red = re.search(r'--c-danger:#([0-9A-Fa-f]{6})', self.html)
         self.assertIsNotNone(red)
         r, g, b = (int(red.group(1)[k:k + 2], 16) for k in (0, 2, 4))
         self.assertTrue(r > 150 and g < 80 and b < 80, 'подчёркивание должно быть красным')
@@ -82,14 +82,15 @@ class TestSalePrices(unittest.TestCase):
     def test_grill_tile_price(self):
         """плитка акции (владелец 11.11: «без рамки и текста, только цена»): метка цены — та же скидка, что у позиции в меню;
         вся плитка — ссылка, её имя для экранного диктора — с ценой"""
-        price = re.search(r'<span class="grill-price" aria-hidden="true">(.*?)</span>\n', self.html, re.S)
+        # owner 16.12: app style — карточка акции как в приложении: старая цена зачёркнута, новая — в лимонной пилюле
+        price = re.search(r'<span class="grill-price">(.*?)</span></span>\n', self.html, re.S)
         self.assertIsNotNone(price, 'нет метки цены <span class="grill-price">')
         new, old = GRILL_SALE['Курица гриль']
-        # &nbsp; — старая и новая цены не разъезжаются по строкам на 360 px; перед ₸ — тоже неразрывный
-        self.assertEqual(price.group(1), '<s>%d</s>&nbsp;<span class="sale">%d&nbsp;₸</span>' % (old, new))
+        fmt = lambda p: '{:,}'.format(p).replace(',', '\u00a0') + '\u00a0₸'   # неразрывные — цена не разъезжается по строкам
+        self.assertEqual(price.group(1), '<s>%s</s><span class="sale">%s</span>' % (fmt(old), fmt(new)))
         item = [it for _, _, its in self.secs for it in its if it['n'] == 'Курица гриль']
         self.assertEqual([(it['p'], it['old']) for it in item], [(new, old)], 'цена на плитке = цена в меню')
-        self.assertIn('aria-label="Курица гриль за %d ₸ вместо %d ₸ — смотреть в меню"' % (new, old), self.html)
+        self.assertIn('aria-label="Курица гриль за %s вместо %s — смотреть в меню"' % (fmt(new), fmt(old)), self.html)
 
 if __name__ == '__main__':
     unittest.main()
