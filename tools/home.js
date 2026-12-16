@@ -333,7 +333,7 @@ function closeMenu(){
   if(menuQ!==null){ menuQ=null; clearTimeout(searchTimer); document.getElementById('mm-cats').hidden=false; }
   m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* videos — once the menu has gone */
   document.body.style.overflow='';
-  if(MENU_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  if(MENU_HASH.test(location.hash)||DISH_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   if(was&&menuOpener&&menuOpener.focus) menuOpener.focus();
   menuOpener=null;
 }
@@ -341,7 +341,13 @@ function closeMenu(){
 /* -kk / -en at the end (/#menu-kk, /#menu-togo-en) — the menu in that language, like its own language button (links from /kk/, /en/);
    /#menu-grill(-kk|-en) — cafés at «Блюда на гриле» (the «Курица гриль» tile on /kk/ and /en/) */
 const MENU_HASH=/^#menu(-togo|-grill)?(?:-(kk|ru|en))?$/;
+/* /#menu-kk/<name>[/<section>] — the dish card in that language (the «хиты меню» tiles on /kk/ and /en/, owner 16.12: app style);
+   name and section — as in the menu data, percent-encoded (tools/seo_jsonld.py dish_href) */
+const DISH_HASH=/^#menu-(kk|ru|en)\/([^/]+)(?:\/([^/]+))?$/;
+function unHash(s){ try{ return decodeURIComponent(s||''); }catch(e){ return s; } }
 function menuFromHash(){
+  const d=DISH_HASH.exec(location.hash);
+  if(d){ dcSave(menuLang=d[1]); openDish(unHash(d[2]),unHash(d[3])); return; }
   const m=MENU_HASH.exec(location.hash);
   if(!m)return;
   if(m[2]) dcSave(menuLang=m[2]);

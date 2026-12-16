@@ -5,8 +5,8 @@ section layouts are the next tasks (redesign-home, redesign-menu, redesign-pages
 What is pinned here:
 - token copies: 404.html, /ugolok and legal/style.css (its own names) carry the same values as the home page :root;
 - the app values that are not pinned elsewhere: flavour colours, glass, stickers, segmented control, button sizes;
-- one font: Onest 300–600, self-hosted, on every page; no weight above 600 (700 is not loaded; the one exception is the
-  running strip of the promo, .grill-ticker, which the home task replaces); lemon is only a fill, never text;
+- one font: Onest 300–600, self-hosted, on every page; no weight above 600 (700 is not loaded; no exceptions since the
+  running strip of the promo went with the home task); lemon is only a fill, never text;
 - contrast of the app pairs (WCAG 2.1 AA for text, 3:1 for the focus ring).
 No browser: CSS by regular expressions. Run from the repo root: python3 -m unittest tests.test_redesign_base -v"""
 import glob, os, re, sys, unittest
@@ -121,6 +121,7 @@ class TestAppValues(unittest.TestCase):
                          ['12px', '20px', '24px', '28px', '40px', '999px'])
         self.assertEqual(self.v['--shade-top'].count('gradient('), 1)
         self.assertEqual(self.v['--shade-bottom'].count('gradient('), 1)
+        self.assertEqual(self.v['--shade-hero'].count('gradient('), 1, 'redesign-polish: the shade under the hero caption')
 
     def test_buttons(self):
         css, v = self.css, self.v

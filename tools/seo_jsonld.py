@@ -120,7 +120,8 @@ VT_HEAD = '<!-- переход между страницами без view trans
 # в <head> всех 9 страниц сразу за переходом (LANG_HEAD), до заставки и до скриптов страницы:
 # - глобальные dcLang (текущий выбор или undefined) и dcSave(l) — запомнить выбор; ими пользуются меню главной, /ugolok, /otzyv;
 # - явная метка языка в адресе (#kk, #menu-kk, #menu-togo-en, #menu-grill-kk; /otzyv/#en) важнее хранилища и сама становится
-#   выбором; #menu без языка — меню на сохранённом языке, страницу не трогаем;
+#   выбором; #menu без языка — меню на сохранённом языке, страницу не трогаем; the dish link of the hits on /kk/ and /en/
+#   (#menu-kk/<name>[/<section>], owner 16.12: app style) is a language mark too;
 # - страница с версиями по языкам (есть <link rel=alternate hreflang>: /, /kk/, /en/ и три текстовых меню): открыли без выбора
 #   или на выбранном языке — это выбор, запомнить <html lang>; выбран другой — сразу location.replace на версию этого языка
 #   (путь из <link hreflang> без домена SITE, с ?query и #меткой), страница скрыта (html[hidden]) — без вспышки, без анимации ухода и без
@@ -128,7 +129,7 @@ VT_HEAD = '<!-- переход между страницами без view trans
 # - клик по ссылке с hreflang (переключатель языка в шапке главных и текстовых меню) — выбор до перехода, иначе / вернул бы
 #   на /kk/. У поисковых роботов и новых посетителей хранилище пустое — для них ничего не меняется.
 LANG_JS = (r"var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}"
-           r"(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?$/.exec(o.hash),a;"
+           r"(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?(\/|$)/.exec(o.hash),a;"
            r"addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});"
            r"try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}"
            r"if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);"
@@ -823,7 +824,7 @@ footer .btn{margin:4px 0 8px}
 
 # селекторы главной, которые нужны облегчённым /kk/ и /en/ (owner 16.12: app style): токены, шапка, заставка, hero, акция,
 # хиты меню, «о нас», адреса (кнопки), вопросы, подвал (без оверлея меню и окна выбора филиала)
-CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|main|a|h1|h2|h3|header|nav|footer|\.(?:shell|disp|hbar|brand|logo-d|pill-point|pp-pin|pp-t|top-nav|'
+CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|main|a|h1|h2|h3|header|nav|footer|\.(?:shell|hbar|brand|logo-d|pill-point|pp-pin|pp-t|top-nav|'
                       r'lang-sw|lang-dd|lang-list|btn|fab-menu|intro|intro-on|logo-art|logo-art-text|logo-art-moped|tag|lead|actions|'
                       r'halal|hero|hero-zone|hero-video|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
                       r'hits|hit-row|hit|icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|about|about-p|stats|f-grid|f-ic|'
@@ -1390,10 +1391,8 @@ ICONS = ('<svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="tru
 ICONS = ICONS.replace('</svg>', feature_icons.symbols() + '</svg>')
 # «три полоски» для плавающей кнопки «меню» на телефоне (свой, три линии)
 ICONS = ICONS.replace('</svg>', '<symbol id="i-menu"%s><path d="M4 7h16M4 12h16M4 17h16"/></symbol></svg>' % _LUCIDE)
-# лупа (поиск по меню) и «фото» (у блюда есть карточка с фото) — свои, линиями
-ICONS = ICONS.replace('</svg>', '<symbol id="i-search"%s><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></symbol>'
-                      '<symbol id="i-photo"%s><rect x="3" y="5.5" width="18" height="14" rx="3"/><circle cx="12" cy="12.5" r="3.5"/>'
-                      '<path d="M8.5 5.5 10 3.5h4l1.5 2"/></symbol></svg>' % (_LUCIDE, _LUCIDE))
+# лупа (поиск по меню) — своя, линиями. owner 16.12: app style — no «photo» mark at menu rows any more, symbol i-photo removed
+ICONS = ICONS.replace('</svg>', '<symbol id="i-search"%s><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></symbol></svg>' % _LUCIDE)
 
 
 def icon_link(cls, href, label, onclick, icon, blank=True):
@@ -1564,7 +1563,8 @@ def with_promo(html):
 # ── Хиты меню (owner 16.12: app style): полка на /, /kk/, /en/ — позиции с пометкой «хит» (m:['hit'] в MENU_*), у которых
 # в menu/cards.json есть фото (img480, файл на месте). Без ручного списка: пометку ставят в меню — полка меняется при сборке.
 # По одной позиции из раздела, разделы бара и кухни по очереди (бар → кухня → десерты), не больше HITS_MAX. Нажатие: на / —
-# карточка блюда в меню (openDish в tools/home.js), на /kk/ и /en/ — меню главной на языке страницы (#menu-<язык>).
+# карточка блюда в меню (openDish в tools/home.js). On /kk/ and /en/ — the same dish card in the page language: a link to
+# the home page /#menu-<lang>/<name>[/<section>] (dish_href below, DISH_HASH in tools/home.js; owner 16.12: app style).
 HITS_MARK = '<!-- Хиты меню: позиции с пометкой «хит» и фото — собирает tools/seo_jsonld.py из MENU_* и menu/cards.json, руками не править -->'
 HITS_RE = re.compile(re.escape(HITS_MARK) + r'\n.*?<!-- /хиты -->\n', re.S)
 HITS_MAX = 10
@@ -1589,9 +1589,24 @@ def hits(html):
     return out[:HITS_MAX]
 
 
+def hash_part(s):
+    """a part of the mark #menu-kk/<…>: ASCII outside the unreserved set — %XX (so «/», «%», quotes, spaces), other letters
+    as they are (the browser percent-encodes them in location.hash; home.js decodes with decodeURIComponent)"""
+    return ''.join(c if ord(c) > 127 or c.isalnum() or c in '-._~' else quote(c, safe='') for c in s)
+
+
+def dish_href(lang, name, sec, card_keys):
+    """link of a hit tile on /kk/ and /en/: the home page menu in that language with the dish card open; the section only
+    when the card key is «name @ section» (as cardKey in tools/home.js)"""
+    tail = '/' + hash_part(sec) if (name + ' @ ' + sec) in card_keys else ''
+    return '/%s/%s%s' % (MENU_HASH[lang], hash_part(name), tail)
+
+
 def hits_block(html, lang):
     c, d, e = lang_ctx(html, lang), i18n()[lang]['home'], lambda s: H.escape(s, quote=False)
     menu = MENU_HASH['ru'] if lang == 'ru' else '/' + MENU_HASH[lang]
+    with open(CARDS_JSON, encoding='utf-8') as f:
+        keys = set(json.load(f))
     tiles = []
     for sec, it, card in hits(html):
         need(c, [it['n']])
@@ -1602,7 +1617,7 @@ def hits_block(html, lang):
                  if lang == 'ru' else "track('cta_menu',{src:'hit'})")
         tiles.append('    <a class="hit" href="%s" onclick="%s"><span class="ph"><img src="%s%s" width="480" height="%d" loading="lazy" decoding="async" alt=""></span>'
                      '<span class="t-name">%s</span><b class="t-price">%s</b></a>'
-                     % (menu, click, '' if lang == 'ru' else '/', card['img480'], round(480 * h / w), e(T(c, it['n'])), price))
+                     % (menu if lang == 'ru' else dish_href(lang, it['n'], sec, keys), click, '' if lang == 'ru' else '/', card['img480'], round(480 * h / w), e(T(c, it['n'])), price))
     more = ("event.preventDefault();track('cta_menu',{src:'hits'});openMenu()" if lang == 'ru' else "track('cta_menu',{src:'hits'})")
     return ('<section class="hits sec" id="hits" aria-labelledby="hits-h">\n'
             '  <div class="row-head shell"><h2 id="hits-h">%s</h2><a class="more" href="%s" onclick="%s">%s ›</a></div>\n'

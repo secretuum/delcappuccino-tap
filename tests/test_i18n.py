@@ -3,6 +3,7 @@
 переключатель РУС / ҚАЗ / ENG; казахские строки — в menu/kk_review.md на вычитку.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import html as H, json, os, re, sys, unittest
+from urllib.parse import quote, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -173,10 +174,31 @@ class TestVersions(unittest.TestCase):
             self.assertIn('<button type="button" class="btn secondary" disabled>%s <small>%s</small></button>'
                           % (seo.i18n()[l]['home']['order'], seo.i18n()[l]['home']['soon']), page)
             self.assertIn('href="/%s"' % MENU[l][1][len(SITE):], page, 'ссылка на текстовое меню')
-            # каждая ссылка на меню главной проходит через MENU_HASH из её JS — иначе меню не откроется
-            js_re = re.search(r'const MENU_HASH=/(.*?)/;', as_run(self.main)).group(1)
+            # каждая ссылка на меню главной проходит через MENU_HASH из её JS — иначе меню не откроется.
+            # owner 16.12: app style (redesign-polish) — or through DISH_HASH (the hits: /#menu-kk/<name>[/<section>]) with a
+            # real dish of the menu; LANG_JS takes every such mark as the language (no redirect away from the home page).
+            # As the browser: location.hash is percent-encoded
+            run = as_run(self.main)
+            js_re = re.search(r'const MENU_HASH=/(.*?)/;', run).group(1)
+            dish_re = re.search(r'const DISH_HASH=/(.*?)/;', run).group(1)
+            lang_re = re.search(r'm=/(.*?)/\.exec\(o\.hash\)', seo.LANG_JS).group(1)
+            secs = [s for name in ('MENU_BAR', 'MENU_KITCHEN', 'MENU_DESSERT') for s in seo.sections(self.main, name)]
+            names = {it['n'] for s in secs for it in s['items']}
+            dishes = 0
             for h in re.findall(r'href="/(#menu[^"]*)"', page):
-                self.assertRegex(h, js_re, '%s: %s' % (l, h))
+                h = quote(H.unescape(h), safe="#/%-._~!$&'()*+,;=:@")
+                lm = re.match(lang_re, h)
+                self.assertTrue(lm and lm.group(3) == l, '%s: %s — LANG_JS: the language of the mark' % (l, h))
+                d = re.match(dish_re, h)
+                if d:
+                    dishes += 1
+                    self.assertEqual(d.group(1), l, h)
+                    self.assertIn(unquote(d.group(2)), names, '%s: %s — a dish of the menu' % (l, h))
+                    if d.group(3):
+                        self.assertIn(unquote(d.group(3)), {s['t'] for s in secs}, h)
+                else:
+                    self.assertRegex(h, js_re, '%s: %s' % (l, h))
+            self.assertEqual(dishes, len(seo.hits(self.main)), '%s: every hit opens its dish card' % l)
             for wa in re.findall(r'href="(https://wa\.me/[^"]+)"', page):
                 self.assertRegex(wa, r'^https://wa\.me/\d+\?text=[^\s"<>]+$')
 

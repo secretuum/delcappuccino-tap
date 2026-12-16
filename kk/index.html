@@ -31,7 +31,7 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 <!-- /аналитика -->
 <!-- переход между страницами без view transitions — собирает tools/seo_jsonld.py -->
 <script>(function(){var d=document.documentElement;if('CSSViewTransitionRule'in window||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('vt-in');addEventListener('pageshow',function(e){if(e.persisted)d.classList.remove('vt-out')});addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.pathname===location.pathname)return;e.preventDefault();d.classList.add('vt-out');setTimeout(function(){location.href=a.href},160);setTimeout(function(){d.classList.remove('vt-out')},3000)})})();</script>
-<script>var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?$/.exec(o.hash),a;addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);else try{a=document.querySelector('link[hreflang='+dcLang+']').href.replace('https://tap.delcappuccino.kz','');a!=o.pathname&&(d.hidden=1,o.replace(a+o.search+o.hash))}catch(e){}})();</script>
+<script>var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?(\/|$)/.exec(o.hash),a;addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);else try{a=document.querySelector('link[hreflang='+dcLang+']').href.replace('https://tap.delcappuccino.kz','');a!=o.pathname&&(d.hidden=1,o.replace(a+o.search+o.hash))}catch(e){}})();</script>
 <script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('dc_intro')||document.documentElement.hidden)return;sessionStorage.setItem('dc_intro','1');var d=document.documentElement;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},1500)}catch(e){}})();</script>
 
 <!-- Страница собрана tools/seo_jsonld.py: тексты — tools/pages_i18n.json, факты — BRANCHES и главная, стили — из <style> главной. Руками не править -->
@@ -54,7 +54,6 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
   
   --c-brand:#426349; --c-brand-cream:#FEF1E7;
   --c-whatsapp:#25D366;       
-  --c-flame:#F23A10;          
   
   --c-glass-photo:rgba(245,245,243,.6); --c-glass-lightphoto:rgba(245,245,243,.7); --c-glass-plain:rgba(245,245,243,.94);
   --c-glass-photo-p:rgba(236,235,232,.74); --c-glass-lightphoto-p:rgba(236,235,232,.82); --c-glass-plain-p:rgba(236,235,232,.96);
@@ -80,6 +79,9 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
   --shadow-floating:0 8px 24px rgba(20,24,20,.16); --shadow-runner:0 2px 6px rgba(20,24,20,.1);
   --shade-top:linear-gradient(180deg,rgba(10,12,10,.42),rgba(10,12,10,0)); --shade-bottom:linear-gradient(180deg,rgba(10,12,10,0),rgba(10,12,10,.62));
   
+  --shadow-text:0 1px 10px rgba(0,0,0,.4);
+  --shade-hero:linear-gradient(180deg,rgba(10,12,10,0),rgba(10,12,10,.58) 96px,rgba(10,12,10,.72));
+  
   --btn-accent:var(--c-accent); --btn-accent-p:var(--c-accent-dk);
   --btn-highlight:var(--c-highlight); --btn-highlight-p:#F7D05E;
   --btn-wa:var(--c-whatsapp); --btn-wa-p:#1FBA59;
@@ -103,7 +105,6 @@ html{scroll-behavior:smooth}
 .vt-out body{opacity:0;transition:opacity .16s var(--ez-out)}
 @keyframes vt-in{from{opacity:0}}
 body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body);font-size:var(--fs-body);line-height:1.5;-webkit-font-smoothing:antialiased}
-.disp{font-family:var(--font-display)}
 a{color:inherit}
 h1,h2,h3{font-family:var(--font-display);font-weight:600;text-transform:lowercase;letter-spacing:-.01em}
 h2 span,h1 span{color:var(--c-accent)}
@@ -160,8 +161,7 @@ header :is(a,button,details){pointer-events:auto}
 :where(.btn,.fab-menu,.ib,.pill,.pill-point,.lang-dd summary,.seg-btn){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
 :where(.btn,.fab-menu,.ib,.pill,.pill-point,.lang-dd summary,.seg-btn):active{background:var(--tone-p)}
 .btn.secondary,.ib,.pill,.pill-point,.lang-dd summary{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
-.ib.route,.lang-dd[open] summary,.pill.on,.pill[aria-pressed="true"]{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
-.ib.wa{--tone-bg:var(--btn-wa);--tone-p:var(--btn-wa-p);color:#FFFFFF}
+.lang-dd[open] summary,.pill.on,.pill[aria-pressed="true"]{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
 .btn.highlight{--tone-bg:var(--btn-highlight);--tone-p:var(--btn-highlight-p);color:var(--c-on-highlight)}
 .btn.ghost,.seg-btn{--tone-bg:var(--btn-ghost);--tone-p:var(--btn-ghost-p)}
 .btn.secondary{min-height:var(--h-btn-2);color:var(--c-text)}
@@ -189,11 +189,12 @@ header :is(a,button,details){pointer-events:auto}
 .hero-zone{grid-area:m;position:relative;height:var(--hero-h);overflow:hidden;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-raised)}
 .hero-zone::before,.hero-zone::after{content:'';position:absolute;left:0;right:0;z-index:1;pointer-events:none}
 .hero-zone::before{top:0;height:160px;background:var(--shade-top)}
-.hero-zone::after{bottom:0;height:320px;background:var(--shade-bottom)}
+.hero-zone::after{bottom:0;height:200px;background:var(--shade-hero);display:none}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 50%;display:block}
 .hero-nav{display:none}
-.hero-cap{grid-area:m;align-self:end;z-index:2;padding:0 var(--s-16) 76px;color:#FFFFFF;text-shadow:0 1px 10px rgba(0,0,0,.4)}
-.tag{margin-bottom:var(--s-8);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500;opacity:.9}
+.hero-cap{grid-area:m;align-self:end;z-index:2;position:relative;padding:0 var(--s-16) 76px;color:#FFFFFF;text-shadow:var(--shadow-text)}
+.hero-cap::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none}
+.tag{margin-bottom:var(--s-8);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500}
 h1{font-size:34px;line-height:38px;letter-spacing:-.4px}
 .hero-cap h1 span{color:inherit}
 .hero-text{grid-area:t;padding:var(--s-24) var(--s-16) 0}
@@ -300,10 +301,11 @@ header{position:static;height:auto;pointer-events:auto;background:var(--c-bg)}
 .hero{max-width:1160px;margin:var(--s-8) auto 0;padding:0 var(--s-24);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"c m" "t m";column-gap:40px}
 .hero-zone{height:580px;border-radius:var(--r-lg)}
 .hero-zone::before{display:none}
-.hero-zone::after{height:200px}
+.hero-zone::after{display:block}
 .hero-nav{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--s-8)}
 .hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}
-.tag{font-size:15px;color:var(--c-muted);opacity:1}
+.hero-cap::before{display:none}
+.tag{font-size:15px;color:var(--c-muted)}
 h1{font-size:60px;line-height:64px;letter-spacing:-1.2px}
 .hero-cap h1 span{color:var(--c-accent)}
 .hero-text{align-self:start;padding:var(--s-16) 0 0}
@@ -430,16 +432,16 @@ html{scroll-behavior:auto}
 <section class="hits sec" id="hits" aria-labelledby="hits-h">
 <div class="row-head shell"><h2 id="hits-h">мәзір хиттері</h2><a class="more" href="/#menu-kk" onclick="track('cta_menu',{src:'hits'})">бүкіл мәзір ›</a></div>
 <div class="hit-row">
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/kapuchino-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">1 400 ₸ бастап</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/derevenskij-zavtrak-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">«Деревенский» таңғы асы</span><b class="t-price">2 900 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/chaj-po-kazahski-navat-irimshik-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Қазақша шай (нават, ірімшік)</span><b class="t-price">1 500 ₸ бастап</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/mini-pankejki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Шағын панкейктер</span><b class="t-price">2 200 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/mango-marakujya-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">1 400 ₸ бастап</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Терияки тұздығында пісірілген албырт қосылған салат</span><b class="t-price">3 200 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/boul-s-semgoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Албырт қосылған боул</span><b class="t-price">3 700 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/kesadilya-s-kuricej-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Тауық еті қосылған кесадилья</span><b class="t-price">3 000 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/pepperoni-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
-<a class="hit" href="/#menu-kk" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Қытырлақ тауық еті қосылған қуырылған күріш</span><b class="t-price">3 000 ₸</b></a>
+<a class="hit" href="/#menu-kk/Капучино" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/kapuchino-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">1 400 ₸ бастап</b></a>
+<a class="hit" href="/#menu-kk/Деревенский%20завтрак" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/derevenskij-zavtrak-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">«Деревенский» таңғы асы</span><b class="t-price">2 900 ₸</b></a>
+<a class="hit" href="/#menu-kk/Чай%20по-казахски%20%28нават%2C%20иримшик%29" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/chaj-po-kazahski-navat-irimshik-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Қазақша шай (нават, ірімшік)</span><b class="t-price">1 500 ₸ бастап</b></a>
+<a class="hit" href="/#menu-kk/Мини-панкейки" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/mini-pankejki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Шағын панкейктер</span><b class="t-price">2 200 ₸</b></a>
+<a class="hit" href="/#menu-kk/Манго-маракуйя" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/mango-marakujya-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">1 400 ₸ бастап</b></a>
+<a class="hit" href="/#menu-kk/Салат%20с%20запечённой%20сёмгой%20в%20соусе%20терияки" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Терияки тұздығында пісірілген албырт қосылған салат</span><b class="t-price">3 200 ₸</b></a>
+<a class="hit" href="/#menu-kk/Боул%20с%20сёмгой" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/boul-s-semgoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Албырт қосылған боул</span><b class="t-price">3 700 ₸</b></a>
+<a class="hit" href="/#menu-kk/Кесадилья%20с%20курицей" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/kesadilya-s-kuricej-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Тауық еті қосылған кесадилья</span><b class="t-price">3 000 ₸</b></a>
+<a class="hit" href="/#menu-kk/Пепперони" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/pepperoni-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
+<a class="hit" href="/#menu-kk/Жареный%20рис%20с%20хрустящей%20курочкой" onclick="track('cta_menu',{src:'hit'})"><span class="ph"><img src="/img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Қытырлақ тауық еті қосылған қуырылған күріш</span><b class="t-price">3 000 ₸</b></a>
 </div>
 </section>
 

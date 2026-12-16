@@ -372,7 +372,7 @@ class TestGrillPromo(unittest.TestCase):
         """owner 16.12: app style — карточка акции как в приложении: без огненной рамки и бегущей строки «ВНИМАНИЕ»; видео —
         во всю карточку под тенью, подпись и цена — поверх. Скрипт рамки tools/flame_frame.py остаётся (вдруг вернём)"""
         for gone in ('grill-fire', 'grill-win', 'grill-frame', 'grill-ticker', 'grill-run'):
-            self.assertNotIn(gone, self.html.replace('.ovl .grill-ticker span', ''), gone)   # то правило — в зоне меню, уберут там
+            self.assertNotIn(gone, self.html, gone)   # redesign-polish: the pause rule .ovl .grill-ticker span is gone too
         self.assertNotIn('ВНИМАНИЕ', self.html.split('</head>')[1])
         self.assertTrue(os.path.isfile(os.path.join(ROOT, 'tools', 'flame_frame.py')))
         card = re.search(r'<a class="promo-card grill-promo"[^>]*>(.*?)</a>', self.html, re.S).group(1)
