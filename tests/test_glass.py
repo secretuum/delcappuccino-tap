@@ -19,6 +19,8 @@ TEXT_MENUS = ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html')
 # owner 16.12: app style — 404: .btn (primary) and .btn.secondary; /ugolok: the back circle and the segmented control (.seg-btn)
 COPIES = {'404.html': ['.btn'], 'ugolok/index.html': ['.seg-btn', '.tb-back']}
 MENU_SELS = ['.pill', '.toc a', '.lang a']
+# owner 16.12: app style — the menu tabs and anchors take the flavour of their tab (not a button tone of the shared layer)
+MENU_FLAVOURED = ('.mm-tab', '.mm-cat', '.mm-tab.on', '.mm-cat.on')
 OTZYV = ('otzyv/index.html', ['.fb-btn', '.fb-btn.wa', '.fb-btn.call', '.seg-btn', '.lang-btn', '.tb-back'])
 
 # тон → цвет темы (основа) и наведение/нажатие: тот же тон чуть темнее, у лимона — светлее.
@@ -213,7 +215,13 @@ class TestFlatButtons(unittest.TestCase):
         css = self.css['ru']
         for t, sels in TONES.items():
             for sel in sels:
+                if sel in MENU_FLAVOURED:      # owner 16.12: app style — menu tabs and anchors take their tab flavour
+                    continue
                 self.assertEqual(tone_of(css, sel), t, sel)
+        # flavour tones (tests/test_redesign_menu.py checks the flavour per tab): pill — soft, chosen — fill; anchors — no fill
+        self.assertIn('--tone-bg:var(--mf-s);', rule(css, '.mm-tab'))
+        self.assertIn('--tone-bg:var(--mf);--tone-p:var(--mf-i);color:var(--c-on-accent)', rule(css, '.mm-tab.on'))
+        self.assertIn('--tone-bg:transparent;--tone-p:transparent;', rule(css, '.mm-cat,.mm-cat.on'))
         for sel in ('.btn', '.fab-menu'):
             self.assertIsNone(tone_of(css, sel), '%s — акцент по умолчанию (тон слоя)' % sel)
         self.assertEqual(rule(css, ','.join(TONES['light'])), LIGHT)
@@ -265,8 +273,11 @@ class TestFlatButtons(unittest.TestCase):
         self.assertEqual(floating, set(FLOATING), 'floating shadows: the «меню» button and the segmented runner')
 
     def test_lupa_mask_present(self):
+        # owner 16.12: app style (approved draft) — the lens is a circle in the menu head, not stuck to the tab row:
+        # no sticky lens rule and no mask on phones
         mob = [b for m, p, b in rules(self.css['ru']) if m == LUPA[0] and p == LUPA[1]]
-        self.assertEqual(mob, [LUPA[2]])
+        self.assertEqual(mob, [])
+        self.assertIn('grid-area:s', rule(self.css['ru'], '.mm-search-btn'))
 
     def test_404_and_ugolok_same_as_main(self):
         main = root_vars(read('index.html'))
@@ -301,8 +312,11 @@ class TestFlatButtons(unittest.TestCase):
             lk = layer_rules(css)
             self.assertEqual(sorted(lk), sorted(LAYER_KEYS), p)
             for key in LAYER_KEYS:
-                self.assertEqual(lk[key], (MENU_SELS, self.layer[key][1]), '%s %s' % (p, key))
-            self.assertEqual(rule(css, ','.join(MENU_SELS)), LIGHT, '%s: светлый тон — как у главной' % p)
+                self.assertEqual(lk[key], (MENU_SELS + ['.btn'], self.layer[key][1]), '%s %s' % (p, key))
+            self.assertEqual(rule(css, ','.join(MENU_SELS + ['.btn.secondary'])), LIGHT, '%s: светлый тон — как у главной' % p)
+            # owner 16.12: inactive until the iPhone app — the footer order button: .btn, .btn.secondary, .btn:disabled as on the main page
+            for sel in ('.btn.secondary', '.btn:disabled'):
+                self.assertEqual(rule(css, sel), rule(self.css['ru'], sel), '%s %s' % (p, sel))
             self.assertEqual(rule(css, '.lang a[aria-current]'), ACCENT_ON, p)
             self.assertEqual(root_vars(read(p))['--btn-light'], 'var(--c-surface)', '%s: токены — из :root главной' % p)
 
@@ -315,31 +329,43 @@ class TestChips(unittest.TestCase):
 
     def test_chip_size_font_touch(self):
         """Chip.tsx: высота 48 − 8, поля 16, Montserrat 500 14px; касание 48 — псевдоэлемент по 4px сверху и снизу"""
-        for sel in ('.pill', '.mm-tab,.mm-cat'):
-            r = rule(self.css, sel)
-            for need in ('calc(var(--h-touch) - var(--s-8))', 'padding:0 var(--s-16)', 'font-size:var(--fs-small)', 'font-weight:500', 'position:relative'):
-                self.assertIn(need, r, '%s: %s' % (sel, need))
+        r = rule(self.css, '.pill')
+        for need in ('calc(var(--h-touch) - var(--s-8))', 'padding:0 var(--s-16)', 'font-size:var(--fs-small)', 'font-weight:500', 'position:relative'):
+            self.assertIn(need, r, '.pill: %s' % need)
         for sel in ('.pill::after', '.mm-tab::after,.mm-cat::after'):
             self.assertEqual(rule(self.css, sel), "content:'';position:absolute;inset:calc(var(--s-8) / -2) 0", sel)
-        self.assertIn('font-family:var(--font-body)', rule(self.css, '.mm-tab,.mm-cat'))
+        # owner 16.12: app style (approved draft) — menu tabs: pills 40, 15/20 600, sides 18; anchors: text 14/20 500
+        both = rule(self.css, '.mm-tab,.mm-cat')
+        for need in ('position:relative', 'height:40px', 'font-family:var(--font-body)'):
+            self.assertIn(need, both, need)
+        self.assertIn('padding:0 18px;border-radius:var(--r-pill);color:var(--mf-i);font-size:15px;line-height:20px;font-weight:600', rule(self.css, '.mm-tab'))
+        self.assertIn('font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500', rule(self.css, '.mm-cat,.mm-cat.on'))
 
     def test_rows_leave_room_for_touch(self):
         """ряды вкладок и разделов прокручиваются (overflow-x): касание чипа (4px сверху) должно лечь в поля ряда"""
-        rows = rule(self.css, '.mm-tabs,.mm-cats')
-        self.assertIn('padding:var(--s-4) var(--s-24) var(--s-8)', rows)
-        mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', self.css))
-        self.assertIn('.mm-tabs,.mm-cats{padding:var(--s-4) var(--s-12) var(--s-8)', mob)
-        self.assertNotRegex(mob, r'\.mm-tab\{padding', 'поля чипа на телефоне — тоже 16')
+        # owner 16.12: app style — tabs row 8 above and below, anchors row 4: the 4 px touch strip stays inside the row
+        self.assertIn('overflow-x:auto', rule(self.css, '.mm-tabs,.mm-cats'))
+        self.assertEqual(rule(self.css, '.mm-tabs'), 'gap:var(--s-8);padding:var(--s-8) var(--s-16)')
+        self.assertEqual(rule(self.css, '.mm-cats'), 'gap:20px;padding:var(--s-4) var(--s-16)')
+        wide = rules(self.css)
+        self.assertIn(('@media(min-width:681px)', '.mm-cats', 'gap:var(--s-24);padding:var(--s-4) var(--s-32)'), wide)
+        self.assertIn(('@media(min-width:681px)', '.mm-tabs', 'padding:var(--s-12) var(--s-32) var(--s-8)'), wide)
 
     def test_mode_and_lang_like_chips(self):
-        r = rule(self.css, '.mm-mode-btn,.mm-lang-btn')
-        for need in ('height:calc(var(--h-touch) - var(--s-8))', 'font-weight:500', 'font-family:var(--font-body)', 'position:relative'):
+        # owner 16.12: app style — «кофейни / bakery to go» and the language are segmented controls (base .seg / .seg-btn:
+        # 40, touch 44 by ::after, the chosen one — the white runner)
+        for grp in ('mm-mode', 'mm-lang'):
+            self.assertRegex(self.html, r'<div class="%s seg" role="group"' % grp)
+        self.assertEqual(len(re.findall(r'<button class="seg-btn(?: on)?" type="button" data-(?:mode|lang)=', self.html)), 5)
+        self.assertNotRegex(self.html, r'class="mm-(?:mode|lang)-btn')
+        r = rule(self.css, '.seg-btn')
+        for need in ('min-height:40px', 'font-weight:500', 'position:relative'):
             self.assertIn(need, r, need)
-        self.assertEqual(rule(self.css, '.mm-mode-btn::after,.mm-lang-btn::after'), "content:'';position:absolute;inset:-2px 0", 'касание 44')
-        self.assertIn('font-size:var(--fs-small)', rule(self.css, '.mm-mode-btn'))
-        self.assertNotIn('font-weight:700', rule(self.css, '.mm-lang-btn'))
+        self.assertEqual(rule(self.css, '.seg-btn::after'), "content:'';position:absolute;inset:-2px 0", 'касание 44')
+        self.assertIn('text-transform:lowercase', rule(self.css, '.mm-mode .seg-btn'))
+        self.assertNotIn('font-weight:700', rule(self.css, '.mm-lang .seg-btn'))
         mob = ''.join(re.findall(r'@media\(max-width:680px\)\{(.*?)\}\}', self.css))
-        self.assertNotRegex(re.search(r'\.mm-mode-btn\{[^}]*\}', mob).group(0), r'overflow:hidden', 'обрезка срезала бы касание')
+        self.assertNotRegex(re.search(r'\.mm-mode \.seg-btn\{[^}]*\}', mob).group(0), r'overflow:hidden', 'обрезка срезала бы касание')
 
     def test_pill_point_size_untouched(self):
         self.assertIn('min-height:var(--h-touch);padding:0 var(--s-16)', rule(self.css, '.pill-point'))

@@ -239,8 +239,11 @@ class TestAnalytics(unittest.TestCase):
             self.assertEqual(page.count("track('lang_switch'"), 2, '%s: два других языка; у текущего события нет' % p)
             self.assertEqual(page.count("track('faq_open'"), faq_n, '%s: раскрытие каждого вопроса' % p)
         for p in ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html'):
-            for ev in ('cta_menu', 'cta_order', 'cta_instagram'):
+            for ev in ('cta_menu', 'cta_instagram'):
                 self.assertIn("track('%s'" % ev, self.pages[p], p)
+            # owner 16.12: inactive until the iPhone app — the order button is disabled, not a link, no cta_order
+            self.assertNotIn("track('cta_order'", self.pages[p], p)
+            self.assertIn('<button type="button" class="btn secondary" disabled>', self.pages[p], p)
         main = self.pages['index.html']
         self.assertEqual(main.count("track('lang_switch'"), 2, 'переключатель в шапке главной: ҚАЗ и ENG')
         for page in (main, self.pages['kk/index.html'], self.pages['en/index.html']):
