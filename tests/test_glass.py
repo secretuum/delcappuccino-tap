@@ -32,20 +32,22 @@ DARKER = {'accent': True, 'highlight': False, 'wa': True, 'light': True}
 TEXT = {'accent': ['--c-on-accent'], 'highlight': ['--c-on-highlight'], 'light': ['--c-text', '--c-muted', '--c-accent']}
 
 # кнопка → тон (главная). Акцент — по умолчанию у слоя (.btn, .fab-menu). owner 16.12: app style — .btn.secondary (surface),
-# .btn.highlight (lemon), .btn.ghost (no fill), chips selected (.pill.on), glass over photos, segmented control (.seg-btn)
+# .btn.highlight (lemon), .btn.ghost (no fill), chips selected (.pill.on), glass over photos, segmented control (.seg-btn).
+# owner 16.12: app style (redesign-polish) — gone from the lists, no element has them: .mm-mode-btn / .mm-lang-btn (the menu uses
+# .seg), .ib.route and .ib.wa (route and WhatsApp are .btn now). The WhatsApp tokens --btn-wa / --btn-wa-p stay in :root
+# (the only green left — the owner may ask for the green button back), THEME['wa'] still checks them
 TONES = {
-    'light': ['.btn.secondary', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat', '.mm-mode-btn', '.mm-lang-btn',
+    'light': ['.btn.secondary', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat',
               '.mm-search-btn', '.mm-search-x', '.mm-x', '.mm-card-x', '.sheet .x', '.mm-only'],
-    'accent': ['.ib.route', '.lang-dd[open] summary', '.mm-tab.on', '.mm-cat.on', '.mm-mode-btn.on', '.mm-lang-btn.on', '.mm-only:hover',
+    'accent': ['.lang-dd[open] summary', '.mm-tab.on', '.mm-cat.on', '.mm-only:hover',
                '.mm-only[aria-expanded="true"]', '.pill.on', '.pill[aria-pressed="true"]'],
-    'wa': ['.ib.wa'],
     'highlight': ['.btn.highlight'],
     'ghost': ['.btn.ghost', '.seg-btn'],
     'runner': ['.seg-btn.on', '.seg-btn[aria-current]', '.seg-btn[aria-pressed="true"]'],
     'glass': ['.glass'],
     'glass-dark': ['.glass-dark'],
 }
-LAYERED = ['.btn', '.fab-menu', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat', '.mm-mode-btn', '.mm-lang-btn',
+LAYERED = ['.btn', '.fab-menu', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat',
            '.mm-search-btn', '.mm-search-x', '.mm-x', '.mm-card-x', '.sheet .x', '.mm-only', '.seg-btn']
 LAYER = ('--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);'
          '-webkit-tap-highlight-color:transparent;transition:background-color .15s')
@@ -233,12 +235,12 @@ class TestFlatButtons(unittest.TestCase):
         self.assertIn('color:var(--c-on-highlight)', rule(css, '.btn.highlight'))
         self.assertIn('color:var(--c-text)', rule(css, '.btn.secondary'))
         self.assertIn('color:var(--c-accent)', rule(css, '.btn.ghost'))
-        self.assertIn('color:#FFFFFF', rule(css, '.ib.wa'))
+        for gone in ('.mm-mode-btn', '.mm-lang-btn', '.ib.route', '.ib.wa'):   # owner 16.12: app style (redesign-polish)
+            self.assertNotIn(gone, css, gone)
         # «!» у позиций меню лежит на подложке раздела (surface) — светлая заливка с ней сливается: тонкий контур, как до стекла
         self.assertIn('border:1.3px solid var(--c-accent)', rule(css, '.mm-only'))
         for l in ('kk', 'en'):
-            for sel, t in (('.btn.secondary', 'light'), ('.ib', 'light'),
-                           ('.ib.route', 'accent'), ('.ib.wa', 'wa'), ('.btn.highlight', 'highlight'), ('.btn.ghost', 'ghost')):
+            for sel, t in (('.btn.secondary', 'light'), ('.ib', 'light'), ('.btn.highlight', 'highlight'), ('.btn.ghost', 'ghost')):
                 self.assertEqual(tone_of(self.css[l], sel), t, '%s %s' % (l, sel))
             self.assertNotRegex(self.css[l], r'\.mm-|\.sheet', l)
 

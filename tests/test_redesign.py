@@ -546,9 +546,11 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
         css = style(self.pages['ru'])
         self.assertEqual(root_vars(self.pages['ru'])['--c-whatsapp'], '#25D366', 'цвет WhatsApp — фирменный (владелец 31.10; 09.11 вернул после пробы #128C7E)')
         for l, html in self.pages.items():
-            # 11.11: плоская заливка в цвете WhatsApp (тон --btn-wa = --c-whatsapp, сверяет tests/test_glass.py), логотип белый
-            wa = re.search(r'(?:^|\})\.ib\.wa\{([^}]*)\}', style(html)).group(1)
-            self.assertTrue(wa.startswith('--tone-bg:var(--btn-wa);') and wa.endswith('color:#FFFFFF'), l)
+            # owner 16.12: app style (redesign-polish) — WhatsApp buttons are app buttons now (.btn … wa: light on the cards,
+            # accent in the sheet); the green rule .ib.wa had no element and is gone. The green tokens stay in :root
+            # (--btn-wa = --c-whatsapp, tests/test_glass.py) — the owner may ask for the green button back
+            self.assertNotIn('.ib.wa', style(html), l)
+            self.assertEqual(root_vars(html)['--btn-wa'], 'var(--c-whatsapp)', l)
             self.assertNotRegex(html, r'class="btn[^"]*"[^>]*>WhatsApp<', '%s: текстовых кнопок WhatsApp нет' % l)
 
     def test_contacts_social_icons(self):

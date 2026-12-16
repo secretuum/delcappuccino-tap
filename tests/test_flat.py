@@ -12,8 +12,8 @@
 - подписи плиток — ровная полупрозрачная плашка, текст ≥ 4,5:1 даже над белым кадром видео; на видеозоне нет узора
   точками, плашка первого экрана — сплошная.
 owner 16.12: app style — as in the app: shadows only on floating things (FLOATING: the «меню» button — --shadow-floating, the
-runner of the segmented control — --shadow-runner), gradients only to darken a photo under text (tokens --shade-top/-bottom, only
-as a background). Glass over photos is a flat translucent fill (--c-glass-*), no blur.
+runner of the segmented control — --shadow-runner), gradients only to darken a photo under text (tokens --shade-top/-bottom/-hero,
+only as a background); the hero caption — the one text shadow, the token --shadow-text (redesign-polish). Glass over photos is a flat translucent fill (--c-glass-*), no blur.
 Фото и видео не трогаем — это содержимое, не оформление.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import os, re, sys, unittest
@@ -28,10 +28,12 @@ HOMES = ['index.html', 'kk/index.html', 'en/index.html']
 LUPA = ('@media(max-width:680px)', '.mm-search-btn', 'box-shadow:var(--s-12) 0 0 var(--c-bg)')
 FLOATING = {'.fab-menu': 'box-shadow:var(--shadow-floating)',
             '.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]': 'box-shadow:var(--shadow-runner)'}
-SHADE = r'(?:^|;)background(?:-image)?:var\(--shade-(?:top|bottom)\)(?:;|$)'
+SHADE = r'(?:^|;)background(?:-image)?:var\(--shade-(?:top|bottom|hero)\)(?:;|$)'
 # owner 16.12: app style — подпись hero белым поверх фото: мягкая тень текста, как в одобренном макете (единственная на сайте);
-# на компьютере подпись на белом — тень снята
-HERO_TEXT = {('', '.hero-cap'): 'text-shadow:0 1px 10px rgba(0,0,0,.4)', ('@media(min-width:1024px)', '.hero-cap'): 'text-shadow:none'}
+# на компьютере подпись на белом — тень снята. owner 16.12: app style — the shadow is a token now (--shadow-text, as videoTextShadow
+# of the app), the shade under the caption — --shade-hero (tests/test_redesign_home.py, TestHeroContrast)
+HERO_TEXT = {('', '.hero-cap'): 'text-shadow:var(--shadow-text)', ('@media(min-width:1024px)', '.hero-cap'): 'text-shadow:none'}
+APP_SHADY = {'--shade-top', '--shade-bottom', '--shade-hero', '--shadow-floating', '--shadow-runner', '--shadow-text'}
 
 VOLUME = r'box-shadow|text-shadow|drop-shadow|backdrop-filter|(?:^|;)-?(?:webkit-)?filter:|gradient\(|var\(--shadow-floating\)|var\(--c-glass\)'
 
@@ -104,8 +106,7 @@ class TestNothingVolumetric(unittest.TestCase):
             for media, pre, body in rules(css_of(html)):
                 if pre == ':root':
                     shady = {k for k, v in re.findall(r'(--[\w-]+):([^;]+)', body) if re.search(r'gradient\(|\d+px \d+px rgba', v)}
-                    self.assertLessEqual(shady, {'--shade-top', '--shade-bottom', '--shadow-floating', '--shadow-runner'},
-                                         '%s: gradient and shadow tokens — only the app ones' % p)
+                    self.assertLessEqual(shady, APP_SHADY, '%s: gradient and shadow tokens — only the app ones' % p)
                     continue
                 if (media, pre) == LUPA[:2]:
                     self.assertIn(LUPA[2], body, p)
@@ -207,15 +208,15 @@ class TestPromoAndHero(unittest.TestCase):
 
     def test_flame_and_strip_gone_tool_kept(self):
         """owner 16.12: app style — карточка акции как в приложении: огненной рамки, свечения и полосы «ВНИМАНИЕ» нет; скрипт
-        рамки tools/flame_frame.py и токен --c-flame (в :root, его меняет главный терминал) остались"""
+        рамки tools/flame_frame.py остался (его цвет — свой OUTER_FILL). redesign-polish: the token --c-flame and the pause rule
+        of the strip (.ovl .grill-ticker span) had nothing left to colour — removed on every page"""
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import flame_frame as ff
-        for p in HOMES:
+        self.assertEqual(ff.OUTER_FILL, '#F23A10', 'the tool keeps its own colour')
+        for p in PAGES:
             html = read(p)
-            for gone in ('grill-fire', 'grill-frame', 'grill-glow', 'promo-run', 'tile-cap'):
-                self.assertNotIn(gone, html.replace('.ovl .grill-ticker span', ''), '%s: %s' % (p, gone))
-            self.assertNotIn('grill-ticker', html.split('</head>')[1], p)
-        self.assertEqual(self.v['--c-flame'], ff.OUTER_FILL)
+            for gone in ('grill-fire', 'grill-frame', 'grill-glow', 'grill-ticker', 'grill-win', 'promo-run', 'tile-cap', '--c-flame'):
+                self.assertNotIn(gone, html, '%s: %s' % (p, gone))
 
     def test_caption_over_shade(self):
         """подпись карточки акции — белым над затемнением снизу (--shade-bottom во всю карточку, под подписью); кадр «Курицы
@@ -241,7 +242,10 @@ class TestPromoAndHero(unittest.TestCase):
             css = css_of(read(p))
             # owner 16.12: app style — сверху и снизу фото только затемнения-токены (узора точками нет), плашки первого экрана нет
             self.assertEqual(decl(rule(css, '.hero-zone::before'), 'background'), 'var(--shade-top)', p)
-            self.assertEqual(decl(rule(css, '.hero-zone::after'), 'background'), 'var(--shade-bottom)', p)
+            # redesign-polish: the shade under the caption is on the caption itself (follows the text in every language and
+            # width); the photo's own bottom shade — only on the computer, under the menu chips; both — --shade-hero
+            self.assertEqual(decl(rule(css, '.hero-cap::before'), 'background'), 'var(--shade-hero)', p)
+            self.assertEqual(decl(rule(css, '.hero-zone::after'), 'background'), 'var(--shade-hero)', p)
             self.assertNotIn('hero-badge', read(p), p)
 
 if __name__ == '__main__':

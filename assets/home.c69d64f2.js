@@ -295,12 +295,16 @@ function closeMenu(){
   if(menuQ!==null){ menuQ=null; clearTimeout(searchTimer); document.getElementById('mm-cats').hidden=false; }
   m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* videos — once the menu has gone */
   document.body.style.overflow='';
-  if(MENU_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  if(MENU_HASH.test(location.hash)||DISH_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   if(was&&menuOpener&&menuOpener.focus) menuOpener.focus();
   menuOpener=null;
 }
 const MENU_HASH=/^#menu(-togo|-grill)?(?:-(kk|ru|en))?$/;
+const DISH_HASH=/^#menu-(kk|ru|en)\/([^/]+)(?:\/([^/]+))?$/;
+function unHash(s){ try{ return decodeURIComponent(s||''); }catch(e){ return s; } }
 function menuFromHash(){
+  const d=DISH_HASH.exec(location.hash);
+  if(d){ dcSave(menuLang=d[1]); openDish(unHash(d[2]),unHash(d[3])); return; }
   const m=MENU_HASH.exec(location.hash);
   if(!m)return;
   if(m[2]) dcSave(menuLang=m[2]);

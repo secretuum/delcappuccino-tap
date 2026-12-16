@@ -5,6 +5,7 @@
 menu/cards.json; карточка точки; нижний лист выбора филиала; кнопка заказа — неактивная, без ссылки и события.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import html as H, json, os, re, subprocess, sys, tempfile, unittest
+from urllib.parse import quote, unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -144,7 +145,8 @@ class TestHitsShelf(Base):
     def test_hits_from_menu_data_and_cards(self):
         """«хиты меню»: позиции с пометкой hit, у которых есть фото в menu/cards.json (img480), по одной на раздел, бар /
         кухня / десерты вперемешку, не больше seo.HITS_MAX; цена — из меню («от» у нескольких объёмов); нажатие на главной —
-        карточка блюда в меню (openDish), на /kk/ и /en/ — меню главной на своём языке; справа «всё меню ›»"""
+        карточка блюда в меню (openDish), на /kk/ и /en/ — the same dish card in the page language
+        (redesign-polish: /#menu-<lang>/<name>[/<section>], DISH_HASH in tools/home.js); справа «всё меню ›»"""
         html = self.pages['ru']
         with open(os.path.join(ROOT, 'menu', 'cards.json'), encoding='utf-8') as f:
             cards = json.load(f)
@@ -175,7 +177,11 @@ class TestHitsShelf(Base):
                     self.assertEqual(click, "event.preventDefault();track('cta_menu',{src:'hit'});openDish('%s','%s',this)" % (seo.js_attr(it['n']), seo.js_attr(sec)))
                 else:
                     self.assertEqual(H.unescape(name), seo.tr_dict(html, l)[it['n']], l)
-                    self.assertEqual((href, click), ('/#menu-%s' % l, "track('cta_menu',{src:'hit'})"), l)
+                    # owner 16.12: app style (redesign-polish) — the dish card on the home page, in this language; the section
+                    # only when the card key is «name @ section» (as cardKey in tools/home.js)
+                    want = '/#menu-%s/%s' % (l, seo.hash_part(it['n'])) + ('/' + seo.hash_part(sec) if it['n'] + ' @ ' + sec in cards else '')
+                    self.assertEqual((href, click), (want, "track('cta_menu',{src:'hit'})"), l)
+                    self.assertEqual(unquote(href.split('/')[2]), it['n'], l)
         css = re.sub(r'/\*.*?\*/', '', html)
         self.assertIn('.hit-row{display:flex;gap:var(--s-12);overflow-x:auto;scroll-snap-type:x mandatory', css, 'телефон — полка с прокруткой')
         self.assertIn('grid-template-columns:repeat(5,minmax(0,1fr))', re.search(r'@media\(min-width:1024px\)\{.*?\.hit-row\{([^}]*)\}', css, re.S).group(1),
@@ -188,6 +194,105 @@ class TestHitsShelf(Base):
         self.assertIn('\nfunction openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }', home)
         self.assertRegex(self.pages['ru'], r"\[(?:'\w+',)*'openDish'(?:,'\w+')*\]\.forEach\(function\(n\)\{w\[n\]=function")
 
+
+    def test_dish_link_opens_the_card_in_node(self):
+        """redesign-polish: a hit tile on /kk/ and /en/ → /#menu-<lang>/<name>[/<section>] on the home page: LANG_JS keeps the
+        page (the mark is the language), the menu opens in that language with the dish card of that tile; the event menu_card
+        is the card, cta_menu was the tap on /kk/ (not repeated). As the browser: location.hash percent-encoded.
+        Home page scripts whole, on the DOM stub of tests/test_polish_main.py; cards.json — the real file"""
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import test_polish_main as pm
+        pre, page = pm.FOCUS_HARNESS.split('ctx.window = ctx;')[0].split('const els = {}', 1)
+        page = 'const els = {}' + page.replace("location: { hash: '', pathname: '/', search: '' }", "location: { hash, pathname: '/', search: '' }")
+        page = page.replace('fetch: () => new Promise(() => {})', 'fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve(CARDS) })')
+        harness = pre + """const CARDS = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')), hashes = JSON.parse(process.argv[4]), out = [];
+(async () => {
+  for (const hash of hashes) {
+    let R; { """ + page + """ctx.window = ctx; vm.createContext(ctx); scripts.forEach(s => vm.runInContext(s, ctx)); R = c => vm.runInContext(c, ctx);
+      for (let i = 0; i < 20; i++) await null;
+      const ev = R('dataLayer').map(a => [...a]).filter(a => a[0] === 'event').map(a => a[1]);
+      out.push({ hash, lang: R('menuLang'), open: els['menu-modal'].classList.contains('open'), card: R('cardName'),
+        shown: !els['mm-card'].hidden, events: ev }); }
+  }
+  console.log(JSON.stringify(out));
+})();
+"""
+        want = []
+        for l in ('kk', 'en'):
+            for h in re.findall(r'<a class="hit" href="/(#menu-[^"]+)"', self.pages[l]):
+                parts = [unquote(x) for x in H.unescape(h).split('/')[1:]]
+                want.append((quote(H.unescape(h), safe="#/%-._~!$&'()*+,;=:@"), l, ' @ '.join(parts)))
+        self.assertEqual(len(want), 2 * len(seo.hits(self.pages['ru'])))
+        lang_re = re.search(r'm=/(.*?)/\.exec\(o\.hash\)', seo.LANG_JS).group(1)
+        with tempfile.TemporaryDirectory() as d:
+            h = os.path.join(d, 'dish.js')
+            with open(h, 'w', encoding='utf-8') as f:
+                f.write(harness)
+            r = subprocess.run([node, h, pm.main_file(d), os.path.join(ROOT, 'menu', 'cards.json'), json.dumps([w[0] for w in want])],
+                               capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        got = json.loads(r.stdout.strip().splitlines()[-1])
+        for (hsh, l, key), g in zip(want, got):
+            self.assertEqual(re.match(lang_re, hsh).group(3), l, '%s: LANG_JS keeps the home page' % hsh)
+            self.assertEqual((g['lang'], g['open'], g['card'], g['shown']), (l, True, key, True), hsh)
+            self.assertIn('menu_card', g['events'], hsh)
+            self.assertNotIn('cta_menu', g['events'], '%s: the tap was tracked on /%s/' % (hsh, l))
+
+def lum(rgb):
+    lin = lambda c: c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (lin(x / 255) for x in rgb)
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def ratio(a, b):
+    la, lb = sorted((lum(a), lum(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+class TestHeroContrast(Base):
+    """redesign-polish (owner 16.12: app style): the white caption and h1 right on the latte photo of the hero are readable
+    over the whole text area, the app way (heroFade and videoTextShadow of kofe-app theme/frost.ts). The shade lies on the
+    caption itself (.hero-cap::before): it starts 96 px above the first line and is already full (.58) at the first line,
+    then grows to the bottom of the photo — so it follows the text in every language, width and font size; the photo stays
+    clear above it. Measured on the real poster and every video frame (PIL, 320–1280 px, ru/kk/en, with the parallax of
+    ≥ 901 px): caption ≥ 4.86:1, h1 ≥ 5.27:1 (before: 1.36 and 1.60 at the worst frame). The bound below needs no photo:
+    white text over a WHITE pixel under the shade at the first line is already ≥ 4.5:1 (caption, small text), so h1
+    (large text, 3:1) is too. On the computer the caption is ink on white; the photo's bottom shade (::after, same token) is under the menu chips"""
+    SHADE = 'linear-gradient(180deg,rgba(10,12,10,0),rgba(10,12,10,.58) 96px,rgba(10,12,10,.72))'
+    TEXT = '0 1px 10px rgba(0,0,0,.4)'
+    DESK = '@media(min-width:1024px)'
+
+    def test_tokens_and_rules(self):
+        for l, html in self.pages.items():
+            root = dict(re.findall(r'(--[\w-]+):\s*([^;]+?)\s*;', re.search(r':root\{(.*?)\}', html, re.S).group(1)))
+            self.assertEqual(root['--shade-hero'], self.SHADE, l)
+            self.assertEqual(root['--shadow-text'], self.TEXT, l)
+            cap = css_rule(html, '.hero-cap')
+            for part in ('z-index:2;position:relative;', 'color:#FFFFFF;text-shadow:var(--shadow-text)'):
+                self.assertIn(part, cap, l)
+            self.assertEqual(css_rule(html, '.hero-cap::before'), "content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;"
+                             "bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none", l)
+            self.assertIn('border-radius:0 0 var(--r-lg) var(--r-lg)', css_rule(html, '.hero-zone'), '%s: the shade has the photo radius' % l)
+            self.assertNotIn('opacity', css_rule(html, '.tag'), '%s: the caption is solid white on the photo' % l)
+            self.assertEqual(css_rule(html, '.hero-zone::after'), 'bottom:0;height:200px;background:var(--shade-hero);display:none', l)
+            desk = re.sub(r'/\*.*?\*/', '', html).split(self.DESK + '{', 1)[1]
+            for r in ('.hero-cap::before{display:none}', '.hero-zone::after{display:block}', '.hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}'):
+                self.assertRegex(desk[:desk.index('\n}\n')], r'\n *' + re.escape(r) + r'\n', '%s: computer — %s' % (l, r))
+
+    def test_white_over_white_photo(self):
+        stops = re.findall(r'rgba\(10,12,10,([\d.]+)\)(?: (\d+)px)?', self.SHADE)
+        self.assertEqual([(a, p) for a, p in stops], [('0', ''), ('.58', '96'), ('.72', '')])
+        full, bottom = float(stops[1][0]), float(stops[2][0])
+        self.assertIn('top:-%spx;' % stops[1][1], css_rule(self.pages['ru'], '.hero-cap::before'), 'full shade right at the first line')
+        self.assertLessEqual(full, bottom, 'the shade only grows below the first line')
+        under = lambda a: tuple(255 * (1 - a) + k * a for k in (10, 12, 10))     # a white photo pixel under the shade
+        self.assertGreaterEqual(ratio((255, 255, 255), under(full)), 4.5, 'caption (14 px) over white: %.2f' % ratio((255, 255, 255), under(full)))
+        # the section pills on the phone (white on --c-glass-dark over the shade): ≥ 3:1 even over white at the first line
+        glass = tuple(x * 0.88 + 255 * 0.12 for x in under(full))
+        self.assertGreaterEqual(ratio((255, 255, 255), glass), 3.0)
 
 class TestBranchCards(Base):
     def test_card_structure(self):

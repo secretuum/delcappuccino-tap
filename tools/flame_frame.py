@@ -73,7 +73,7 @@ def fit(path):
 OUTER, WINDOW = fit(OUTER), fit(WINDOW)
 INNER_K = 1.045                                       # жёлтая кромка: окно, увеличенное вокруг своего центра
 OUTER_FILL, INNER_FILL = '#F23A10', '#FFE500'         # плоско (11.11): пламя и кромка — сплошные, жёлтый = бегущая строка;
-                                                      # OUTER_FILL = --c-flame главной (им же залита полоса «ВНИМАНИЕ»)
+                                                      # OUTER_FILL was --c-flame of the home page (token removed 16.12: no fire on the page)
 CLIP_N = 6                                            # точек clip-path на кривую: отклонение < 0,5 px при 540 px — вид тот же, видео легче
 TICKER_Y0 = None                                      # бегущая строка (CSS .grill-ticker) — с 1.11 не в огне, а полосой под плитками акций
 
