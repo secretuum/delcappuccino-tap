@@ -24,6 +24,29 @@
 
 Общие стили (`:root`, базовые классы) — предупредить второго исполнителя перед правкой.
 
+## Redesign in the app style (16.12.2026)
+
+Owner 16.12: redo the whole site in the style of the coffee app (kofe-app), «так же, как приложение»; draft approved
+(«окей, всё супер», then «всё, делаем»). Draft canvas: https://claude.ai/artifact/HbKVk1qa3m8meXj7nTZwZg (private to the
+owner). Source of the look: design system «del Cappuccino — дизайн-код приложения»
+(https://claude.ai/artifact/9ubaD9t8sCEfnGtaZ76CS2) and kofe-app `app/src/theme/` (v5 layout, store-build colours «Ұшқын»).
+Owner fixes 16.12: no coffee subscription on the site (not sold yet; the tile goes with the redesign); KMDB halal — the
+badge, not a text line. The «Курица гриль» promo (6000 → 3990 ₸) stays.
+
+Flow: integration branch `redesign` (from master `2d2be3d`). Each worker branches from `origin/redesign` and opens a PR
+into `redesign`; the main terminal reviews and merges it there. `redesign` → `master` is one PR at the very end, after all
+zones are in and checked — merging into master is the live deploy, so nothing half-done goes live.
+
+| Task | When | Zone |
+|---|---|---|
+| `redesign-base` | first, alone | the shared look of every page: `:root` tokens and their copies (`404.html`, `ugolok/`, `tools/feedback_page.py`, `legal/style.css`, `/kk/` `/en/` via `tools/seo_jsonld.py`); fonts (`assets/fonts/`, `tools/fetch_fonts.py`, `@font-face`); base classes of buttons, pills, chips, stickers, segmented controls, cards; tests that pin tokens. No section layout changes. |
+| `redesign-home` | after base | home sections of `index.html` (hero, actions, promo, hits shelf, about/features, locations, FAQ, footer, branch modal `#modal`); home code in `tools/home.js`; `tools/near.js`; home generation in `tools/seo_jsonld.py`; `tools/pages_i18n.json`, `tools/faq.json`, `tools/branch_facts.json`, `tools/feature_icons.py`, `tools/flame_frame.py`. |
+| `redesign-menu` | after base, parallel to home | menu overlay `#menu-modal` and `.mm-*`, menu code in `tools/home.js`, the dish card; `menyu/`, `kk/menyu/`, `en/menu/`. Menu data (`MENU_*`, prices, names) — no content changes. |
+| `redesign-pages` | after base, parallel | `ugolok/`, `otzyv/` (`tools/feedback_page.py`), `404.html`, `legal/style.css`. The HTML in `legal/` comes from kofe-app byte for byte — not touched. |
+
+After `redesign-base` is merged, `:root` changes go only through the main terminal. `sw.js` — only its version, only via
+`tools/sw_version.py`. Each later task keeps its own test file `tests/test_redesign_<zone>.py`.
+
 ## Медиа мобильного приложения — `/media/app/`
 
 Ролики для kofe-app по фиксированным прямым адресам (имена без хэша — их вписывает приложение). С 06.11.2026 медиафайл
