@@ -1,5 +1,8 @@
 /* Общий стиль юридических страниц приложения — в стиле сайта tap.delcappuccino.kz (owner 16.12: app style).
-   Без скриптов; шрифты сайта по абсолютным ссылкам /assets/fonts/, без них страница читается системным шрифтом. */
+   Без скриптов; шрифты сайта по абсолютным ссылкам /assets/fonts/, без них страница читается системным шрифтом.
+   HTML документов приходит из kofe-app байт в байт — правим только этот файл.
+   App style: white page, readable long text (column 720, body 16/24), headings lowercase 600, top bar as an app screen —
+   «назад» pill on the left, languages as a segmented control on the right; documents — chips; tables — rows on surface. */
 
 /* Fonts: Onest 300–600 (the site font, as in the app), subsets latin, cyrillic, cyrillic-ext (Kazakh letters), tenge */
 @font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-cyrillic-ext.268f0369.woff2) format('woff2');unicode-range:U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F}
@@ -36,58 +39,57 @@ body {
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 24px;
   -webkit-font-smoothing: antialiased;
   overflow-wrap: break-word;
 }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* focus ring — accent, as on the site */
 
-main, .top, .langs, footer {
-  max-width: 800px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Переключатель языка — пилюли справа, текущий язык залит акцентом (как на главной) */
+/* Шапка как в приложении: «← На главную» — пилюля слева, языки — сегменты справа, в одной строке.
+   Языки идут в HTML первыми — они и задают строку; пилюля «на главную» (первая ссылка ряда документов) встаёт в неё слева */
 .langs {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 4px;
-  padding: 12px 16px 0;
+  width: max-content;
+  margin: 12px max(16px, calc(50% - 344px)) 0 auto;
+  padding: 4px;
+  border-radius: var(--r-pill);
+  background: var(--raised);
 }
-/* Логотип слева в строке языков — как в шапке главной; HTML документов kofe-app не трогаем, поэтому фоном */
-.langs::before {
-  content: "";
-  width: 81px;
-  height: 40px;
-  margin-right: auto;
-  background: url(/assets/logo-lockup-256.webp) left center / contain no-repeat;
-}
+/* сегмент: 40 по высоте, касание 44 (::after); выбранный язык — белый бегунок с тенью бегунка приложения
+   (0 2px 6px rgba(20,24,20,.1) = --shadow-runner главной; своих токенов у файла нет — tests/test_redesign_pages.py сверяет) */
 .langs a {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  justify-content: center;
+  min-height: 40px;
   padding: 0 14px;
   border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: .03em;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  text-transform: lowercase;
   text-decoration: none;
+  transition: background-color .15s;
 }
-.langs a:hover { color: var(--text); background: var(--raised); }
-.langs a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+.langs a::after { content: ""; position: absolute; inset: -2px 0; }
+.langs a:hover { background: var(--surface); }
+.langs a[aria-current="page"] { background: var(--bg); font-weight: 600; box-shadow: 0 2px 6px rgba(20,24,20,.1); }
 
-/* Документы — ряд пилюль; «← На главную» — отдельной строкой над ними */
+/* Документы — пилюли-чипы (выбранный — акцент); «← На главную» — светлая пилюля в строке языков */
 .top, .bottom {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.top { padding: 12px 16px 16px; }
+.top {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px 16px 8px;
+}
 .top a, .bottom a {
   display: inline-flex;
   align-items: center;
@@ -96,61 +98,65 @@ main, .top, .langs, footer {
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  text-transform: lowercase;
   text-decoration: none;
+  transition: background-color .15s;
 }
 .top a:hover, .bottom a:hover { background: var(--raised); }
-.top a[aria-current="page"], .bottom a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
-.top a.home, .bottom a.home {
-  flex-basis: 100%;
-  min-height: 44px;   /* зона касания 44, а строка по-прежнему 32: поля −6 px сверху и снизу */
-  margin: -6px 0;
-  padding: 0;
-  background: transparent;
-  color: var(--accent);
+.top a[aria-current="page"], .bottom a[aria-current="page"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.top a[aria-current="page"]:hover, .bottom a[aria-current="page"]:hover { background: var(--accent-dk); }
+.top a.home {
+  position: absolute;
+  top: 14px;   /* по центру строки языков: 12 + (48 − 44) / 2 */
+  left: max(16px, calc(50% - 344px));
 }
-.top a.home:hover, .bottom a.home:hover { background: transparent; text-decoration: underline; }
 
-/* Текст документа — на мягкой подложке со скруглением, как разделы меню на сайте */
+/* Текст документа — на белом, колонка 720 */
 main {
-  background: var(--surface);
-  border-radius: var(--r-lg);
-  padding: 8px 28px 24px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 16px 8px;
 }
 
-/* «Перевод для удобства…» на казахской и английской версиях */
+/* «Перевод для удобства…» на казахской и английской версиях — плашка surface */
 .notice {
   color: var(--muted);
   font-size: 14px;
-  background: var(--bg);
+  line-height: 20px;
+  background: var(--surface);
   border-radius: var(--r-md);
-  padding: 12px 14px;
+  padding: 12px 16px;
 }
 
-h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; color: var(--text); }
-h1 { font-size: 30px; line-height: 1.15; margin: 20px 0 6px; text-transform: lowercase; }
-h2 { font-size: 21px; line-height: 1.25; margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
-h3 { font-size: 17px; line-height: 1.3; margin: 18px 0 6px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -.01em; color: var(--text); text-transform: lowercase; }
+h1 { font-size: 28px; line-height: 34px; margin: 16px 0 4px; }
+h2 { font-size: 22px; line-height: 28px; margin: 32px 0 8px; }
+h3 { font-size: 17px; line-height: 22px; margin: 20px 0 6px; }
 
-.edition { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+.edition { color: var(--muted); font-size: 14px; line-height: 20px; margin: 0 0 24px; }
 
-a { color: var(--accent); overflow-wrap: anywhere; }
+p { margin: 0 0 12px; }
+b, strong { font-weight: 600; }
+
+a { color: var(--accent); overflow-wrap: anywhere; text-decoration-thickness: 1px; text-underline-offset: 2px; }
 a:hover { color: var(--accent-dk); }
 
 p, li { overflow-wrap: break-word; }
 
-ol, ul { padding-left: 1.4em; }
-li { margin: 4px 0; }
+ol, ul { margin: 0 0 12px; padding-left: 1.4em; }
+li { margin: 6px 0; padding-left: 2px; }
+li::marker { color: var(--muted); }
 
-/* Реквизиты — белые карточки-строки на подложке; длинные адреса и почта переносятся */
+/* Реквизиты — строки на подложке surface, скругление 20, между строками — белая полоса; длинные адреса и почта переносятся */
 table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   margin: 8px 0 16px;
-  background: var(--bg);
+  background: var(--surface);
   border-radius: var(--r-md);
   overflow: hidden;
   table-layout: fixed;
@@ -158,44 +164,49 @@ table {
 th, td {
   text-align: left;
   vertical-align: top;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--bg);
+  font-size: 15px;
+  line-height: 22px;
   overflow-wrap: anywhere;
 }
 tr:last-child th, tr:last-child td { border-bottom: 0; }
-th { width: 40%; font-weight: 600; color: var(--muted); font-size: 14px; }
+th { width: 40%; font-weight: 400; color: var(--muted); font-size: 14px; line-height: 20px; }
 
+/* Подвал — как в приложении: подложка surface, скруглённая сверху; документы — белые пилюли */
 footer {
-  margin-top: 24px;
-  padding: 16px 16px 32px;
-  border-top: 1px solid var(--line);
+  margin-top: 32px;
+  padding: 24px max(16px, calc(50% - 344px)) 32px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: var(--surface);
   color: var(--muted);
   font-size: 13px;
+  line-height: 18px;
 }
-.bottom { margin-bottom: 12px; }
+.bottom { margin-bottom: 16px; }
+.bottom a { background: var(--bg); }
+.bottom a:hover { background: var(--raised); }
 footer p { margin: 0; }
 
-/* Между телефоном и шириной текста — подложка с полями от краёв экрана */
-@media (max-width: 832px) {
-  main { margin-left: 16px; margin-right: 16px; }
-}
-
-/* Телефон: поля уже, строки реквизитов — подпись над значением, без прокрутки вбок */
+/* Телефон: строки реквизитов — подпись над значением, без прокрутки вбок; заголовки чуть меньше */
 @media (max-width: 560px) {
-  main { margin-left: 0; margin-right: 0; border-radius: 0; padding: 4px 16px 20px; }
-  h1 { font-size: 25px; }
-  h2 { font-size: 19px; }
-  .top a, .bottom a { padding: 0 14px; font-size: 13px; }
+  h1 { font-size: 26px; line-height: 32px; }
+  h2 { font-size: 20px; line-height: 26px; margin-top: 28px; }
   table { table-layout: auto; }
   th, td { display: block; width: 100%; }
-  th { padding: 10px 14px 0; border-bottom: 0; font-size: 13px; }
-  td { padding: 2px 14px 10px; }
+  th { padding: 12px 16px 0; border-bottom: 0; font-size: 13px; line-height: 18px; }
+  td { padding: 2px 16px 12px; }
+}
+/* Узкий телефон (до 360): пилюля «на главную» и языки компактнее — в одну строку и на 320 */
+@media (max-width: 360px) {
+  .langs a { padding: 0 10px; }
+  .top a.home { padding: 0 12px; font-size: 14px; }
 }
 
 /* Печать: без шапки (языки, документы), подвала и подложек, чёрный текст, адреса ссылок видны;
    заголовок не остаётся внизу листа без текста, строка реквизитов не рвётся между листами */
 @media print {
-  body { background: #fff; color: #000; font-size: 12pt; }
+  body { background: #fff; color: #000; font-size: 12pt; line-height: 1.5; }
   main { background: none; border-radius: 0; padding: 0; margin: 0; max-width: none; }
   .langs, .top, .bottom, footer { display: none; }
   h1, h2, h3 { break-after: avoid; }

@@ -5,7 +5,7 @@
   в каскаде его не получит ни один элемент. Исключение одно — маска у лупы меню (tests/test_glass.py, LUPA);
 - при наведении ничего не поднимается и не увеличивается (без transform), тень не появляется;
 - шапки (главная, /kk/, /en/, 404, /ugolok, /otzyv, шапка меню) — сплошной белый фон и линия 1px снизу;
-- карточки точек и /otzyv — белые с рамкой 1px вместо тени; разделы меню — подложка surface без тени; выпадающий
+- карточки точек — белые с рамкой 1px вместо тени (/otzyv — owner 16.12: белые на листе surface, без рамки); разделы меню — подложка surface без тени; выпадающий
   список языков, язык меню на телефоне и подсказка «!» — рамка 1px вместо тени;
 - «Курица гриль»: огненная рамка — те же контуры, но сплошные заливки; без свечения окна, тени рамки и свечения строки;
   полоса «ВНИМАНИЕ» — сплошной --c-danger, жёлтый на нём ≥ 4,5:1;
@@ -159,8 +159,11 @@ class TestNothingVolumetric(unittest.TestCase):
             card = rule(css, '.loc-card')
             self.assertEqual((decl(card, 'background'), decl(card, 'border')), ('var(--c-bg)', line), '%s: карточка точки' % p)
             self.assertEqual(decl(rule(css, '.lang-list'), 'border'), line, '%s: список языков' % p)
-        fb = rule(css_of(read('otzyv/index.html')), '.fb-card')
-        self.assertEqual((decl(fb, 'background'), decl(fb, 'border')), ('var(--c-bg)', line), '/otzyv: карточка точки')
+        # owner 16.12: app style — /otzyv: white cards on a surface sheet (as «адреса» in the approved draft), no frame, no shadow
+        oz = css_of(read('otzyv/index.html'))
+        fb = rule(oz, '.fb-card')
+        self.assertEqual((decl(fb, 'background'), decl(fb, 'border')), ('var(--c-bg)', None), '/otzyv: карточка точки')
+        self.assertEqual(decl(rule(oz, 'main'), 'background'), 'var(--c-surface)', '/otzyv: лист под карточками')
         css = css_of(read('index.html'))
         self.assertEqual(decl(rule(css, '.mm-pop'), 'border'), line, 'подсказка «!»')
         lang = rule(css, '.mm-lang.open,.mm-lang.closing', '@media(max-width:680px)')   # .closing — пока список уходит (11.11)

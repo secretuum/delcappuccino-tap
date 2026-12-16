@@ -3,6 +3,9 @@ Sputnik Mall (только номер — в BRANCHES её нет), у кажд�
 и «Позвонить» (tel:). Кнопка «Для жалоб и предложений» — в подвале /, /kk/, /en/ над рядом ссылок с «Уголком потребителя».
 Сторож: телефоны на странице = телефоны BRANCHES + новая точка; новой точки нет нигде, кроме /otzyv/; события без номеров;
 кнопки (плоские с 11.11) — дословная копия общего слоя главной (сменится слой на главной — пересборка перенесёт, тест покажет расхождение).
+owner 16.12: app style — the top bar is an app screen header (back circle, caption and title, languages as the segmented control
+of the home page — its base classes .seg / .seg-btn copied by the generator); branches — white cards on a surface sheet;
+WhatsApp — the accent (main action of a card, as in the approved draft), «Позвонить» — the light tone of .btn.secondary.
 Проверка без браузера: разбор разметки (html.parser), правила CSS, скрипт переключателя языка — в node на заглушках DOM.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import glob, json, os, re, shutil, subprocess, sys, tempfile, unittest
@@ -239,19 +242,25 @@ class TestButtons(Base):
 
     def test_buttons_are_copy_of_main_layer(self):
         """кнопки — плоский общий слой главной через --tone-*: слои :where(…) дословно, тона — тела правил главной
-        («Позвонить», языки, «на главную» — светлый, как .btn.secondary (owner 16.12: app style); WhatsApp — как .ib.wa; выбранный язык — как .mm-lang-btn.on)"""
+        (owner 16.12: app style: «Позвонить» и круг «назад» — светлый тон .btn.secondary; WhatsApp — акцент слоя, белый текст;
+        языки — базовые классы .seg / .seg-btn главной: тела всех её правил с этим классом, по порядку каскада)"""
         main, page = css_of(self.main), css_of(self.html)
         lm, lp = layers(main), layers(page)
         self.assertEqual(sorted(lp), ['', ':active', ':hover'])
         for key in lp:
-            self.assertEqual(lp[key][0], ['.fb-btn', '.lang-btn', '.tb-back'], key)
+            self.assertEqual(lp[key][0], ['.fb-btn', '.seg-btn', '.tb-back'], key)
             self.assertEqual(lp[key][1], lm[key][1], 'слой %s — дословно как на главной' % (key or 'основа'))
         light = re.search(r'(?:^|\})\.btn\.secondary,[^{]*\{([^}]*)\}', main).group(1)
         self.assertEqual(tone_bodies(page, '.fb-btn.call'), [light])
-        self.assertEqual(tone_bodies(page, '.lang-btn'), [light])
         self.assertEqual(tone_bodies(page, '.tb-back'), [light])
-        self.assertEqual(tone_bodies(page, '.fb-btn.wa'), [';'.join(tone_bodies(main, '.ib.wa'))])
-        self.assertEqual(tone_bodies(page, '.lang-btn.on'), [';'.join(tone_bodies(main, '.mm-lang-btn.on'))])
+        self.assertEqual(tone_bodies(page, '.fb-btn.wa'), [], 'WhatsApp — акцент слоя (как главная кнопка), своего тона нет')
+        fb_btn = [b for p, b in rules(page) if p == '.fb-btn']
+        self.assertIn('color:var(--c-on-accent)', fb_btn[-1], 'белый текст и значок на акценте')
+        self.assertIn('color:var(--c-text)', [b for p, b in rules(page) if p == '.fb-btn.call'][-1])
+        combined = lambda css, sel: ';'.join(b for p, b in rules(css) if not p.startswith(('@', ':where')) and sel in [s.strip() for s in p.split(',')])
+        for sel in ('.seg', '.seg-btn', '.seg-btn::after', '.seg-btn.on'):
+            self.assertEqual(combined(page, sel), combined(main, sel), '%s — базовый класс главной дословно' % sel)
+        self.assertIn('.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]', [p for p, _ in rules(page)])
         self.assertEqual(root_vars(self.html), root_vars(self.main), 'токены v5 и кнопок — :root главной')
         # своих заливок, теней и размытия поверх слоя у кнопок нет (плоские — tests/test_glass.py)
         for pre, body in rules(page):
@@ -336,9 +345,9 @@ class TestMobile(Base):
         self.assertIn('min-height:56px', rule('.fb-btn'), 'филиалы крупно (владелец 11.11): кнопки 56')
         self.assertIn('white-space:nowrap', rule('.fb-btn'), 'подпись кнопки не рвётся — кнопка переносится целиком')
         self.assertIn('flex-wrap:wrap', rule('.fb-links'))
-        self.assertIn('min-height:40px', rule('.lang-btn'))
-        self.assertIn('inset:-2px 0', rule('.lang-btn::after'), 'языки: 40 + 2×2 = 44 px касания')
-        self.assertIn('min-height:44px', rule('.tb-back'))
+        self.assertIn('min-height:40px', rule('.seg-btn'))
+        self.assertIn('inset:-2px 0', rule('.seg-btn::after'), 'языки: 40 + 2×2 = 44 px касания')
+        self.assertIn('width:44px;height:44px', rule('.tb-back'), 'круг «назад» 44 (owner 16.12: app style)')
         self.assertIn('min-height:44px', rule('.f-row a'))
         self.assertIn('overflow-x:hidden', rule('body'))
         self.assertIn('grid-template-columns:repeat(auto-fill,minmax(280px,1fr))', rule('.fb-grid'))
@@ -350,20 +359,19 @@ class TestMobile(Base):
         for vw in (360, 375, 390, 414, 430):
             shell = 16
             self.assertLessEqual(280, vw - 2 * shell, '%d px: минимум колонки 280 px' % vw)
-            inner = vw - 2 * shell - 2 * (20 if vw <= 374 else 24)     # 11.11: карточки крупнее — поля 20 / 24
+            inner = vw - 2 * shell - 2 * 20     # поля карточки: 20 на телефоне (24 с 721 px)
             for t in labels:
                 need = 2 * 16 + 22 + 8 + len(t) * 0.66 * 17          # поля кнопки, значок 22, зазор, подпись 17 px
                 self.assertLessEqual(need, inner, '%d px: кнопка «%s» шире карточки' % (vw, t))
-        # шапка: «← на главную» (самая длинная подпись) + языки — как на /ugolok, от 360 px
-        back = max(len(self.texts[l]['back']) for l in fb.LANGS)
-        for vw in (360, 375, 390, 414, 430):
-            compact = vw <= 374
-            pad, gap, btn_pad = (10, 8, 9) if compact else (14, 12, 12)
-            switch = 12 + 3 * (2 * btn_pad + 3 * 0.88 * 12)
-            fs, pl, pr, ig = (12, 8, 10, 5) if compact else (13, 10, 13, 6)
-            used = 2 * pad + pl + 16 + ig + back * 0.66 * fs + pr + gap + switch
-            self.assertLessEqual(used, vw, '%d px: шапке нужно %.0f px' % (vw, used))
-
+        # шапка (owner 16.12: app style) — как на /ugolok: круг 44 + заголовок; на телефоне языки второй строкой во всю ширину,
+        # с 721 px всё в одну строку
+        seg = 4 + 3 * (2 * 16 + 3 * 0.66 * 15) + 4
+        for vw in (320, 360, 375, 390, 414, 430, 721, 1024):
+            inner = vw - 2 * (16 if vw <= 720 else max(24, vw / 2 - 456))
+            self.assertLessEqual(seg, inner, '%d px: языки не помещаются' % vw)
+            title = max(len(self.texts[l]['h1']) for l in fb.LANGS) * 0.6 * 22
+            room = inner - 44 - 12 - (seg + 12 if vw > 720 else 0)
+            self.assertGreaterEqual(room, min(title, 200), '%d px: заголовку мало места' % vw)
 
 class TestLanguages(Base):
     def test_dict_covers_page(self):

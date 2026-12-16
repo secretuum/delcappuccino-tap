@@ -34,162 +34,159 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 @font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-cyrillic.68e5e01d.woff2) format('woff2');unicode-range:U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116}
 @font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-latin.052df745.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Onest';font-style:normal;font-weight:300 600;font-display:swap;src:url(/assets/fonts/onest-300-600-tenge.bd1e0b62.woff2) format('woff2');unicode-range:U+20B8}
-/* ── TOKENS — a copy of the home page :root (index.html; owner 16.12: app style): white background, soft surface plates,
-   radii and pills as on the home page; only what this page uses, values word for word (tests/test_redesign_base.py) ── */
+/* ── TOKENS — a copy of the home page :root (index.html; owner 16.12: app style): only what this page uses, values word for
+   word (tests/test_redesign_base.py, tests/test_redesign_pages.py) ── */
 :root{
   --font-display:'Onest',system-ui,sans-serif;
   --font-body:'Onest',system-ui,-apple-system,sans-serif;
   --c-bg:#FFFFFF; --c-surface:#F5F5F3; --c-raised:#ECEBE8; --c-border:rgba(22,22,40,.12);
-  --c-text:#161628; --c-muted:#68676F; --c-accent:#170EB2; --c-accent-dk:#0E0C82; --c-on-accent:#FFFFFF; --c-focus:var(--c-accent);
+  --c-text:#161628; --c-muted:#68676F; --c-accent:#170EB2; --c-accent-dk:#0E0C82; --c-on-accent:#FFFFFF; --c-accent-soft:#E5EDFF; --c-focus:var(--c-accent);
   --r-sm:12px; --r-md:20px; --r-lg:28px; --r-pill:999px;
   --s-4:4px; --s-8:8px; --s-12:12px; --s-16:16px; --s-24:24px; --s-32:32px;
-  --fs-caption:12px; --fs-small:14px; --fs-body:16px; --fs-title:22px; --fs-heading:28px;
-  --h-button:56px; --h-touch:48px;
-  /* buttons — flat: a copy of the home page tokens (talon — primary accent, languages and «home» — light); tests/test_glass.py */
+  --fs-caption:12px; --fs-small:14px; --fs-body:16px; --fs-title:22px;
+  --lh-caption:16px; --lh-small:20px; --lh-body:22px; --lh-title:28px;
+  --h-button:56px; --h-btn:var(--h-button);
+  --shadow-runner:0 2px 6px rgba(20,24,20,.1);
+  /* buttons — flat: a copy of the home page tokens («на главную» — light circle, languages — the segmented control) */
   --btn-accent:var(--c-accent); --btn-accent-p:var(--c-accent-dk);
   --btn-light:var(--c-surface); --btn-light-p:var(--c-raised);
-  --h-btn:var(--h-button);
-  --btn-font:var(--font-display);
+  --btn-ghost:transparent; --btn-ghost-p:var(--c-surface);
+  --btn-runner:var(--c-bg);
+  --ez-in:cubic-bezier(.2,.8,.2,1); --ez-out:cubic-bezier(.4,0,1,1);
 }
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:none}
 ::-webkit-scrollbar{display:none}   /* полос прокрутки нет нигде (11.11), прокрутка работает */
 html{scroll-behavior:smooth}
 /* переход между страницами сайта (владелец 11.11): плавная смена без JS; браузер не умеет или reduced-motion — сразу */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
-::view-transition-old(root){animation-duration:.18s;animation-timing-function:cubic-bezier(.4,0,1,1)}
-::view-transition-new(root){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-.vt-in body{animation:vt-in .22s cubic-bezier(.2,.8,.2,1)}
-.vt-out body{opacity:0;transition:opacity .16s cubic-bezier(.4,0,1,1)}
+::view-transition-old(root){animation-duration:.18s;animation-timing-function:var(--ez-out)}
+::view-transition-new(root){animation-duration:.24s;animation-timing-function:var(--ez-in)}
+.vt-in body{animation:vt-in .22s var(--ez-in)}
+.vt-out body{opacity:0;transition:opacity .16s var(--ez-out)}
 @keyframes vt-in{from{opacity:0}}
 /* смена языка (владелец 11.11: «мягкая смена текста»): текст меняется сразу, страница проявляется заново; reduced-motion — без */
 @keyframes lang-in{from{opacity:0}}
-main.lang-in{animation:lang-in .24s cubic-bezier(.2,.8,.2,1)}
+main.lang-in{animation:lang-in .24s var(--ez-in)}
 @media(prefers-reduced-motion:reduce){main.lang-in{animation:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{
-  background:var(--c-bg);color:var(--c-text);
-  font-family:var(--font-body);
-  -webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden;
-}
+body{background:var(--c-bg);color:var(--c-text);font-family:var(--font-body);font-size:var(--fs-body);line-height:var(--lh-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-/* заголовки — строчными, шрифтом заголовков, как на главной */
-h1,h2,h3{font-family:var(--font-display);font-weight:600;text-transform:lowercase;letter-spacing:-.01em}
+/* заголовок страницы и разделов — строчными, 600 (как в приложении); адреса и имена — как написаны */
+h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.01em}
+h1,h2{text-transform:lowercase}
 .shell{max-width:960px;margin:0 auto;padding:0 24px}
 :focus-visible{outline:2px solid var(--c-focus);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ── ШАПКА (как на главной): сплошной белый фон и линия снизу (плоско, 11.11), «← на главную» пилюлей · логотип · языки пилюлями ── */
-.topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;min-height:64px}
-.tb-brand{display:inline-flex;align-items:center;flex:none;min-height:44px}
-.tb-brand img{height:40px;width:auto;display:block;border-radius:10px}
-.lang-switch{display:flex;gap:4px}
-.lang-btn{position:relative;color:var(--c-text);font-family:var(--font-body);font-weight:500;font-size:12px;letter-spacing:.03em;padding:6px 12px;min-height:40px;border-radius:var(--r-pill);cursor:pointer}
-.lang-btn::after{content:'';position:absolute;inset:-2px 0}
-/* «← На главную» вверху: всегда на виду (шапка липкая); подпись — та же строка back словаря, что внизу */
-.tb-back{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;white-space:nowrap;min-height:44px;padding:6px 13px 6px 10px;border-radius:var(--r-pill);color:var(--c-text);font-family:var(--font-body);font-weight:600;font-size:13px;line-height:1.2;text-decoration:none}
-.tb-back svg{flex:none}
-.tb-back span{min-width:0;overflow:hidden;text-overflow:ellipsis}   /* запас: если не влезет — многоточие, а не прокрутка вбок */
+/* ── ШАПКА — как шапка экрана в приложении (owner 16.12: app style): круг «назад» 44 · подпись и заголовок 22/28 · языки
+   сегментами; на телефоне языки — второй строкой во всю ширину, как переключатель под шапкой меню. Липкая (владелец 31.10) ── */
+.topbar{position:sticky;top:0;z-index:100;background:var(--c-bg);border-bottom:1px solid var(--c-border);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-8) var(--s-12);padding:var(--s-8) max(var(--s-24),calc(50% - 456px))}
+.tb-back{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:var(--r-pill);color:var(--c-text);--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
+.tb-head{flex:1 1 0;min-width:0}
+.tb-head h1{font-size:var(--fs-title);line-height:var(--lh-title);overflow-wrap:anywhere}
 .lang-switch{flex:none}
+.lang-btn{text-transform:lowercase}
+/* сегменты — базовые классы главной (redesign-base), правила дословно её (tests/test_redesign_pages.py) */
+.seg{display:inline-flex;padding:var(--s-4);border-radius:var(--r-pill);background:var(--c-raised)}
+.seg-btn{--tone-bg:var(--btn-ghost);--tone-p:var(--btn-ghost-p);position:relative;flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font:inherit;font-size:15px;line-height:20px;font-weight:500;text-decoration:none;white-space:nowrap;cursor:pointer}
+.seg-btn::after{content:'';position:absolute;inset:-2px 0}
+.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]{--tone-bg:var(--btn-runner);--tone-p:var(--btn-runner);font-weight:600;box-shadow:var(--shadow-runner)}
+.card{border-radius:var(--r-lg);background:var(--c-surface)}
+/* плоские кнопки — слои дословно как на главной; тон задаёт элемент (круг «назад» — светлый, сегменты — без заливки, выбранный — белый) */
+:where(.seg-btn,.tb-back){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+:where(.seg-btn,.tb-back):active{background:var(--tone-p)}
+@media(hover:hover){:where(.seg-btn,.tb-back):hover{background:var(--tone-p)}}
 
-/* ── ЗАГОЛОВОК СТРАНИЦЫ — на белом, как разделы главной ── */
-.uk-hero{padding:32px 0 8px}
-.uk-hero h1{font-size:34px;line-height:1.08;margin-top:4px}
-.uk-sub{margin-top:12px;font-size:var(--fs-small);color:var(--c-muted);line-height:1.5}
-.uk-sub .dot{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-accent);margin-right:8px;vertical-align:middle}
+/* ── ПОД ШАПКОЙ: одна строка о сети ── */
+.shell.uk-hero{padding-top:var(--s-16)}   /* .shell.… — сильнее поля 0 у .shell (и в @media) */
+.uk-sub{font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
+.uk-sub .dot{display:inline-block;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-accent);margin-right:var(--s-8);vertical-align:1px}
 
-/* ── РАЗДЕЛЫ ── */
-main{padding:24px 0 20px}
-.eyebrow{font-size:var(--fs-caption);text-transform:lowercase;color:var(--c-accent);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.sec-title{font-size:var(--fs-title);color:var(--c-text);line-height:1.15}
-.sec{margin-bottom:40px}
-.sec > .sec-head{margin-bottom:16px}
+/* ── РАЗДЕЛЫ: подпись акцентом, заголовок 22/28 ── */
+main.shell{padding-top:var(--s-24)}
+.eyebrow{font-size:var(--fs-caption);line-height:var(--lh-caption);text-transform:lowercase;color:var(--c-accent);font-weight:600}
+.sec-title{font-size:var(--fs-title);line-height:var(--lh-title)}
+.sec{margin-bottom:var(--s-32)}
+.sec-head{margin-bottom:var(--s-12)}
 
-/* ── ПАСПОРТА: карточки на мягкой подложке (как точки и разделы меню главной) ── */
-.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
-.pass{background:var(--c-surface);border-radius:var(--r-lg);padding:24px 22px 22px;display:flex;flex-direction:column}
-.pass-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
-.pass-num{font-family:var(--font-display);font-weight:600;font-size:13px;color:var(--c-on-accent);background:var(--c-accent);border-radius:var(--r-pill);padding:7px 11px;flex:none;line-height:1}
-.pass-place small{display:block;font-size:var(--fs-caption);color:var(--c-accent);font-weight:600}
-.pass-place h3{font-size:19px;color:var(--c-text);line-height:1.15;margin-top:3px}
-.pass-kicker{font-family:var(--font-display);font-weight:600;font-size:13px;text-transform:lowercase;color:var(--c-muted);margin:14px 0 10px;padding-top:12px;border-top:1px solid var(--c-border)}
-.pass-name{font-weight:600;font-size:14.5px;color:var(--c-text);margin-bottom:12px}
-.rows{display:flex;flex-direction:column;gap:9px;flex:1}
-.row .k{font-size:11px;text-transform:uppercase;letter-spacing:.03em;color:var(--c-accent);font-weight:600;display:block;margin-bottom:1px}
-.row .v{font-size:var(--fs-small);color:var(--c-muted);line-height:1.45;overflow-wrap:anywhere}
-.row .v a{color:var(--c-accent);font-weight:600;text-decoration:none;white-space:nowrap}   /* номер телефона не рвём посередине */
+/* ── ПАСПОРТА: карточки на подложке surface (.card), без рамок и теней; талон — строкой списка со стрелкой ── */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-12)}
+.pass{display:flex;flex-direction:column;padding:var(--s-24)}
+.pass-top{display:flex;align-items:flex-start;gap:var(--s-12)}
+.pass-num{flex:none;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:var(--r-pill);background:var(--c-accent-soft);color:var(--c-accent-dk);font-size:13px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.pass-place small{display:block;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.pass-place h3{font-size:17px;line-height:22px;margin-top:2px}
+.pass-kicker{margin:var(--s-16) 0 var(--s-4);font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:600;text-transform:lowercase;color:var(--c-muted)}
+.pass-name{font-weight:600;font-size:15px;line-height:20px;margin-bottom:var(--s-12)}
+.rows{display:flex;flex-direction:column;gap:var(--s-8);flex:1}
+.row .k{display:block;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.row .v{font-size:var(--fs-small);line-height:var(--lh-small);overflow-wrap:anywhere}
+.row .v a{color:var(--c-accent);font-weight:500;text-decoration:none;white-space:nowrap}   /* номер телефона не рвём посередине */
 .row .v a:hover{text-decoration:underline}
-.talon-line{font-size:12px;color:var(--c-muted);line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.talon-line{font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted);overflow-wrap:anywhere}
 .talon-line b{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums}
-/* кнопка талона — как кнопки главной: primary, высота 56 (--h-btn), плоская, пилюля, 500 строчными */
-.pass-btn{margin-top:16px;display:flex;width:100%;align-items:center;justify-content:center;gap:8px;min-height:var(--h-btn);color:var(--c-on-accent);border-radius:var(--r-pill);padding:8px 20px;text-decoration:none;font-family:var(--font-display);font-weight:500;font-size:15px;line-height:1.25;text-transform:lowercase;text-align:center}
-.pass-btn svg{width:16px;height:16px;flex:none}
-/* плоские кнопки — слои дословно как на главной; тона: светлый — языки и «на главную», акцент — талон и выбранный язык */
-:where(.pass-btn,.lang-btn,.tb-back){--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);-webkit-tap-highlight-color:transparent;transition:background-color .15s}
-:where(.pass-btn,.lang-btn,.tb-back):active{background:var(--tone-p)}
-@media(hover:hover){:where(.pass-btn,.lang-btn,.tb-back):hover{background:var(--tone-p)}}
-.lang-btn,.tb-back{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
-.lang-btn.on{--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)}
+/* строка списка (как в приложении): белая на подложке, 56 (как главная кнопка, которой была строка талона), скругление 20;
+   значок · подпись · стрелка вправо */
+.lrow{display:flex;align-items:center;gap:var(--s-12);min-height:var(--h-btn);padding:var(--s-8) var(--s-16);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-text);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background-color .15s}
+.lrow:active{background:var(--c-raised)}
+@media(hover:hover){.lrow:hover{background:var(--c-raised)}}
+.lrow .lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrow .lt > span{font-size:15px;line-height:20px;font-weight:500;overflow-wrap:anywhere}
+.lrow .lt .k{font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:400;color:var(--c-muted)}
+.lrow svg{flex:none;width:20px;height:20px}
+.lrow .doc{color:var(--c-accent)}
+.lrow .chev{color:var(--c-muted)}
+.pass-doc{margin-top:var(--s-16)}
 
 /* ── ИНФОРМАЦИЯ — на той же подложке ── */
-.info{background:var(--c-surface);border-radius:var(--r-lg);padding:24px}
-.info ul{list-style:none;display:flex;flex-direction:column;gap:14px}
-.info li{padding-left:22px;position:relative;font-size:var(--fs-small);color:var(--c-text);line-height:1.55}
+.info{padding:var(--s-24)}
+.info ul{list-style:none;display:flex;flex-direction:column;gap:var(--s-12)}
+.info li{padding-left:20px;position:relative;font-size:15px;line-height:22px}
 .info li::before{content:'';position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-accent)}
-.contact-grid{display:flex;flex-direction:column;gap:12px}
-.contact-grid .row .v a{color:var(--c-accent);font-weight:600;text-decoration:none}
-.contact-grid .row .v a:hover{text-decoration:underline}
-.disp-intro{font-size:var(--fs-small);color:var(--c-text);line-height:1.6;margin-bottom:16px}
-.steps{counter-reset:st;display:flex;flex-direction:column;gap:12px;margin-top:4px}
-.steps li{list-style:none;padding-left:38px;position:relative;font-size:var(--fs-small);color:var(--c-text);line-height:1.5}
-.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:-3px;width:26px;height:26px;border-radius:var(--r-pill);background:var(--c-accent);color:var(--c-on-accent);font-family:var(--font-display);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center}
-.perechen{margin-top:16px;background:var(--c-bg);border-radius:var(--r-md);padding:14px 16px;font-size:13px;color:var(--c-muted);line-height:1.55}
-.perechen b{color:var(--c-text)}
-.note{display:flex;gap:12px;align-items:flex-start;background:var(--c-surface);border-radius:var(--r-lg);padding:16px 18px;font-size:13px;color:var(--c-muted);line-height:1.55}
-.note .ic{flex:none;font-size:18px;line-height:1.3}
+.org-name{margin-bottom:var(--s-16)}
+.contact-grid{display:flex;flex-direction:column;gap:var(--s-8)}
+.contact-grid .row{margin-bottom:var(--s-4)}
+.disp-intro{font-size:15px;line-height:22px;margin-bottom:var(--s-16)}
+.steps{counter-reset:st;display:flex;flex-direction:column;gap:var(--s-12)}
+.steps li{list-style:none;padding-left:36px;position:relative;font-size:15px;line-height:24px}
+.steps li::before{counter-increment:st;content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:var(--r-pill);background:var(--c-accent);color:var(--c-on-accent);font-size:13px;line-height:24px;font-weight:600;text-align:center}
+.perechen{margin-top:var(--s-16);background:var(--c-bg);border-radius:var(--r-md);padding:var(--s-12) var(--s-16);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
+.perechen b{color:var(--c-text);font-weight:600}
+.note{display:flex;gap:var(--s-12);align-items:flex-start;padding:var(--s-16) var(--s-24);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
+.note .ic{flex:none;font-size:18px;line-height:20px}
 
-/* ── ПОДВАЛ — как на главной: логотип, подпись, «← на главную», © ── */
-footer{border-top:1px solid var(--c-border)}
-footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin и padding .shell сильнее footer{…} */
-.f-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:var(--fs-caption);color:var(--c-muted)}
-.f-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}   /* логотип 28 px и ссылка 12 px — зона касания 44 */
+/* ── ПОДВАЛ — как в приложении: подложка surface, скруглённая сверху; логотип · «на главную» белой пилюлей · © ── */
+footer{margin-top:var(--s-32);padding:var(--s-24) 0 var(--s-32);background:var(--c-surface);border-radius:var(--r-lg) var(--r-lg) 0 0}
+.f-row{display:flex;justify-content:space-between;align-items:center;gap:var(--s-12);flex-wrap:wrap;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.f-row a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}   /* логотип 28 px — зона касания 44 */
 .f-row img{height:28px;width:auto;border-radius:6px;display:block}
-.f-row a.back{display:inline-flex;align-items:center;gap:7px;color:var(--c-accent);font-weight:600;text-decoration:none}
-.f-row a.back:hover{text-decoration:underline}
+.f-row a.back{gap:6px;padding:0 var(--s-16) 0 var(--s-12);border-radius:var(--r-pill);background:var(--c-bg);color:var(--c-text);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500;text-transform:lowercase;text-decoration:none}
+.f-row a.back:hover{color:var(--c-accent)}
 
 @media(max-width:720px){
   .shell{padding:0 16px}
-  .topbar{padding:7px 14px}
-  .uk-hero{padding:24px 0 4px}
-  .uk-hero h1{font-size:28px}
-  main{padding:20px 0 12px}
-  .sec{margin-bottom:32px}
-  .sec-title{font-size:20px}
-  .cards{grid-template-columns:1fr;gap:12px}
-  .info{padding:20px 18px}
-  .pass{padding:20px 18px 18px}
+  .topbar{padding:var(--s-8) var(--s-16) var(--s-12)}
+  .lang-switch{display:flex;flex:1 1 100%}   /* языки — второй строкой во всю ширину */
+  main.shell{padding-top:var(--s-16)}
+  .cards{grid-template-columns:1fr}
+  .pass,.info{padding:var(--s-16)}
+  .note{padding:var(--s-16)}
   .f-row{justify-content:center;text-align:center}
 }
-/* шапка: «← На главную» · логотип · языки; на узком экране логотип убираем (он есть в подвале), остаются ссылка слева и языки справа */
-@media(max-width:560px){
-  .tb-brand{display:none}
-}
-@media(max-width:374px){
-  .topbar{gap:8px;padding:7px 10px}
-  .tb-back{font-size:12px;padding:6px 10px 6px 8px;gap:5px}
-  .lang-btn{padding:6px 9px}
-}
-/* печать: без шапки, подвала и кнопок; подложки браузер не печатает — карточки в рамке, чёрный текст, мелкие подписи не мельче 8 pt;
-   номера точек и шагов — белым по акценту и точки списка — фоном, поэтому их фон печатаем (иначе цифры и маркеры пропадут) */
+/* печать: без шапки, подвала и строки талона; подложки браузер не печатает — карточки в рамке, чёрный текст, мелкие подписи
+   не мельче 8 pt; номера шагов — белым по акценту и точки списка — фоном, поэтому их фон печатаем (иначе пропадут) */
 @media print{
-  .topbar,footer,.pass-btn{display:none}
+  .topbar,footer,.pass-doc{display:none}
   .shell{max-width:none;padding:0}
-  .uk-hero{padding:0 0 4px}
-  main{padding:12px 0 0}
+  .shell.uk-hero{padding:0 0 4px}
+  main.shell{padding:12px 0 0}
   .sec{margin-bottom:20px}
   .sec-head,.sec-title{break-after:avoid}
   .cards{grid-template-columns:1fr 1fr;gap:10px}   /* лист A4 уже 720 px — без этого карточки встали бы в столбец */
   .pass,.info,.note{background:none;border:1px solid #999;break-inside:avoid}
-  .perechen{border:1px solid #ccc}
-  .eyebrow,.pass-place small,.row .k,.row .v,.row .v a,.talon-line,.pass-kicker,.uk-sub,.perechen,.note{color:#000}
+  .perechen,.lrow{border:1px solid #ccc}
+  .lrow .chev{display:none}
+  .eyebrow,.pass-place small,.row .k,.row .v,.row .v a,.talon-line,.pass-kicker,.uk-sub,.perechen,.note,.lrow,.lrow .lt .k{color:#000}
   .row .k{font-size:8pt}
   .talon-line{font-size:9pt}
   .pass-num,.steps li::before,.info li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -200,26 +197,22 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
 
 <div class="topbar">
   <a class="tb-back" href="/" data-home>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-    <span data-i18n="back">Басты бетке</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <span class="vh" data-i18n="back">Басты бетке</span>
   </a>
-  <a class="tb-brand" href="/" data-home aria-label="Del Cappuccino"><img src="/assets/logo-lockup-256.webp" srcset="/assets/logo-lockup-128.webp 128w, /assets/logo-lockup-256.webp 256w" sizes="81px" width="256" height="127" alt="Del Cappuccino"></a>
-  <div class="lang-switch" role="group" aria-label="Тіл / Язык / Language">
-    <button type="button" class="lang-btn on" data-lang="kk" lang="kk" aria-pressed="true" onclick="setLang('kk')">ҚАЗ</button>
-    <button type="button" class="lang-btn" data-lang="ru" lang="ru" aria-pressed="false" onclick="setLang('ru')">РУС</button>
-    <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false" onclick="setLang('en')">ENG</button>
+  <div class="tb-head">
+    <p class="eyebrow" data-i18n="hero_eyebrow">Ресми ақпарат</p>
+    <h1 data-i18n="title">Тұтынушы бұрышы</h1>
+  </div>
+  <div class="lang-switch seg" role="group" aria-label="Тіл / Язык / Language">
+    <button type="button" class="seg-btn lang-btn on" data-lang="kk" lang="kk" aria-pressed="true" onclick="setLang('kk')">ҚАЗ</button>
+    <button type="button" class="seg-btn lang-btn" data-lang="ru" lang="ru" aria-pressed="false" onclick="setLang('ru')">РУС</button>
+    <button type="button" class="seg-btn lang-btn" data-lang="en" lang="en" aria-pressed="false" onclick="setLang('en')">ENG</button>
   </div>
 </div>
 
-<header class="uk-hero">
-  <div class="shell">
-    <p class="eyebrow" data-i18n="hero_eyebrow">Ресми ақпарат</p>
-    <h1 data-i18n="title">Тұтынушы бұрышы</h1>
-    <div class="uk-sub">
-      <span class="dot"></span>
-      <span data-i18n="hero_sub">Del Cappuccino · Алматы · Кофеханалар 24/7, bakery to go 07:00–22:00</span>
-    </div>
-  </div>
+<header class="uk-hero shell">
+  <p class="uk-sub"><span class="dot"></span><span data-i18n="hero_sub">Del Cappuccino · Алматы · Кофеханалар 24/7, bakery to go 07:00–22:00</span></p>
 </header>
 
 <main class="shell">
@@ -234,7 +227,7 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
     <div class="cards">
 
       <!-- 01 · Розыбакиева (ИП Рустамова) -->
-      <article class="pass">
+      <article class="card pass">
         <div class="pass-top">
           <span class="pass-num">01</span>
           <div class="pass-place">
@@ -254,14 +247,15 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
           <div class="row"><span class="k" data-i18n="lbl_org">Орган</span><span class="v" data-i18n="org_auezov">Әуезов ауданы бойынша МКБ</span></div>
           <div class="talon-line"><span data-i18n="lbl_talon">Талон №</span>&nbsp;<b>KZ95TWQ02741884</b> · <span data-i18n="lbl_incoming">Кіріс №</span>&nbsp;<b>KZ85UWQ04709368</b></div>
         </div>
-        <a class="pass-btn" href="/ugolok/talon-rustamova.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'01'})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          <span data-i18n="btn_talon">Талонды ашу (PDF)</span>
+        <a class="lrow pass-doc" href="/ugolok/talon-rustamova.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'01'})">
+          <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="lt"><span data-i18n="btn_talon">Талонды ашу (PDF)</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </article>
 
       <!-- 02 · Серкебаева (ИП Турехан) -->
-      <article class="pass">
+      <article class="card pass">
         <div class="pass-top">
           <span class="pass-num">02</span>
           <div class="pass-place">
@@ -281,14 +275,15 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
           <div class="row"><span class="k" data-i18n="lbl_org">Орган</span><span class="v" data-i18n="org_bostandyk">Бостандық ауданы бойынша МКБ</span></div>
           <div class="talon-line"><span data-i18n="lbl_talon">Талон №</span>&nbsp;<b>KZ43TWQ03401062</b> · <span data-i18n="lbl_incoming">Кіріс №</span>&nbsp;<b>KZ90UWQ05548910</b></div>
         </div>
-        <a class="pass-btn" href="/ugolok/talon-turekhan.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'02'})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          <span data-i18n="btn_talon">Талонды ашу (PDF)</span>
+        <a class="lrow pass-doc" href="/ugolok/talon-turekhan.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'02'})">
+          <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="lt"><span data-i18n="btn_talon">Талонды ашу (PDF)</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </article>
 
       <!-- 03 · Абая 44А, Promenade (ИП Алимкулова) -->
-      <article class="pass">
+      <article class="card pass">
         <div class="pass-top">
           <span class="pass-num">03</span>
           <div class="pass-place">
@@ -308,14 +303,15 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
           <div class="row"><span class="k" data-i18n="lbl_org">Орган</span><span class="v" data-i18n="org_bostandyk">Бостандық ауданы бойынша МКБ</span></div>
           <div class="talon-line"><span data-i18n="lbl_talon">Талон №</span>&nbsp;<b>KZ91TWQ03955717</b> · <span data-i18n="lbl_incoming">Кіріс №</span>&nbsp;<b>KZ83UWQ06335706</b></div>
         </div>
-        <a class="pass-btn" href="/ugolok/talon-alimkulova.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'03'})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          <span data-i18n="btn_talon">Талонды ашу (PDF)</span>
+        <a class="lrow pass-doc" href="/ugolok/talon-alimkulova.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'03'})">
+          <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="lt"><span data-i18n="btn_talon">Талонды ашу (PDF)</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </article>
 
       <!-- 04 · Толе Би 64 (ИП Кошкаров) -->
-      <article class="pass">
+      <article class="card pass">
         <div class="pass-top">
           <span class="pass-num">04</span>
           <div class="pass-place">
@@ -335,14 +331,15 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
           <div class="row"><span class="k" data-i18n="lbl_org">Орган</span><span class="v" data-i18n="org_auezov">Әуезов ауданы бойынша МКБ</span></div>
           <div class="talon-line"><span data-i18n="lbl_talon">Талон №</span>&nbsp;<b>KZ26TWQ02214961</b> · <span data-i18n="lbl_incoming">Кіріс №</span>&nbsp;<b>KZ94UWQ03863366</b></div>
         </div>
-        <a class="pass-btn" href="/ugolok/talon-koshkarov.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'04'})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          <span data-i18n="btn_talon">Талонды ашу (PDF)</span>
+        <a class="lrow pass-doc" href="/ugolok/talon-koshkarov.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'04'})">
+          <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="lt"><span data-i18n="btn_talon">Талонды ашу (PDF)</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </article>
 
       <!-- 05 · Жандосова 94/12, bakery to go (ИП Кошкаров — тот же талон, что у Толе Би 64) -->
-      <article class="pass">
+      <article class="card pass">
         <div class="pass-top">
           <span class="pass-num">05</span>
           <div class="pass-place">
@@ -362,9 +359,10 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
           <div class="row"><span class="k" data-i18n="lbl_org">Орган</span><span class="v" data-i18n="org_auezov">Әуезов ауданы бойынша МКБ</span></div>
           <div class="talon-line"><span data-i18n="lbl_talon">Талон №</span>&nbsp;<b>KZ26TWQ02214961</b> · <span data-i18n="lbl_incoming">Кіріс №</span>&nbsp;<b>KZ94UWQ03863366</b></div>
         </div>
-        <a class="pass-btn" href="/ugolok/talon-koshkarov.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'05'})">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-          <span data-i18n="btn_talon">Талонды ашу (PDF)</span>
+        <a class="lrow pass-doc" href="/ugolok/talon-koshkarov.pdf" target="_blank" rel="noopener" onclick="track('ugolok_talon',{branch:'05'})">
+          <svg class="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          <span class="lt"><span data-i18n="btn_talon">Талонды ашу (PDF)</span></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </a>
       </article>
 
@@ -377,7 +375,7 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
       <p class="eyebrow" data-i18n="sec2_eyebrow">Шарттар</p>
       <h2 class="sec-title" data-i18n="sec2_title">Тұтынушыға ақпарат</h2>
     </div>
-    <div class="info">
+    <div class="card info">
       <ul>
         <li data-i18n="info1">Қоғамдық тамақтану қызметтері. Бағалар теңгемен көрсетіледі.</li>
         <li data-i18n="info2">Сатушы төлемді растайтын құжатты (фискалдық чекті) беруге міндетті.</li>
@@ -392,14 +390,14 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
       <p class="eyebrow" data-i18n="sec3_eyebrow">Қайда жүгінуге болады</p>
       <h2 class="sec-title" data-i18n="sec3_title">Уәкілетті орган</h2>
     </div>
-    <div class="info">
-      <div class="pass-name" data-i18n="org_name" style="margin-bottom:16px">ҚР СИМ Тұтынушылардың құқықтарын қорғау комитеті</div>
+    <div class="card info">
+      <div class="pass-name org-name" data-i18n="org_name">ҚР СИМ Тұтынушылардың құқықтарын қорғау комитеті</div>
       <div class="contact-grid">
         <div class="row"><span class="k" data-i18n="lbl_address">Мекенжайы</span><span class="v" data-i18n="org_address">Астана қ., Мәңгілік Ел даңғ., 8, «Министрліктер үйі», 2-кіреберіс</span></div>
         <div class="row"><span class="k" data-i18n="lbl_phone2">Телефон</span><span class="v"><a href="tel:+77172749832">+7 (7172) 74-98-32</a> · <a href="tel:+77172750649">+7 (7172) 75-06-49</a> · <a href="tel:+77172749836">+7 (7172) 74-98-36</a></span></div>
-        <div class="row"><span class="k" data-i18n="lbl_almaty_dept">Алматы қ. департаменті</span><span class="v"><a href="tel:+77273922154">+7 (727) 392-21-54</a></span></div>
-        <div class="row"><span class="k">e-Tutynushy</span><span class="v"><a href="https://e-tutynushy.kz" target="_blank" rel="noopener">e-tutynushy.kz</a></span></div>
-        <div class="row"><span class="k">eOtinish</span><span class="v"><a href="https://eotinish.kz" target="_blank" rel="noopener">eotinish.kz</a></span></div>
+        <a class="lrow" href="tel:+77273922154"><span class="lt"><span class="k" data-i18n="lbl_almaty_dept">Алматы қ. департаменті</span><span>+7 (727) 392-21-54</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="lrow" href="https://e-tutynushy.kz" target="_blank" rel="noopener"><span class="lt"><span class="k">e-Tutynushy</span><span>e-tutynushy.kz</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="lrow" href="https://eotinish.kz" target="_blank" rel="noopener"><span class="lt"><span class="k">eOtinish</span><span>eotinish.kz</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
       </div>
     </div>
   </section>
@@ -410,7 +408,7 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
       <p class="eyebrow" data-i18n="sec4_eyebrow">Тұтынушының құқықтары</p>
       <h2 class="sec-title" data-i18n="sec4_title">Дауларды реттеу</h2>
     </div>
-    <div class="info">
+    <div class="card info">
       <p class="disp-intro" data-i18n="disp_intro">Тұтынушы бұзылған құқықтарын қорғау үшін сатушыға талап қоюға, уәкілетті органға, сотқа дейінгі реттеу субъектілеріне немесе сотқа жүгінуге құқылы.</p>
       <ol class="steps">
         <li data-i18n="step1">Сатушыға талап қою</li>
@@ -425,18 +423,18 @@ footer.shell{margin-top:20px;padding-top:24px;padding-bottom:40px}   /* margin �
     </div>
   </section>
 
-  <div class="note">
+  <div class="card note">
     <span class="ic" aria-hidden="true">ℹ️</span>
     <span data-i18n="note">Ескерту: салық төлеушінің QR-паспорттарын МКД қалыптастырады және оларды ККМ жанында әрі жалпыға қолжетімді жерде орналастыру қажет.</span>
   </div>
 
 </main>
 
-<footer class="shell">
-  <div class="f-row">
+<footer>
+  <div class="f-row shell">
     <a href="/" data-home aria-label="Del Cappuccino"><img src="/assets/logo-mono-192.webp" width="192" height="192" loading="lazy" decoding="async" alt="dC"></a>
     <a class="back" href="/" data-home>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
       <span data-i18n="back">Басты бетке</span>
     </a>
     <span>© 2026 Del Cappuccino · coffee &amp; food · Алматы</span>
