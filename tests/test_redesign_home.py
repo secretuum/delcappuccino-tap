@@ -160,12 +160,15 @@ class TestHitsShelf(Base):
             shelf = shelf.group(1)
             self.assertIn('<h2 id="hits-h">%s</h2>' % self.i18n[l]['home']['hits_h2'], shelf, l)
             self.assertRegex(shelf, r'<a class="more" href="/?#menu(?:-%s)?"[^>]*>%s ›</a>' % (l, re.escape(self.i18n[l]['home']['hits_all'])), l)
-            tiles = re.findall(r'<a class="hit" href="([^"]+)" onclick="([^"]+)"><span class="ph"><img src="([^"]+)" width="480" height="(\d+)" '
+            tiles = re.findall(r'<a class="hit" href="([^"]+)" onclick="([^"]+)"><span class="ph"><img src="([^"]+)" srcset="([^" ]+) 2x" width="480" height="(\d+)" '
                                r'loading="lazy" decoding="async" alt=""></span><span class="t-name">([^<]+)</span><b class="t-price">([^<]+)</b></a>', shelf)
             self.assertEqual(len(tiles), len(got), l)
-            for (sec, it, card), (href, click, src, h, name, price) in zip(got, tiles):
+            for (sec, it, card), (href, click, src, full, h, name, price) in zip(got, tiles):
                 self.assertEqual(src.lstrip('/'), card['img480'], l)
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, card['img480'])), card['img480'])
+                # owner 16.12 «картинки стали слишком пережаты» (fixes-1612): high-DPR screens take the full photo
+                self.assertEqual((full.lstrip('/'), full.startswith('/')), (card['img'], l != 'ru'), l)
+                self.assertTrue(os.path.isfile(os.path.join(ROOT, card['img'])), card['img'])
                 self.assertEqual(int(h), round(480 * card['ar'][1] / card['ar'][0]), l)
                 self.assertIn('hit', it['m'])
                 self.assertIn(card, (cards.get(it['n'] + ' @ ' + sec), cards.get(it['n'])))

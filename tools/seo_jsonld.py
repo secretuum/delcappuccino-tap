@@ -1020,7 +1020,7 @@ def lang_page(html, lang):
     logo_d = img_tag(html, r'<img class="logo-d"[^>]*>', 'Del Cappuccino')
     intro = root_paths(re.search(r'<div class="intro" aria-hidden="true">.*?</div></div>', html).group(0))
     preload = '\n'.join(root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/[^>]*>', html))
-    video = root_paths(re.search(r'<!-- видео: Mixkit[^\n]*-->\s*<video class="hero-video".*?</video>', html, re.S).group(0))   # с лицензией
+    video = root_paths(re.search(r'<!-- видео: [^\n]*-->\s*<video class="hero-video".*?</video>', html, re.S).group(0))   # с лицензией
     halal_img = img_tag(html, r'<img class="halal"[^>]*>', P['halal_alt'])
     grill = tr_dict(html, lang)[GRILL]
     pin = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>'
@@ -1519,11 +1519,12 @@ def with_order(html):
 # ссылка на гриль в меню главной: на / — openGrill(), на /kk/ и /en/ — /#menu-grill-<язык>. Видео — по видимости (VIDEO_JS),
 # без JS и при reduced-motion — постер.
 # Подписку не продаём (владелец 16.12: «кофейную подписку не продаем еще»): плитки подписки и её кода больше нет; клип налива
-# кофе (tools/build_sub_video.py, файлы в assets/) теперь в hero главных.
+# кофе (tools/build_sub_video.py, файлы в assets/) был в hero главных; с 16.12 (fixes-1612) hero — вертикальный клип из
+# приложения (tools/build_hero_video.py), старые файлы налива остаются в assets/.
 PROMO_MARK = '<!-- Акция «Курица гриль» — карточка приложения; собирает tools/seo_jsonld.py (цены — из MENU_KITCHEN), руками не править -->'
 PROMO_RE = re.compile(re.escape(PROMO_MARK) + r'\n.*?<!-- /акция -->\n', re.S)
 GRILL = 'Курица гриль'
-GRILL_VIDEO = {'mp4': 'assets/grill-closeup.701739c2.mp4', 'poster': 'assets/grill-poster.e74142ba.webp', 'w': 910, 'h': 512}
+GRILL_VIDEO = {'mp4': 'assets/grill-closeup.701739c2.mp4', 'poster': 'assets/grill-poster.29bffe58.webp', 'w': 910, 'h': 512}   # poster 1280×720 (fixes-1612): tools/build_hero_video.py --grill-poster
 
 
 def price_t(p):
@@ -1615,9 +1616,13 @@ def hits_block(html, lang):
         w, h = card['ar']
         click = ("event.preventDefault();track('cta_menu',{src:'hit'});openDish('%s','%s',this)" % (js_attr(it['n']), js_attr(sec))
                  if lang == 'ru' else "track('cta_menu',{src:'hit'})")
-        tiles.append('    <a class="hit" href="%s" onclick="%s"><span class="ph"><img src="%s%s" width="480" height="%d" loading="lazy" decoding="async" alt=""></span>'
+        # owner 16.12 «картинки стали слишком пережаты»: the tile (148×185 CSS, a square photo covers it at 185 px) needs ~555 px
+        # on a DPR-3 phone — more than the 480 file. Full photo as the 2x candidate (src stays the 1x one): 1x screens keep 480,
+        # high-DPR screens take the full one. x-form, not «480w, 899w» + sizes: /kk/ has ~700 B left, that form costs 1.4 KB
+        root = '' if lang == 'ru' else '/'
+        tiles.append('    <a class="hit" href="%s" onclick="%s"><span class="ph"><img src="%s%s" srcset="%s%s 2x" width="480" height="%d" loading="lazy" decoding="async" alt=""></span>'
                      '<span class="t-name">%s</span><b class="t-price">%s</b></a>'
-                     % (menu if lang == 'ru' else dish_href(lang, it['n'], sec, keys), click, '' if lang == 'ru' else '/', card['img480'], round(480 * h / w), e(T(c, it['n'])), price))
+                     % (menu if lang == 'ru' else dish_href(lang, it['n'], sec, keys), click, root, card['img480'], root, card['img'], round(480 * h / w), e(T(c, it['n'])), price))
     more = ("event.preventDefault();track('cta_menu',{src:'hits'});openMenu()" if lang == 'ru' else "track('cta_menu',{src:'hits'})")
     return ('<section class="hits sec" id="hits" aria-labelledby="hits-h">\n'
             '  <div class="row-head shell"><h2 id="hits-h">%s</h2><a class="more" href="%s" onclick="%s">%s ›</a></div>\n'
@@ -1631,7 +1636,7 @@ def with_hits(html):
     return html[:m.start()] + HITS_MARK + '\n' + hits_block(html, 'ru') + '<!-- /хиты -->\n' + html[m.end():]
 
 
-# ── Видео на главных: hero (налив латте: Mixkit «Latte art», клип — tools/build_sub_video.py, docs/LICENSES-media.md) и
+# ── Видео на главных: hero (латте из приложения, вертикальное, owner 16.12; клип — tools/build_hero_video.py, docs/LICENSES-media.md) и
 # «Курица гриль». Без autoplay и preload: после load, по IntersectionObserver — play, вне экрана — pause; reduced-motion или
 # нет IO — постер; в preload и PRECACHE sw.js видео нет (sw.js пропускает mp4/webm). Общий файл assets/site.<хэш>.js (site_js).
 VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll('.hero-video,.grill-video'));"

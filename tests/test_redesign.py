@@ -169,7 +169,7 @@ class TestTokensAndFonts(unittest.TestCase):
         head = self.pages['ru'].split('</head>')[0]
         pre = re.findall(r'<link rel="preload" href="([^"]+)"', head)
         # owner 16.12: app style — второй preload — постер видео hero (картинка первого экрана), шрифт — по-прежнему один
-        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic', 'latte-pour-poster'],
+        self.assertEqual([os.path.basename(p).split('.')[0] for p in pre], ['onest-300-600-cyrillic', 'latte-hero-poster'],
                          'one font preload (Onest cyrillic) + the hero poster')
         for p in pre:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, p)), p)
@@ -1305,43 +1305,61 @@ console.log(JSON.stringify(out));
         self.assertEqual(root_vars(self.pages['ru'])['--r-md'], '20px')
 
     def test_hero_video_files_and_credits(self):
-        """видео налива кофе (владелец 1.11, Mixkit; owner 16.12: app style — теперь первый экран, а не плитка подписки): файлы
-        с хэшем, webm первым, постер маленький и в preload (картинка первого экрана), источник и лицензия Mixkit в разметке и
+        """видео первого экрана (владелец 1.11 — видео; owner 16.12: app style — первый экран; owner 16.12 «видео и картинки
+        стали слишком пережаты», fixes-1612 — вертикальный клип «латте печенье» из приложения вместо горизонтального Mixkit
+        960×654): файлы с хэшем, webm первым, постер ≤ 30 КБ и в preload (картинка первого экрана), источник в разметке и
         docs; само видео — без autoplay и preload, играет только на экране (seo.VIDEO_JS в общем файле)"""
         for l, html in self.pages.items():
             zone = re.search(r'<div class="hero-zone">(.*?)<nav class="hero-nav"', html, re.S).group(1)
-            self.assertIn('<!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License', zone, l)
+            self.assertIn('<!-- видео: своё, клип приложения «латте печенье» (создано ИИ); tools/build_hero_video.py; docs/LICENSES-media.md -->', zone, l)
             vid = re.search(r'<video class="hero-video" ([^>]*)>\s*<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)" type="video/mp4">\s*</video>', zone)
             self.assertIsNotNone(vid, '%s: видео во весь первый экран, webm первым' % l)
             attrs, webm, mp4 = vid.groups()
             poster = re.search(r'poster="([^"]+)"', attrs).group(1)
-            for f, rx in ((webm, r'latte-pour\.[0-9a-f]{8}\.webm$'), (mp4, r'latte-pour\.[0-9a-f]{8}\.mp4$'), (poster, r'latte-pour-poster\.[0-9a-f]{8}\.webp$')):
+            for f, rx in ((webm, r'latte-hero\.[0-9a-f]{8}\.webm$'), (mp4, r'latte-hero\.[0-9a-f]{8}\.mp4$'), (poster, r'latte-hero-poster\.[0-9a-f]{8}\.webp$')):
                 self.assertRegex(f, rx, l)
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, f.lstrip('/'))), f)
-            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'aria-hidden="true"'):
+            for a in ('muted', 'loop', 'playsinline', 'preload="none"', 'aria-hidden="true"', 'width="720" height="1280"'):
                 self.assertIn(a, attrs, l)
             self.assertNotIn('autoplay', attrs, '%s: играет только на экране — через IntersectionObserver' % l)
             self.assertIn('<link rel="preload" href="%s" as="image" fetchpriority="high">' % poster, html.split('</head>')[0], l)
-            self.assertNotRegex(html, r'<link[^>]+latte-pour\.[0-9a-f]{8}\.(?:mp4|webm)', '%s: видео не в preload' % l)
+            self.assertNotRegex(html, r'<link[^>]+latte-(?:pour|hero)\.[0-9a-f]{8}\.(?:mp4|webm)', '%s: видео не в preload' % l)
+            self.assertNotIn('latte-pour', html, '%s: старый горизонтальный клип больше не на странице (файлы остаются)' % l)
             self.assertIn(seo.site_tag(), html, l)
             self.assertNotRegex(html, r'(?i)lottie|brewing-coffee|sub-anim|sub-video', '%s: от Lottie и плитки подписки ничего не осталось' % l)
         for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4'):
             self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', f)), 1.2 * 1024 * 1024, f)
         self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', 'latte-pour-poster.eace987c.webp')), 30 * 1024, 'постер маленький')
+        # fixes-1612: vertical 720×1280, about 1.5 Mbit/s H.264 / 0.8 Mbit/s VP9; ≤ 2.5 MB each (main terminal 16.12); poster
+        # 1080×1920 — still ≤ 30 KB, like the old one; the mp4 carries the XMP mark «создано ИИ» like the app media (07.12)
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import xmp_ai
+        hero = re.search(r'<video class="hero-video" poster="([^"]+)".*?<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)"', self.pages['ru'], re.S).groups()
+        for f in hero[1:]:
+            self.assertLessEqual(os.path.getsize(os.path.join(ROOT, f)), 2.5 * 1024 * 1024, f)
+        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, hero[0])), 30 * 1024, 'постер маленький')
+        with open(os.path.join(ROOT, hero[0]), 'rb') as fh:
+            head = fh.read(30)                                       # lossy webp: RIFF, «VP8 », frame header, 14-bit width/height
+        self.assertEqual(head[12:16], b'VP8 ')
+        self.assertEqual(tuple(v & 0x3FFF for v in struct.unpack('<HH', head[26:30])), (1080, 1920), 'постер 1080×1920')
+        with open(os.path.join(ROOT, hero[2]), 'rb') as fh:
+            self.assertEqual(xmp_ai.source_type(fh.read()), xmp_ai.SOURCE_TYPE, 'hero mp4: XMP «создано ИИ»')
         self.assertIn(seo.script_body(seo.VIDEO_JS), seo.site_js()[1], 'загрузчик — в общем файле assets/site.<хэш>.js')
         css = style(self.pages['ru'])
         self.assertIn('.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover', css)
-        self.assertNotIn('latte-pour.', re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1).replace('latte-pour-poster', ''))
+        self.assertNotRegex(re.search(r'PRECACHE\s*=\s*\[(.*?)\]', read('sw.js'), re.S).group(1), r'latte-(?:pour|hero)\.', 'видео не в PRECACHE')
         for gone in ('assets/lottie_light.23cd2c01.js', 'assets/brewing-coffee.df6fc172.json', 'assets/brewing-coffee-poster.b7411dfe.webp',
                      'assets/brewing-coffee.2e74c5d9.json', 'assets/brewing-coffee-poster.f762aef7.webp', 'tools/lottie_brand.py'):
             self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), 'удалено: ' + gone)
         lic = read('docs/LICENSES-media.md')
         for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', 'assets/latte-pour.eaff9eed.mp4',
-                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py'):
+                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py',
+                     'media/app/v11/latte-pechenye.mp4', 'tools/build_hero_video.py') + tuple(hero):
             self.assertIn(need, lic)
-        tool = read('tools/build_sub_video.py')
-        self.assertIn('xfade', tool, 'петля без рывка')
-        self.assertIn('-an', tool.split('X264')[0] + tool, 'без звука')
+        for name in ('build_sub_video', 'build_hero_video'):
+            tool = read('tools/%s.py' % name)
+            self.assertIn('xfade', tool, '%s: петля без рывка' % name)
+            self.assertIn("'-an'", tool, '%s: без звука' % name)
 
     def test_video_loader_in_node(self):
         """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — hero и карточка акции): после load каждое видео
