@@ -114,6 +114,9 @@ V12_NAMES = ['chai-ananas-marakuiya-apelsin', 'chai-assam', 'chai-grusha-myata',
              'napoleon', 'sinnabon-klassicheskii', 'snikers']
 POSTERS_V12 = [n + '-poster.jpg' for n in V12_NAMES]
 V13 = os.path.join(APP, 'v13')   # 92 фото блюд кухни (15.12, kuhnya-foto-1512): имена файлов — слаги блюд; состав — по menu-media.json
+# owner 16.12: the two porridge photos were swapped. The list now names «…-2.jpg» copies under the right dish names; the old
+# files stay (rule: never overwrite or delete app media) but are no longer in the list. Swap pinned in test_v13_porridge_swap.
+V13_RETIRED = ['kasha-ovsyanaya-s-granoloj-i-persikom.jpg', 'kasha-risovaya-s-granoloj-i-bananom.jpg']
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
 ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12', 'v13']   # состав корня media/app/ (новая папка v14/ — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
@@ -434,7 +437,9 @@ PINNED = {
     'v13/kartofelnye-dolki.jpg': '973c7301215b1cb5',
     'v13/kartofelnye-draniki-s-lososem-i-sousom-gollandez.jpg': '5724be305c3a10ec',
     'v13/kasha-ovsyanaya-s-granoloj-i-persikom.jpg': '9d996445d161ffe1',
+    'v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg': 'b723727d682365b9',   # owner 16.12: porridge photos swapped
     'v13/kasha-risovaya-s-granoloj-i-bananom.jpg': 'b723727d682365b9',
+    'v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg': '9d996445d161ffe1',
     'v13/kesadilya-s-kuricej.jpg': 'd1b98ced54a986eb',
     'v13/ketchup.jpg': 'c796e4cfaf610df5',
     'v13/klab-sendvich-s-kuricej-i-kartofelem-fri.jpg': '56605365a3505385',
@@ -763,9 +768,11 @@ class TestAppMediaFiles(unittest.TestCase):
         with open(os.path.join(APP, MENU_MEDIA), encoding='utf-8') as fh:
             listed = sorted(m['photo'][len('v13/'):] for m in json.load(fh)['items'].values()
                             if m.get('photo', '').startswith('v13/'))
-        self.assertEqual(sorted(os.listdir(V13)), listed, 'media/app/v13/: ровно файлы, которые названы в menu-media.json')
+        self.assertEqual(sorted(os.listdir(V13)), sorted(listed + V13_RETIRED),
+                         'media/app/v13/: ровно файлы, которые названы в menu-media.json, и выведенные из списка V13_RETIRED')
+        self.assertFalse(set(listed) & set(V13_RETIRED), 'media/app/v13/: выведенный файл снова в списке')
         self.assertEqual(len(listed), 92, 'media/app/v13/: 92 фото блюд')
-        for f in listed:
+        for f in listed + V13_RETIRED:
             with open(os.path.join(V13, f), 'rb') as fh:
                 data = fh.read()
             self.assertEqual(xmp_ai.source_type(data), xmp_ai.SOURCE_TYPE, 'media/app/v13/%s: нет XMP-метки «создано ИИ»' % f)
@@ -773,6 +780,16 @@ class TestAppMediaFiles(unittest.TestCase):
             self.assertGreater(len(data), 10 * 1024, 'media/app/v13/%s подозрительно мала' % f)
             self.assertLessEqual(len(data), MAX_POSTER_V4, 'media/app/v13/%s: %d байт > ~500 КБ' % (f, len(data)))
             self.assertIn(struct.pack('>HH', 2560, 1440), data[:4096], 'media/app/v13/%s: не 1440×2560' % f)
+
+    def test_v13_porridge_swap(self):
+        # owner 16.12: «фото каши бананом и персиком перепутаны» — the oat porridge with peach shows the banana-slice shot
+        # (was v13/kasha-risovaya…jpg), the rice porridge with banana shows the orange-slice shot (was v13/kasha-ovsyanaya…jpg)
+        with open(os.path.join(APP, MENU_MEDIA), encoding='utf-8') as fh:
+            items = json.load(fh)['items']
+        oat, rice = items['каша овсяная с гранолой и персиком']['photo'], items['каша рисовая с гранолой и бананом']['photo']
+        self.assertEqual((oat, rice), ('v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg', 'v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg'))
+        self.assertEqual(PINNED[oat], PINNED['v13/kasha-risovaya-s-granoloj-i-bananom.jpg'], 'oat porridge: banana-slice shot')
+        self.assertEqual(PINNED[rice], PINNED['v13/kasha-ovsyanaya-s-granoloj-i-persikom.jpg'], 'rice porridge: orange-slice shot')
 
     def test_xmp_tool(self):
         # метка дописывается без порчи: JPEG — после SOI, MP4 — блоком в конец (moov до mdat остаётся); второй раз — отказ

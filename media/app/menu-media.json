@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -378,12 +378,12 @@
       "ai": true
     },
     "каша овсяная с гранолой и персиком": {
-      "photo": "v13/kasha-ovsyanaya-s-granoloj-i-persikom.jpg",
+      "photo": "v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg",
       "dark": false,
       "ai": true
     },
     "каша рисовая с гранолой и бананом": {
-      "photo": "v13/kasha-risovaya-s-granoloj-i-bananom.jpg",
+      "photo": "v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg",
       "dark": false,
       "ai": true
     },

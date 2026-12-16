@@ -628,6 +628,12 @@ JPEG q90 4:2:0, 222–390 КБ: ★-кадры задачи `kadry-0712` (Gemini
 записью после `menu_info.mix`), не имя из iiko. Блок `default` в списке пуст, поэтому блюдо без ролика не получает чужой ролик.
 v1–v12 не трогали. Охраняет `tests/test_app_media.py`: `test_v13_present_marked_ai`, `PINNED`, `ROOT_LIST`.
 
+Owner 16.12.2026 (`fixes-1612`): the two porridge photos were swapped. New byte copies under the right names:
+`v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg` (banana slices; same bytes as `kasha-risovaya-s-granoloj-i-bananom.jpg`) and
+`v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg` (orange slices; same bytes as `kasha-ovsyanaya-s-granoloj-i-persikom.jpg`).
+The list points to the `-2` files. The two old files stay on the site unused (`V13_RETIRED`; removal only with the owner's yes).
+The AI sources in `~/Загрузки/kuhnya-foto-1412/v2/` carry the same swap. Guard: `test_v13_porridge_swap`.
+
 ### Список медиа меню — `/media/app/menu-media.json` (06.11.2026)
 
 Задача M3 kofe-app («медиа приложения без iiko», «да» владельца 06.11: «пусть на сайте лежит»). Один файл-список:
@@ -682,6 +688,8 @@ kofe-app (№M1) будет перечитывать его раз в 5 мин �
 - С 07.12 (`media-v12-foto-0712`) — +26 позиций «только фото» из `v12/` (чаи, сезонное, десерты; ключи сверены с живым
   меню p1–p5), у каждой `"ai": true`, `dark` false; прежние 33 записи не менялись, `updated` 2026-12-07. Всего 59 позиций.
   Прежний список — `menu-media.json` до PR — для отката.
+- Since 16.12 (`fixes-1612`, owner: porridge photos swapped) — «каша овсяная с гранолой и персиком» and «каша рисовая с
+  гранолой и бананом» point to the new `v13/…-2.jpg` files (see v13 above); nothing else changed, `updated` 2026-12-16.
 
 ### Правило: медиа не перезаписывать (06.11.2026)
 
