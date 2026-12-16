@@ -2,8 +2,8 @@
 стекло своего тона (#54, #55 по kofe-app glass.ts); имя файла осталось от той задачи — на него ссылаются комментарии страниц.
 Сторожат: одно правило :where(…) на все кнопки — сплошная заливка тона (--tone-bg), наведение и нажатие — тон --tone-p;
 элемент задаёт только тон; у кнопок нет бликов, теней (box-shadow, drop-shadow), градиентов, размытия и сжатия при нажатии;
-тона — в :root главной (--btn-*: зелёный, олива, WhatsApp — фирменный #25D366, решение владельца 09.11, светлый) из цветов
-темы; текст на заливке ≥ 4,5:1 и при нажатии; /kk/ и /en/ (их CSS — подмножество главной, tools/seo_jsonld.py), текстовые
+тона — в :root главной (--btn-*: accent, highlight (lemon), WhatsApp — фирменный #25D366, решение владельца 09.11, light,
+ghost, glass; owner 16.12: app style — role names instead of colour names) из цветов темы; текст на заливке ≥ 4,5:1 и при нажатии; /kk/ и /en/ (их CSS — подмножество главной, tools/seo_jsonld.py), текстовые
 меню (btn_css генератора), 404.html, /ugolok и /otzyv (tools/feedback_page.py, сверяет tests/test_otzyv.py) — те же слои
 дословно и те же тона. Рамка фокуса и касание — tests/test_polish_*.
 Карточки, плитки акций, шапка и фото — не кнопки: их тени и размытие здесь не проверяем (владелец по ним не решал).
@@ -20,31 +20,40 @@ COPIES = {'404.html': ['a.btn'], 'ugolok/index.html': ['.pass-btn', '.lang-btn',
 MENU_SELS = ['.pill', '.toc a', '.lang a']
 OTZYV = ('otzyv/index.html', ['.fb-btn', '.fb-btn.wa', '.fb-btn.call', '.lang-btn', '.lang-btn.on', '.tb-back'])
 
-# тон → цвет темы (основа) и наведение/нажатие: тот же тон чуть темнее, у оливы — светлее (тёмный текст на прежнем
-# нажатом #748C22 давал 4,2:1). Значения нажатия — прежние «нажатые» тона стекла, кроме оливы
-THEME = {'green': '--c-accent', 'olive': '--c-olive', 'wa': '--c-whatsapp', 'light': '--c-surface'}
-PRESS = {'green': '#3A5A40', 'olive': '#96AD49', 'wa': '#1FBA59', 'light': '#ECEBE8'}
-DARKER = {'green': True, 'olive': False, 'wa': True, 'light': True}
+# тон → цвет темы (основа) и наведение/нажатие: тот же тон чуть темнее, у лимона — светлее.
+# owner 16.12: app style (Button.tsx): accent pressed — accentPressed #0E0C82; highlight pressed — lemon at 85 % over white
+THEME = {'accent': '--c-accent', 'highlight': '--c-highlight', 'wa': '--c-whatsapp', 'light': '--c-surface'}
+PRESS = {'accent': '#0E0C82', 'highlight': '#F7D05E', 'wa': '#1FBA59', 'light': '#ECEBE8'}
+DARKER = {'accent': True, 'highlight': False, 'wa': True, 'light': True}
 # цвет текста на тоне; WhatsApp — только белый логотип, контраст сознательно не проверяем (решение владельца 09.11)
-TEXT = {'green': ['--c-on-accent'], 'olive': ['--c-on-olive'], 'light': ['--c-text', '--c-muted', '--c-accent']}
+TEXT = {'accent': ['--c-on-accent'], 'highlight': ['--c-on-highlight'], 'light': ['--c-text', '--c-muted', '--c-accent']}
 
-# кнопка → тон (главная). Зелёный — по умолчанию у слоя (.btn, .fab-menu)
+# кнопка → тон (главная). Акцент — по умолчанию у слоя (.btn, .fab-menu). owner 16.12: app style — .btn.secondary (surface),
+# .btn.highlight (lemon), .btn.ghost (no fill), chips selected (.pill.on), glass over photos, segmented control (.seg-btn)
 TONES = {
-    'light': ['.btn.ghost', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat', '.mm-mode-btn', '.mm-lang-btn',
+    'light': ['.btn.secondary', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat', '.mm-mode-btn', '.mm-lang-btn',
               '.mm-search-btn', '.mm-search-x', '.mm-x', '.mm-card-x', '.sheet .x', '.mm-only'],
-    'green': ['.ib.route', '.lang-dd[open] summary', '.mm-tab.on', '.mm-cat.on', '.mm-mode-btn.on', '.mm-lang-btn.on', '.mm-only:hover',
-              '.mm-only[aria-expanded="true"]'],
+    'accent': ['.ib.route', '.lang-dd[open] summary', '.mm-tab.on', '.mm-cat.on', '.mm-mode-btn.on', '.mm-lang-btn.on', '.mm-only:hover',
+               '.mm-only[aria-expanded="true"]', '.pill.on', '.pill[aria-pressed="true"]'],
     'wa': ['.ib.wa'],
-    'olive': ['.btn.olive'],
+    'highlight': ['.btn.highlight'],
+    'ghost': ['.btn.ghost', '.seg-btn'],
+    'runner': ['.seg-btn.on', '.seg-btn[aria-current]', '.seg-btn[aria-pressed="true"]'],
+    'glass': ['.glass'],
+    'glass-dark': ['.glass-dark'],
 }
 LAYERED = ['.btn', '.fab-menu', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.mm-tab', '.mm-cat', '.mm-mode-btn', '.mm-lang-btn',
-           '.mm-search-btn', '.mm-search-x', '.mm-x', '.mm-card-x', '.sheet .x', '.mm-only']
-LAYER = ('--tone-bg:var(--btn-green);--tone-p:var(--btn-green-p);border:0;background:var(--tone-bg);'
+           '.mm-search-btn', '.mm-search-x', '.mm-x', '.mm-card-x', '.sheet .x', '.mm-only', '.seg-btn']
+LAYER = ('--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);border:0;background:var(--tone-bg);'
          '-webkit-tap-highlight-color:transparent;transition:background-color .15s')
 PRESSED = 'background:var(--tone-p)'
 LAYER_KEYS = [('', ''), ('', ':active'), ('@media(hover:hover)', ':hover')]
 LIGHT = '--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)'
-GREEN_ON = '--tone-bg:var(--btn-green);--tone-p:var(--btn-green-p);color:var(--c-on-accent)'
+ACCENT_ON = '--tone-bg:var(--btn-accent);--tone-p:var(--btn-accent-p);color:var(--c-on-accent)'
+# owner 16.12: app style — shadows only on floating things: the floating «меню» button and the runner of the segmented control;
+# exactly these declarations, nothing else on buttons
+FLOATING = {'.fab-menu': 'box-shadow:var(--shadow-floating)', '.seg-btn.on': 'box-shadow:var(--shadow-runner)',
+            '.seg-btn[aria-current]': 'box-shadow:var(--shadow-runner)', '.seg-btn[aria-pressed="true"]': 'box-shadow:var(--shadow-runner)'}
 # всё, что делало кнопку объёмной: тени, блики-градиенты, размытие и фильтры, сжатие при нажатии
 VOLUME = r'box-shadow|drop-shadow|text-shadow|gradient\(|backdrop-filter|(?:^|;)filter:|(?:^|;)scale:|background-image'
 # лупа меню на телефоне прилипает к краю ряда вкладок: полоса цвета фона без размытия справа закрывает уходящие под неё вкладки —
@@ -107,7 +116,7 @@ def layer_rules(css):
 def tone_of(css, sel):
     """тон селектора: правило (не слой), где он в списке и задан --tone-bg"""
     hit = [b for _, p, b in rules(css) if ':where(' not in p and sel in split_sel(p) and '--tone-bg:' in b]
-    return re.search(r'--tone-bg:var\(--btn-(\w+)\)', hit[-1]).group(1) if hit else None
+    return re.search(r'--tone-bg:var\(--btn-([\w-]+)\)', hit[-1]).group(1) if hit else None
 
 
 def hexrgb(h):
@@ -163,11 +172,12 @@ class TestTones(unittest.TestCase):
                     self.assertGreaterEqual(c, 4.5, '%s на %s (%s): %.2f' % (fg, t, fill, c))
 
     def test_heights_and_font(self):
+        """owner 16.12: app style — primary 56, secondary 52, small 44, extra small 36"""
         for l, v in self.vars.items():
-            self.assertEqual(v['--h-btn'], '52px', l)
-            self.assertEqual(v['--h-btn-sm'], '44px', l)
+            self.assertEqual((resolve(v, v['--h-btn']), v['--h-btn-2'], v['--h-btn-sm'], v['--h-btn-xs']), ('56PX', '52px', '44px', '36px'), l)
             self.assertEqual(v['--btn-font'], 'var(--font-display)', l)
             self.assertIn('min-height:var(--h-btn)', rule(css_of(read(PAGES[l])), '.btn'), l)
+            self.assertIn('min-height:var(--h-btn-2)', rule(css_of(read(PAGES[l])), '.btn.secondary'), l)
 
     def test_no_glass_left(self):
         """от стекла не осталось ни токенов --glass-*, ни прежних переменных тона (блик, низ, тени, прозрачность основы)"""
@@ -196,7 +206,7 @@ class TestFlatButtons(unittest.TestCase):
             lk = layer_rules(self.css[l])
             self.assertEqual(sorted(lk), sorted(LAYER_KEYS), l)
             for key in LAYER_KEYS:
-                self.assertEqual(lk[key], (['.btn', '.fab-menu', '.ib', '.pill', '.pill-point', '.lang-dd summary'], self.layer[key][1]), '%s %s' % (l, key))
+                self.assertEqual(lk[key], (['.btn', '.fab-menu', '.ib', '.pill', '.pill-point', '.lang-dd summary', '.seg-btn'], self.layer[key][1]), '%s %s' % (l, key))
 
     def test_button_tones(self):
         css = self.css['ru']
@@ -204,15 +214,17 @@ class TestFlatButtons(unittest.TestCase):
             for sel in sels:
                 self.assertEqual(tone_of(css, sel), t, sel)
         for sel in ('.btn', '.fab-menu'):
-            self.assertIsNone(tone_of(css, sel), '%s — зелёный по умолчанию (тон слоя)' % sel)
+            self.assertIsNone(tone_of(css, sel), '%s — акцент по умолчанию (тон слоя)' % sel)
         self.assertEqual(rule(css, ','.join(TONES['light'])), LIGHT)
-        self.assertIn('color:var(--c-on-olive)', rule(css, '.btn.olive'))
+        self.assertIn('color:var(--c-on-highlight)', rule(css, '.btn.highlight'))
+        self.assertIn('color:var(--c-text)', rule(css, '.btn.secondary'))
+        self.assertIn('color:var(--c-accent)', rule(css, '.btn.ghost'))
         self.assertIn('color:#FFFFFF', rule(css, '.ib.wa'))
         # «!» у позиций меню лежит на подложке раздела (surface) — светлая заливка с ней сливается: тонкий контур, как до стекла
         self.assertIn('border:1.3px solid var(--c-accent)', rule(css, '.mm-only'))
         for l in ('kk', 'en'):
-            for sel, t in (('.btn.ghost', 'light'), ('.ib', 'light'), ('.pill-point', 'light'), ('.lang-dd summary', 'light'),
-                           ('.ib.route', 'green'), ('.ib.wa', 'wa'), ('.btn.olive', 'olive')):
+            for sel, t in (('.btn.secondary', 'light'), ('.ib', 'light'), ('.pill-point', 'light'), ('.lang-dd summary', 'light'),
+                           ('.ib.route', 'accent'), ('.ib.wa', 'wa'), ('.btn.highlight', 'highlight'), ('.btn.ghost', 'ghost')):
                 self.assertEqual(tone_of(self.css[l], sel), t, '%s %s' % (l, sel))
             self.assertNotRegex(self.css[l], r'\.mm-|\.sheet', l)
 
@@ -221,7 +233,7 @@ class TestFlatButtons(unittest.TestCase):
         мимо тона, ни снятой рамки фокуса; псевдоэлементы кнопок (касание, крестики) — тоже без теней и размытия"""
         menu_light = MENU_SELS
         buttons = set(LAYERED + sum(TONES.values(), []) + sum(COPIES.values(), []) + menu_light + OTZYV[1] + ['.lang a[aria-current]'])
-        checked = 0
+        checked, floating = 0, set()
         for p in all_pages():
             for media, pre, body in rules(css_of(read(p))):
                 if pre.startswith(':where('):
@@ -241,11 +253,15 @@ class TestFlatButtons(unittest.TestCase):
                     where = '%s: %s %s' % (p, media, part)
                     if (media, part) == LUPA[:2]:
                         self.assertEqual(body, LUPA[2], where)
+                    elif not media and part in FLOATING:
+                        floating.add(part) if FLOATING[part] in body else None
+                        self.assertNotRegex(body.replace(FLOATING[part], ''), VOLUME, where)
                     else:
                         self.assertNotRegex(body, VOLUME, where)
                     self.assertNotRegex(body, r'(?:^|;)background(?:-color)?:', '%s — своя заливка мимо тона' % where)
                     self.assertNotRegex(body, r'outline:\s*(?:none|0)', '%s — рамку фокуса не снимать' % where)
         self.assertGreater(checked, 90)
+        self.assertEqual(floating, set(FLOATING), 'floating shadows: the «меню» button and the segmented runner')
 
     def test_lupa_mask_present(self):
         mob = [b for m, p, b in rules(self.css['ru']) if m == LUPA[0] and p == LUPA[1]]
@@ -256,7 +272,7 @@ class TestFlatButtons(unittest.TestCase):
         for path, sels in COPIES.items():
             html = read(path)
             v, css = root_vars(html), css_of(html)
-            need = ['--btn-green', '--btn-green-p', '--h-btn', '--btn-font'] + (['--btn-light', '--btn-light-p'] if '.lang-btn' in sels else [])
+            need = ['--btn-accent', '--btn-accent-p', '--h-btn', '--btn-font'] + (['--btn-light', '--btn-light-p'] if '.lang-btn' in sels else [])
             own = sorted(k for k in v if k.startswith('--btn-') or k.startswith('--h-btn'))
             self.assertEqual(own, sorted(need), '%s: копия только нужных токенов' % path)
             for k in need:
@@ -269,7 +285,7 @@ class TestFlatButtons(unittest.TestCase):
                 self.assertEqual(lk[key], (sels, self.layer[key][1]), '%s: слой %s — дословно как на главной' % (path, key))
         ug = css_of(read('ugolok/index.html'))
         self.assertEqual(rule(ug, '.lang-btn,.tb-back'), LIGHT, '/ugolok: языки и «на главную» — светлые')
-        self.assertEqual(rule(ug, '.lang-btn.on'), GREEN_ON, 'выбранный язык — зелёный')
+        self.assertEqual(rule(ug, '.lang-btn.on'), ACCENT_ON, 'выбранный язык — акцент')
         self.assertIn('min-height:var(--h-btn)', rule(ug, '.pass-btn'))
         self.assertIn('min-height:var(--h-btn)', rule(css_of(read('404.html')), 'a.btn'))
 
@@ -281,7 +297,7 @@ class TestFlatButtons(unittest.TestCase):
             for key in LAYER_KEYS:
                 self.assertEqual(lk[key], (MENU_SELS, self.layer[key][1]), '%s %s' % (p, key))
             self.assertEqual(rule(css, ','.join(MENU_SELS)), LIGHT, '%s: светлый тон — как у главной' % p)
-            self.assertEqual(rule(css, '.lang a[aria-current]'), GREEN_ON, p)
+            self.assertEqual(rule(css, '.lang a[aria-current]'), ACCENT_ON, p)
             self.assertEqual(root_vars(read(p))['--btn-light'], 'var(--c-surface)', '%s: токены — из :root главной' % p)
 
 

@@ -239,14 +239,14 @@ class TestButtons(Base):
 
     def test_buttons_are_copy_of_main_layer(self):
         """кнопки — плоский общий слой главной через --tone-*: слои :where(…) дословно, тона — тела правил главной
-        («Позвонить», языки, «на главную» — светлый, как .btn.ghost; WhatsApp — как .ib.wa; выбранный язык — как .mm-lang-btn.on)"""
+        («Позвонить», языки, «на главную» — светлый, как .btn.secondary (owner 16.12: app style); WhatsApp — как .ib.wa; выбранный язык — как .mm-lang-btn.on)"""
         main, page = css_of(self.main), css_of(self.html)
         lm, lp = layers(main), layers(page)
         self.assertEqual(sorted(lp), ['', ':active', ':hover'])
         for key in lp:
             self.assertEqual(lp[key][0], ['.fb-btn', '.lang-btn', '.tb-back'], key)
             self.assertEqual(lp[key][1], lm[key][1], 'слой %s — дословно как на главной' % (key or 'основа'))
-        light = re.search(r'(?:^|\})\.btn\.ghost,[^{]*\{([^}]*)\}', main).group(1)
+        light = re.search(r'(?:^|\})\.btn\.secondary,[^{]*\{([^}]*)\}', main).group(1)
         self.assertEqual(tone_bodies(page, '.fb-btn.call'), [light])
         self.assertEqual(tone_bodies(page, '.lang-btn'), [light])
         self.assertEqual(tone_bodies(page, '.tb-back'), [light])
@@ -262,7 +262,7 @@ class TestButtons(Base):
         for p, (hash_, label) in FOOTER.items():
             html = read(p)
             foot = re.search(r'<footer\b.*?</footer>', html, re.S).group(0)
-            want = ('<div class="f-otzyv"><a class="btn ghost" href="%s%s" onclick="track(\'feedback_open\')">%s</a></div>\n'
+            want = ('<div class="f-otzyv"><a class="btn secondary" href="%s%s" onclick="track(\'feedback_open\')">%s</a></div>\n'
                     % (fb.PATH, hash_, label))
             # следующая строка — ряд ссылок; отступ не важен (на /kk/ и /en/ отступов в <body> нет — seo.light)
             self.assertRegex(foot, re.escape(want) + r' *<div class="f-row">', '%s: кнопка над рядом ссылок с «Уголком потребителя»' % p)
@@ -271,8 +271,8 @@ class TestButtons(Base):
             css = css_of(html)
             place = [b for pre, b in rules(css) if pre == '.f-otzyv']
             self.assertEqual(place, ['text-align:center;margin-bottom:var(--s-16)'], '%s: правило места кнопки (по центру, над рядом)' % p)
-            self.assertEqual([pre for pre, _ in rules(css) if 'f-otzyv' in pre], ['.f-otzyv'], '%s: стиль кнопки — общий слой (.btn.ghost)' % p)
-            self.assertTrue(tone_bodies(css, '.btn.ghost'), '%s: светлый тон .btn.ghost есть на странице' % p)
+            self.assertEqual([pre for pre, _ in rules(css) if 'f-otzyv' in pre], ['.f-otzyv'], '%s: стиль кнопки — общий слой (.btn.secondary)' % p)
+            self.assertTrue(tone_bodies(css, '.btn.secondary'), '%s: светлый тон .btn.secondary есть на странице' % p)
             self.assertIn('.btn', layers(css)[''][0], '%s: .btn — в общем слое' % p)
 
 
@@ -332,7 +332,7 @@ class TestMobile(Base):
     def test_touch_targets_and_wrap(self):
         css, v = css_of(self.html), root_vars(self.html)
         rule = lambda sel: next(b for p, b in rules(css) if p == sel)
-        self.assertEqual(v['--h-btn'], '52px')
+        self.assertEqual((v['--h-btn'], v['--h-button']), ('var(--h-button)', '56px'))   # owner 16.12: app style — primary 56
         self.assertIn('min-height:56px', rule('.fb-btn'), 'филиалы крупно (владелец 11.11): кнопки 56')
         self.assertIn('white-space:nowrap', rule('.fb-btn'), 'подпись кнопки не рвётся — кнопка переносится целиком')
         self.assertIn('flex-wrap:wrap', rule('.fb-links'))

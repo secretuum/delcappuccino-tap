@@ -191,9 +191,11 @@ class TestNotFound(unittest.TestCase):
 
 
 class TestContrast(unittest.TestCase):
-    """мелкий текст ≥4,5:1, рамка фокуса ≥3:1 — на белом и на подложке surface"""
-    PAGES = {UGOLOK: ('--c-bg', '--c-surface', '--c-olive'), NOT_FOUND: ('--c-bg', '--c-surface', '--c-olive'),
-             LEGAL_CSS: ('--bg', '--surface', '--olive')}
+    """мелкий текст ≥4,5:1, рамка фокуса ≥3:1 — на белом и на подложке surface.
+    owner 16.12: app style — the olive second accent is gone (lemon is never text): small captions, links and the focus ring
+    are the accent (cobalt); the guard now walks every accent-coloured text"""
+    PAGES = {UGOLOK: ('--c-bg', '--c-surface', '--c-accent'), NOT_FOUND: ('--c-bg', '--c-surface', '--c-accent'),
+             LEGAL_CSS: ('--bg', '--surface', '--accent')}
 
     def css(self, p):
         return read(p) if p.endswith('.css') else style_of(read(p))
@@ -206,25 +208,26 @@ class TestContrast(unittest.TestCase):
             for back in (bg, surface):
                 self.assertGreaterEqual(contrast(color(ring, v), color(v[back], v)), 3, '%s: рамка фокуса на %s' % (p, back))
 
-    def test_olive_text(self):
-        # каждый селектор, у которого где-то задан текст светлой оливой, в итоге (последнее правило) читается ≥4,5:1
-        for p, (bg, surface, olive) in self.PAGES.items():
+    def test_accent_text(self):
+        # каждый селектор, у которого где-то задан текст акцентом, в итоге (последнее правило) читается ≥4,5:1; оливы больше нет
+        for p, (bg, surface, accent) in self.PAGES.items():
             css = self.css(p)
             v, (rules, _) = root_vars(css), top_rules(css)
-            hit = [s for pre, body in rules if re.search(r'(?:^|;)\s*color\s*:\s*var\(%s\)' % olive, body) for s in sels(pre)]
-            if p != LEGAL_CSS:
-                self.assertTrue(hit, '%s: проверять нечего — сторож устарел?' % p)
+            self.assertNotRegex(css, r'--(?:c-)?olive', '%s: олива — прежняя тема' % p)
+            hit = [s for pre, body in rules if re.search(r'(?:^|;)\s*color\s*:\s*var\(%s\)' % accent, body) for s in sels(pre)]
+            self.assertTrue(hit, '%s: проверять нечего — сторож устарел?' % p)
             for s in hit:
                 c = color(decl(rules, s, 'color'), v)
                 for back in (bg, surface):
                     self.assertGreaterEqual(contrast(c, color(v[back], v)), 4.5, '%s: %s на %s' % (p, s, back))
 
     def test_checker_itself(self):
-        # формула: светлая олива на подложке — 2,8:1 (было), олива 65% + текст — 5,0:1 (стало)
+        # формула на известных парах: лимон текстом на белом — 1,6:1 (так нельзя, дизайн-код приложения); серый текст на raised —
+        # 4,7:1; акцент на подложке — 11:1
         v = root_vars(style_of(read(UGOLOK)))
-        self.assertAlmostEqual(contrast(color('var(--c-olive)', v), color('var(--c-surface)', v)), 2.79, delta=0.02)
-        self.assertAlmostEqual(contrast(color('color-mix(in srgb,var(--c-olive) 65%,var(--c-text))', v),
-                                        color('var(--c-surface)', v)), 4.98, delta=0.02)
+        self.assertAlmostEqual(contrast(color('#F5C842', v), color('var(--c-bg)', v)), 1.59, delta=0.02)
+        self.assertAlmostEqual(contrast(color('var(--c-muted)', v), color('var(--c-raised)', v)), 4.69, delta=0.02)
+        self.assertAlmostEqual(contrast(color('var(--c-accent)', v), color('var(--c-surface)', v)), 11.04, delta=0.02)
 
 
 class TestUgolok(unittest.TestCase):

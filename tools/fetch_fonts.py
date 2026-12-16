@@ -9,15 +9,17 @@
 Имя файла содержит хэш содержимого — поэтому sw.js кэширует их навечно (cache-first); при смене шрифта
 меняется имя → index.html и sw.js надо обновить (скрипт печатает новый CSS).
 
-Какие начертания нужны (31.10.2026, редизайн под приложение: шрифт главных — две переменные --font-display и
---font-body в :root index.html; сменить шрифт = поправить FAMILIES, запустить скрипт и эти две переменные):
-  Geologica            700                       — --font-display: заголовки, цифры (h1, h2, <b>)
-  Montserrat           400 500 600 700           — --font-body: текст, кнопки, оверлей меню; /ugolok
-  Comfortaa, Golos Text, Cormorant Garamond      — прежний вид: 404.html и /ugolok до этапа 3 редизайна
-cyrillic-ext нужен ради казахских букв (ӘҒҚҢӨҰҮҺ, U+0460–052F); «tenge» — подмножество из одного знака ₸ (U+20B8):
-в latin/cyrillic его нет, а весь latin-ext ради одного знака не тянем — Google отдаёт его по ?text=₸ (файл ~1 КБ).
+Which faces (owner 16.12.2026: app style — the site uses the font of the del Cappuccino app, kofe-app
+app/src/theme/v5.ts): only Onest 300 400 500 600 (700 is not loaded in the app either). Both :root variables of the home
+page — --font-display (headings, prices, labels: 600) and --font-body (text 400, buttons and card names 500) — are 'Onest'.
+Google serves Onest as a variable font: one file per subset for all weights, so one @font-face per subset, font-weight:300 600.
+The old Geologica, Montserrat, Comfortaa, Golos Text, Cormorant Garamond are no longer loaded; their files in assets/fonts/
+are kept (delete only with the owner's yes) — the script lists them as stale.
+cyrillic-ext is needed for Kazakh letters (ӘҒҚҢӨҰҮҺ, U+0460–052F); «tenge» is a one-glyph subset ₸ (U+20B8): latin and
+cyrillic do not have it, and the whole latin-ext for one sign is too much — Google serves it for ?text=₸ (~1 KB).
+Onest licence: SIL OFL 1.1 (self-hosting and serving with the site are allowed).
 
-Запуск только для части семейств: python3 tools/fetch_fonts.py geologica montserrat  (по slug; fonts.css — их блок)
+Запуск только для части семейств: python3 tools/fetch_fonts.py onest  (по slug; fonts.css — их блок)
 Только stdlib.
 """
 import hashlib, os, re, sys, urllib.parse, urllib.request
@@ -26,14 +28,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'assets', 'fonts')
 # (семейство, slug, [(style, weight), ...], [подмножества])
 FAMILIES = [
-    ('Geologica', 'geologica', [('normal', 700)], ['latin', 'cyrillic', 'cyrillic-ext', 'tenge']),
-    ('Comfortaa', 'comfortaa', [('normal', 700)], ['latin', 'cyrillic']),
-    ('Golos Text', 'golos', [('normal', 400), ('normal', 500), ('normal', 600), ('normal', 700), ('normal', 800)],
-     ['latin', 'cyrillic', 'cyrillic-ext']),
-    ('Cormorant Garamond', 'cormorant', [('normal', 500), ('normal', 600), ('italic', 500)],
-     ['latin', 'cyrillic', 'cyrillic-ext']),
-    ('Montserrat', 'montserrat', [('normal', 400), ('normal', 500), ('normal', 600), ('normal', 700)],
-     ['latin', 'cyrillic', 'cyrillic-ext', 'tenge']),              # главные (--font-body) и /ugolok
+    ('Onest', 'onest', [('normal', 300), ('normal', 400), ('normal', 500), ('normal', 600)],
+     ['latin', 'cyrillic', 'cyrillic-ext', 'tenge']),             # весь сайт (owner 16.12: app style)
 ]
 # Google отдаёт woff2 только «современному» браузеру
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0 Safari/537.36'
