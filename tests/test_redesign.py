@@ -535,7 +535,8 @@ class TestPage(unittest.TestCase):
         v = root_vars(self.pages['ru'])
         self.assertEqual((v['--fs-title'], v['--fs-heading'], v['--fs-body']), ('22px', '28px', '16px'))
         oz = css_flat(read('otzyv/index.html'))
-        for sel, need in {'.fb-card h2': {'font-size': '22px'}, '.fb-addr': {'font-size': '18px'}, '.fb-phone': {'font-size': '15px'},
+        # owner 16.12: app style — the name is the title of the type scale (--fs-title = 22px, checked above)
+        for sel, need in {'.fb-card h2': {'font-size': 'var(--fs-title)'}, '.fb-addr': {'font-size': '18px'}, '.fb-phone': {'font-size': '15px'},
                           '.fb-btn': {'min-height': '56px', 'font-size': '17px'}, '.fb-btn .ic': {'width': '22px', 'height': '22px'}}.items():
             got = sizes(oz, sel)
             for k, val in need.items():
@@ -709,13 +710,13 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
             'index.html': (['shell'], {1200: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-24)', 'padding-left': 'var(--s-24)', 'padding-right': 'var(--s-24)'},
                                        375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(88px + env(safe-area-inset-bottom))',
                                              'padding-left': 'var(--s-16)', 'padding-right': 'var(--s-16)'}}),
-            'ugolok/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '20px', 'padding-left': x, 'padding-right': x}
-                                              for w, x in ((1200, '24px'), (375, '16px'))}),
-            'otzyv/index.html': (['shell'], {w: {'padding-top': '24px', 'padding-bottom': '40px', 'margin-top': '8px', 'padding-left': x, 'padding-right': x}
-                                             for w, x in ((1200, '24px'), (375, '16px'))}),
+            # owner 16.12: app style — /ugolok and /otzyv: a full-width surface footer, the row inside is the container (.f-row.shell)
+            'ugolok/index.html': ([], {w: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-32)', 'margin-top': 'var(--s-32)',
+                                           'padding-left': '0', 'padding-right': '0'} for w in (1200, 375)}),
+            'otzyv/index.html': ([], {w: {'padding-top': 'var(--s-8)', 'padding-bottom': 'var(--s-32)'} for w in (1200, 375)}),
             'menyu/index.html': (['wrap'], {w: {'padding-top': '16px', 'margin-top': '40px', 'margin-bottom': '28px', 'margin-left': 'auto', 'padding-left': '16px'}
                                             for w in (1200, 375)}),
-            '404.html': ([], {w: {'padding-top': '24px', 'padding-bottom': '24px'} for w in (1200, 375)}),
+            '404.html': ([], {w: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-24)'} for w in (1200, 375)}),
         }
         for twin, of in (('kk/index.html', 'index.html'), ('en/index.html', 'index.html'), ('kk/menyu/index.html', 'menyu/index.html'),
                          ('en/menu/index.html', 'menyu/index.html')):

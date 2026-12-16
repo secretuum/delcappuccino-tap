@@ -16,9 +16,10 @@ import seo_jsonld as seo  # noqa: E402
 
 PAGES = {'ru': 'index.html', 'kk': 'kk/index.html', 'en': 'en/index.html'}
 TEXT_MENUS = ('menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html')
-COPIES = {'404.html': ['a.btn'], 'ugolok/index.html': ['.pass-btn', '.lang-btn', '.tb-back']}
+# owner 16.12: app style — 404: .btn (primary) and .btn.secondary; /ugolok: the back circle and the segmented control (.seg-btn)
+COPIES = {'404.html': ['.btn'], 'ugolok/index.html': ['.seg-btn', '.tb-back']}
 MENU_SELS = ['.pill', '.toc a', '.lang a']
-OTZYV = ('otzyv/index.html', ['.fb-btn', '.fb-btn.wa', '.fb-btn.call', '.lang-btn', '.lang-btn.on', '.tb-back'])
+OTZYV = ('otzyv/index.html', ['.fb-btn', '.fb-btn.wa', '.fb-btn.call', '.seg-btn', '.lang-btn', '.tb-back'])
 
 # тон → цвет темы (основа) и наведение/нажатие: тот же тон чуть темнее, у лимона — светлее.
 # owner 16.12: app style (Button.tsx): accent pressed — accentPressed #0E0C82; highlight pressed — lemon at 85 % over white
@@ -272,9 +273,11 @@ class TestFlatButtons(unittest.TestCase):
         for path, sels in COPIES.items():
             html = read(path)
             v, css = root_vars(html), css_of(html)
-            need = ['--btn-accent', '--btn-accent-p', '--h-btn', '--btn-font'] + (['--btn-light', '--btn-light-p'] if '.lang-btn' in sels else [])
+            # copy only the button tokens the page uses (owner 16.12: app style — the set follows the page)
+            body = css[css.index('}', css.index(':root{')) + 1:]
+            need = sorted(set(re.findall(r'var\((--(?:btn-[\w-]+|h-btn[\w-]*))\)', body)))
             own = sorted(k for k in v if k.startswith('--btn-') or k.startswith('--h-btn'))
-            self.assertEqual(own, sorted(need), '%s: копия только нужных токенов' % path)
+            self.assertEqual(own, need, '%s: копия только нужных токенов' % path)
             for k in need:
                 self.assertEqual(v[k], main[k], '%s: %s — дословно как на главной' % (path, k))
                 if k.startswith('--btn-') and k != '--btn-font':
@@ -284,10 +287,13 @@ class TestFlatButtons(unittest.TestCase):
             for key in LAYER_KEYS:
                 self.assertEqual(lk[key], (sels, self.layer[key][1]), '%s: слой %s — дословно как на главной' % (path, key))
         ug = css_of(read('ugolok/index.html'))
-        self.assertEqual(rule(ug, '.lang-btn,.tb-back'), LIGHT, '/ugolok: языки и «на главную» — светлые')
-        self.assertEqual(rule(ug, '.lang-btn.on'), ACCENT_ON, 'выбранный язык — акцент')
-        self.assertIn('min-height:var(--h-btn)', rule(ug, '.pass-btn'))
-        self.assertIn('min-height:var(--h-btn)', rule(css_of(read('404.html')), 'a.btn'))
+        self.assertEqual(tone_of(ug, '.tb-back'), 'light', '/ugolok: круг «на главную» — светлый')
+        self.assertEqual(tone_of(ug, '.seg-btn'), 'ghost', 'языки — сегменты без заливки')
+        self.assertEqual(tone_of(ug, '.seg-btn.on'), 'runner', 'выбранный язык — белый бегунок')
+        nf = css_of(read('404.html'))
+        self.assertIn('min-height:var(--h-btn)', rule(nf, '.btn'))
+        self.assertIsNone(tone_of(nf, '.btn'), '«на главную» — акцент слоя (primary)')
+        self.assertEqual(tone_of(nf, '.btn.secondary'), 'light', '«меню» — secondary')
 
     def test_text_menus_same_as_main(self):
         for p in TEXT_MENUS:
