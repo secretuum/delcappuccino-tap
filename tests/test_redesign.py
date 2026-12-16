@@ -290,8 +290,9 @@ class TestIntro(unittest.TestCase):
                 srcs = set(re.findall(r'src="/?(assets/%s\.[0-9a-f]{8}\.svg)"' % name, html))
                 self.assertEqual(len(srcs), 1, '%s: %s' % (l, name))
                 self.assertLessEqual(os.path.getsize(os.path.join(ROOT, srcs.pop())), 40 * 1024)
-            body = re.sub(r'<svg class="(?:grill-fire|icons)".*?</svg>', '', html.split('</head>')[1], flags=re.S)
-            self.assertNotIn('<path', body, '%s: большие SVG не инлайним (кроме огня акции и спрайта значков кнопок)' % l)
+            # fixes-1612: + the flat waves beside the desktop menu (≤ 1 KB, colours from tokens — TestMenuWaves)
+            body = re.sub(r'<svg class="(?:grill-fire|icons|mm-waves)".*?</svg>', '', html.split('</head>')[1], flags=re.S)
+            self.assertNotIn('<path', body, '%s: большие SVG не инлайним (кроме огня акции, спрайта значков кнопок и волн меню)' % l)
 
     def test_intro_behaviour_in_node(self):
         node = find_node()
@@ -626,7 +627,12 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertIn(need, fab, l)
             self.assertNotRegex(fab, r'(?:^|;)(?:left|transform|--tone-)', '%s: без центровки, сдвига и своего тона' % l)
             z = int(re.search(r'z-index:(\d+)', fab).group(1))
-            others = [(sel, body) for sel, body in re.findall(r'([^{}]+)\{([^{}]*position:fixed[^{}]*)\}', css) if '.fab-menu' not in sel]
+            # .mm-waves (fixes-1612): a layer inside the menu overlay (#menu-modal, z-index 120 > «меню»); its z-index −1 counts only
+            # inside the overlay, under the sheet
+            if '.mm-waves{' in css:
+                self.assertRegex(html, r'<div class="menu-modal" id="menu-modal"[^>]*>\n(?: <!--[^\n]*-->\n)? <svg class="mm-waves"', l)
+            others = [(sel, body) for sel, body in re.findall(r'([^{}]+)\{([^{}]*position:fixed[^{}]*)\}', css)
+                      if '.fab-menu' not in sel and sel.strip() != '.mm-waves']
             self.assertTrue(others or l != 'ru', l)
             for sel, body in others:
                 self.assertGreater(int(re.search(r'z-index:(\d+)', body).group(1)), z, '%s: %s — закреплено и не поверх «меню»' % (l, sel))
@@ -1512,6 +1518,108 @@ console.log(JSON.stringify(out));
         self.assertEqual(got['pill_near_saved'], 'Розыбакиева, 247/8', 'выбранная точка важнее ближайшей')
         self.assertEqual(got['menu_cafe'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты · Сервисный сбор 10% добавляется к счёту.</p>')
         self.assertEqual(got['menu_togo'], '<p class="mm-notice">Предупредите официанта об аллергии на продукты</p>', 'bakery — без сервисного сбора')
+
+
+class TestMenuWaves(unittest.TestCase):
+    """owner 16.12 (fixes-1612): «давай туда волны цветные поставим, типа красный и кобальтовый» — on a computer (≥ 1024) the
+    sides of the open menu are flat colour waves of the app palette instead of the dim. Tokens only (no new colours), no
+    shadow, blur or gradient; an inline SVG under the sheet that clicks go through — a click on the side still closes the menu;
+    a very slow drift that never shows an edge, still under reduced motion; phones and tablets unchanged; small."""
+    TOKENS = {'--c-accent', '--fl-special', '--c-highlight', '--fl-coffee', '--fl-matcha', '--fl-kitchen'}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = read('index.html')
+        cls.svg = re.search(r'<svg class="mm-waves"[^>]*>.*?</svg>', cls.html, re.S).group(0)
+        cls.rules = []                                   # (media, selector, body)
+
+        def walk(css, media):
+            for r in seo.css_rules(css):
+                pre, body = r.split('{', 1)
+                pre = pre.strip()
+                if pre.startswith('@media'):
+                    walk(body[:-1], pre)
+                elif not pre.startswith('@'):
+                    cls.rules.append((media, pre, body[:-1]))
+        walk(css_flat(cls.html), '')
+        cls.waves = [(m, sel, b) for m, sel, b in cls.rules if 'mm-waves' in sel]
+
+    def test_markup_under_the_sheet(self):
+        self.assertEqual(self.html.count('class="mm-waves"'), 1)
+        m = re.search(r'<div class="menu-modal" id="menu-modal"[^>]*>\n(?: <!--[^\n]*-->\n)? (<svg class="mm-waves".*?</svg>)\n <div class="mm-sheet">',
+                      self.html, re.S)
+        self.assertIsNotNone(m, 'first child of #menu-modal, before the sheet')
+        self.assertIn('aria-hidden="true" focusable="false"', self.svg)
+        self.assertIn('preserveAspectRatio="none"', self.svg)
+        self.assertNotRegex(self.svg, r'fill=|style=|#[0-9a-fA-F]{3}|rgb|<(?:image|use|filter|linearGradient|radialGradient)',
+                            'colours only from CSS tokens, nothing but paths')
+        for p in ('kk/index.html', 'en/index.html'):
+            self.assertNotIn('mm-waves', read(p), '%s: no menu overlay there' % p)
+
+    def test_flat_token_colours(self):
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        self.assertIn('background:var(--c-accent)', base, 'top band — cobalt')
+        fills = {int(n): t for m, n, t in ((m, *re.fullmatch(r'\.mm-waves>:nth-child\((\d)\)', sel).groups(),
+                                              re.fullmatch(r'fill:var\((--[\w-]+)\)', b).group(1))
+                                             for m, sel, b in self.waves if 'nth-child' in sel)}
+        paths = re.findall(r'<path d="([^"]+)"/>', self.svg)
+        self.assertEqual(sorted(fills), list(range(1, len(paths) + 1)), 'every band has a token fill')
+        self.assertGreaterEqual(len(paths), 4)
+        used = set(fills.values()) | {'--c-accent'}
+        self.assertLessEqual(used, self.TOKENS, 'app palette only')
+        self.assertLessEqual({'--c-accent', '--fl-special', '--c-highlight'}, used, 'cobalt, raspberry, lemon')
+        self.assertTrue(set(fills.values()) & {'--fl-coffee', '--fl-matcha', '--fl-kitchen'})
+        self.assertLessEqual(used, set(root_vars(self.html)), 'existing tokens')
+        for m, sel, b in self.waves:
+            self.assertNotRegex(b, r'#[0-9a-fA-F]{3}|rgba?\(|gradient|shadow|blur|filter|opacity', sel)
+
+    def test_bands_never_touch(self):
+        """each band: a wave edge from x 0 past x 1600, then down to the bottom; the next band starts ≥ 40 units lower"""
+        edges = []
+        for d in re.findall(r'<path d="([^"]+)"/>', self.svg):
+            self.assertTrue(d.startswith('M0 ') and d.endswith('V900H0Z'), d)
+            nums = [int(x) for x in re.findall(r'\d+', d[:-len('V900H0Z')])]
+            pts = list(zip(nums[0::2], nums[1::2]))
+            self.assertGreaterEqual(max(x for x, _ in pts), 1600, 'the edge reaches the right side')
+            ys = [y for _, y in pts]
+            edges.append((min(ys), max(ys)))
+            self.assertLessEqual(max(ys) - min(ys), 90, 'calm: a soft wave, not a zigzag')
+        for (_, low), (high, _) in zip(edges, edges[1:]):
+            self.assertGreaterEqual(high - low, 40, 'bands stay apart')
+
+    def test_desktop_only_behind_and_click_through(self):
+        shown = [(m, sel, b) for m, sel, b in self.waves if 'display:block' in b]
+        self.assertEqual(shown, [('@media(min-width:1024px)', '.mm-waves', 'display:block')], 'only ≥ 1024; phones unchanged')
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        for need in ('display:none', 'position:fixed', 'z-index:-1', 'pointer-events:none', 'top:0', 'height:100%'):
+            self.assertIn(need, base)
+        for m, sel, b in self.rules:
+            if sel == '.mm-sheet':
+                self.assertNotIn('position', b, 'the sheet stays an in-flow block above the z-index −1 layer')
+        self.assertIn('if(e.target===modal) closeMenu();', read('tools/home.js'), 'a click on the side closes the menu')
+        self.assertIn(('@media(min-width:681px)', '.menu-modal', 'background:var(--c-scrim)'), self.rules, 'tablet: the dim as before')
+
+    def test_slow_drift_never_shows_an_edge(self):
+        base = [b for m, sel, b in self.waves if not m and sel == '.mm-waves'][0]
+        left = float(re.search(r'left:(-?[\d.]+)%', base).group(1))
+        width = float(re.search(r'width:([\d.]+)%', base).group(1))
+        anim = [(m, b) for m, sel, b in self.waves if 'animation' in b]
+        self.assertEqual(len(anim), 1)
+        m, b = anim[0]
+        self.assertEqual(m, '@media(min-width:1024px) and (prefers-reduced-motion:no-preference)', 'still under reduced motion')
+        name, secs = re.fullmatch(r'animation:([\w-]+) (\d+)s ease-in-out infinite alternate', b).groups()
+        self.assertGreaterEqual(int(secs), 60, 'very slow')
+        kf = re.search(r'@keyframes %s\{(.*?\})\}' % name, css_flat(self.html)).group(1)
+        moves = [float(x) for x in re.findall(r'translateX\((-?[\d.]+)%\)', kf)]
+        self.assertTrue(moves and set(re.findall(r'([\w-]+):', re.sub(r'\([^)]*\)', '', kf))) == {'transform'})
+        for t in moves:
+            self.assertLessEqual(left + t * width / 100, 0, 'left edge covered')
+            self.assertGreaterEqual(left + width + t * width / 100, 100, 'right edge covered')
+
+    def test_small(self):
+        self.assertLessEqual(len(self.svg.encode('utf-8')), 1024, 'a small inline SVG (test_css_hidden_without_js_and_on_reduced_motion)')
+        css = '\n'.join('%s{%s}' % (sel, b) for m, sel, b in self.waves)
+        self.assertLessEqual(len(gzip.compress((self.svg + css).encode('utf-8'), 9)), 1536, '≤ 1.5 KB gzip')
 
 
 if __name__ == '__main__':

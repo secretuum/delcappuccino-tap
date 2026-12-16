@@ -465,6 +465,21 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 .menu-modal{position:fixed;inset:0;z-index:120;display:none;background:var(--c-bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .menu-modal.open{display:block}
 .mm-sheet{min-height:100%;background:var(--c-bg)}
+/* компьютер (≥ 1024, owner 16.12, fixes-1612: «волны цветные, типа красный и кобальтовый»): вместо затемнения по бокам меню —
+   плоские волны палитры приложения, только токены: кобальт сверху, малина, лимон, кофе, кобальт, бирюза кухни, матча. Без теней,
+   размытия и градиентов. Слой под листом (z-index −1 в слое меню), клики проходят насквозь — щелчок сбоку закрывает меню, как
+   раньше (e.target === .menu-modal). Шире экрана на 6 % с каждой стороны: очень медленный дрейф ±4 % не открывает края;
+   при reduced-motion волны стоят. Телефон и планшет (< 1024) — без изменений */
+.mm-waves{display:none;position:fixed;top:0;left:-6%;z-index:-1;width:112%;height:100%;pointer-events:none;background:var(--c-accent)}
+.mm-waves>:nth-child(1){fill:var(--fl-special)}
+.mm-waves>:nth-child(2){fill:var(--c-highlight)}
+.mm-waves>:nth-child(3){fill:var(--fl-coffee)}
+.mm-waves>:nth-child(4){fill:var(--c-accent)}
+.mm-waves>:nth-child(5){fill:var(--fl-kitchen)}
+.mm-waves>:nth-child(6){fill:var(--fl-matcha)}
+@keyframes drift{from{transform:translateX(4%)}to{transform:translateX(-4%)}}
+@media(min-width:1024px){.mm-waves{display:block}}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){.mm-waves{animation:drift 90s ease-in-out infinite alternate}}
 .mm-fl-kitchen{--mf:var(--fl-kitchen);--mf-s:var(--fl-kitchen-soft);--mf-i:var(--fl-kitchen-ink)}
 .mm-fl-coffee{--mf:var(--fl-coffee);--mf-s:var(--fl-coffee-soft);--mf-i:var(--fl-coffee-ink)}
 .mm-fl-dessert{--mf:var(--fl-dessert);--mf-s:var(--fl-dessert-soft);--mf-i:var(--fl-dessert-ink)}
@@ -1198,6 +1213,8 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
 </div>
 
 <div class="menu-modal" id="menu-modal" role="dialog" aria-modal="true" aria-label="Меню">
+ <!-- компьютер (≥ 1024): по бокам открытого меню — плоские цветные волны палитры приложения (CSS .mm-waves) -->
+ <svg class="mm-waves" aria-hidden="true" focusable="false" viewBox="0 0 1600 900" preserveAspectRatio="none"><path d="M0 166C150 166 150 234 300 234S450 166 600 166 750 234 900 234 1050 166 1200 166 1350 234 1500 234 1650 166 1800 166V900H0Z"/><path d="M0 391C180 391 180 339 360 339S540 391 720 391 900 339 1080 339 1260 391 1440 391 1620 339 1800 339V900H0Z"/><path d="M0 448C135 448 135 492 270 492S405 448 540 448 675 492 810 492 945 448 1080 448 1215 492 1350 492 1485 448 1620 448V900H0Z"/><path d="M0 607C170 607 170 543 340 543S510 607 680 607 850 543 1020 543 1190 607 1360 607 1530 543 1700 543V900H0Z"/><path d="M0 672C150 672 150 728 300 728S450 672 600 672 750 728 900 728 1050 672 1200 672 1350 728 1500 728 1650 672 1800 672V900H0Z"/><path d="M0 839C190 839 190 791 380 791S570 839 760 839 950 791 1140 791 1330 839 1520 839 1710 791 1900 791V900H0Z"/></svg>
  <div class="mm-sheet">
   <div class="mm-head">
     <!-- шапка меню (owner 16.12: app style): «закрыть · меню · поиск», ниже «кофейни / bakery to go» и язык сегментами,
