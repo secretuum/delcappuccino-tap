@@ -1,7 +1,10 @@
 """/ugolok — «Уголок потребителя» (31.10.2026, решение владельца): ссылка «← На главную» вверху, в липкой шапке слева,
 рядом с переключателем ҚАЗ/РУС/ENG; подпись — та же строка back из словаря I18N страницы, что у кнопки внизу (она остаётся).
-Проверка без браузера: разбор разметки (заглушка DOM на html.parser), правила CSS и запас ширины шапки на 360–1024 px
-с завышенной шириной букв Montserrat (по метрикам шрифта: подпись ≈0.6 em на букву, ҚАЗ/РУС/ENG ≈0.76 em, берём 0.66 и 0.85).
+owner 16.12: app style — the top bar is an app screen header: a back circle 44 (the label back stays, visually hidden, for screen
+readers and the language switch), caption and title 22/28, languages as the segmented control of the home page; on a phone the
+languages go to a second row, full width. Logo in the bar — no more (it stays in the footer).
+Проверка без браузера: разбор разметки (заглушка DOM на html.parser), правила CSS и запас ширины шапки на 320–1024 px
+с завышенной шириной букв (подпись ≈0.6 em на букву, қаз/рус/eng ≈0.6 em, берём 0.66).
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import os, re, unittest
 from html.parser import HTMLParser
@@ -78,7 +81,12 @@ class TestUgolokTopBack(unittest.TestCase):
         self.assertEqual(kids[0].tag, 'a', 'первым в шапке — ссылка на главную')
         self.assertEqual(kids[0].cls(), ['tb-back'])
         self.assertEqual(kids[0].attrs.get('href'), '/')
-        self.assertEqual([k.cls()[0] for k in kids], ['tb-back', 'tb-brand', 'lang-switch'], 'ссылка · название · языки')
+        # owner 16.12: app style — back circle · caption and title · languages (no logo in the bar)
+        self.assertEqual([k.cls()[0] for k in kids], ['tb-back', 'tb-head', 'lang-switch'], 'ссылка · заголовок · языки')
+        self.assertIn('seg', kids[2].cls(), 'языки — сегменты главной (.seg)')
+        h1 = [n for n in kids[1].walk() if n.tag == 'h1']
+        self.assertEqual([n.attrs.get('data-i18n') for n in h1], ['title'], 'заголовок страницы — в шапке')
+        self.assertEqual(len(self.dom.find(lambda n: n.tag == 'h1')), 1)
 
     def test_label_from_i18n_back(self):
         a = self.bar.children[0]
@@ -113,31 +121,31 @@ class TestUgolokTopBack(unittest.TestCase):
 
     def test_css_no_wrap_no_overflow(self):
         css = self.css
-        rule = re.search(r'\n\.tb-back\{([^}]*)\}', css).group(1)
-        for prop in ('white-space:nowrap', 'min-width:0', 'display:inline-flex'):
-            self.assertIn(prop, rule)
-        self.assertRegex(css, r'\.tb-back span\{[^}]*text-overflow:ellipsis', 'запас: многоточие вместо прокрутки вбок')
+        rule = lambda sel: re.search(r'\n' + re.escape(sel) + r'\{([^}]*)\}', css).group(1)
+        for prop in ('width:44px', 'height:44px', 'flex:none', 'display:inline-flex'):
+            self.assertIn(prop, rule('.tb-back'), 'круг «назад» 44')
+        self.assertIn('vh', [c for n in self.bar.children[0].walk() for c in n.cls()], 'подпись back — скрыта, но читается')
+        self.assertIn('min-width:0', rule('.tb-head'))
+        self.assertIn('overflow-wrap:anywhere', rule('.tb-head h1'), 'длинное слово заголовка не раздвигает шапку')
+        self.assertIn('flex-wrap:wrap', rule('.topbar'))
         self.assertIn('.lang-switch{flex:none}', css)
         self.assertIn('overflow-x:hidden', re.search(r'\nbody\{([^}]*)\}', css).group(1))
-        self.assertRegex(css, r'@media\(max-width:560px\)\{\s*\.tb-brand\{display:none\}', 'на узком экране название убрано')
-        self.assertRegex(css, r'@media\(max-width:374px\)\{[^}]*\.topbar\{gap:8px;padding:7px 10px\}')
-        self.assertNotRegex(css, r'\.topbar\{[^}]*justify-content:flex-end', 'ссылка слева, языки справа — space-between')
+        self.assertRegex(css, r'@media\(max-width:720px\)\{[^@]*\.lang-switch\{display:flex;flex:1 1 100%\}',
+                         'телефон: языки — второй строкой во всю ширину')
+        self.assertNotIn('tb-brand', css, 'логотипа в шапке нет')
 
     def test_width_budget(self):
-        # ширина шапки с завышенными буквами: ссылка (самая длинная подпись) + языки + название (если видно) + зазоры
-        caps = lambda size: 3 * (0.85 * size + 0.03 * size)              # ҚАЗ / РУС / ENG, letter-spacing .03em
-        longest = max(len(t) for t in BACK.values())
-        # от 360 px (задание владельца); уже 360 — запас по настоящим метрикам ещё есть (+19 px на 320), дальше — многоточие
-        for vw in (360, 375, 390, 414, 561, 721, 1024):
-            compact, mid = vw <= 374, vw <= 720
-            pad, gap = (10, 8) if compact else ((14, 12) if mid else (16, 12))
-            btn_pad = 9 if compact else 12
-            switch = 12 + 3 * (2 * btn_pad + caps(12))
-            fs, pl, pr, ig = (12, 8, 10, 5) if compact else (13, 10, 13, 6)
-            back = pl + 16 + ig + longest * 0.66 * fs + pr
-            brand = 0 if vw <= 560 else 14 * ((0.8 + 0.16) * 13 if mid else (0.8 + 0.22) * 15)
-            used = 2 * pad + back + gap + switch + (gap + brand if brand else 0)
-            self.assertLessEqual(used, vw, '%d px: шапке нужно %.0f px — перенос или прокрутка вбок' % (vw, used))
+        # шапка с завышенными буквами: строка 1 — круг 44 + заголовок (переносится, не шире остатка); на телефоне строка 2 —
+        # языки во всю ширину; с 721 px всё в одну строку: круг + заголовок (сжимается) + языки
+        seg = lambda: 4 + 3 * (2 * 16 + 3 * 0.66 * 15) + 4          # .seg: поля 4, три кнопки: поля 16 + «қаз» 15 px
+        for vw in (320, 360, 375, 390, 414, 721, 1024):
+            pad = 16 if vw <= 720 else max(24, vw / 2 - 456)
+            inner = vw - 2 * pad
+            self.assertLessEqual(seg(), inner, '%d px: языки не помещаются' % vw)
+            if vw > 720:
+                self.assertGreaterEqual(inner - 44 - 12 - seg() - 12, 120, '%d px: заголовку остаётся мало места' % vw)
+            else:
+                self.assertGreaterEqual(inner - 44 - 12, 200, '%d px: заголовку рядом с кругом мало места' % vw)
 
 
 if __name__ == '__main__':
