@@ -1311,7 +1311,8 @@ console.log(JSON.stringify(out));
         docs; само видео — без autoplay и preload, играет только на экране (seo.VIDEO_JS в общем файле)"""
         for l, html in self.pages.items():
             zone = re.search(r'<div class="hero-zone">(.*?)<nav class="hero-nav"', html, re.S).group(1)
-            self.assertIn('<!-- видео: своё, клип приложения «латте печенье» (создано ИИ); tools/build_hero_video.py; docs/LICENSES-media.md -->', zone, l)
+            if l == 'ru':     # /kk/ /en/ — без комментария (свой клип, лицензия не нужна; /kk/ на пределе веса)
+                self.assertIn('<!-- видео: своё, клип приложения «латте печенье» (создано ИИ); tools/build_hero_video.py; docs/LICENSES-media.md -->', zone, l)
             vid = re.search(r'<video class="hero-video" ([^>]*)>\s*<source src="([^"]+)" type="video/webm">\s*<source src="([^"]+)" type="video/mp4">\s*</video>', zone)
             self.assertIsNotNone(vid, '%s: видео во весь первый экран, webm первым' % l)
             attrs, webm, mp4 = vid.groups()

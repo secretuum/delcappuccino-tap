@@ -829,7 +829,7 @@ CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-tran
                       r'halal|hero|hero-zone|hero-video|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
                       r'hits|hit-row|hit|icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|about|about-p|stats|f-grid|f-ic|'
                       r'locations|loc-p|near-tag|loc-grid|loc-card|lc-head|lc-hrs|loc-meta|loc-about|loc-amen|loc-links|faq|faq-list|faq-all|faq-a|faq-more|'
-                      r'f-in|f-lang|f-btns|f-legal|f-co|vt-in|vt-out|'
+                      r'f-in|f-lang|f-btns|f-legal|f-co|vt-in|vt-out|fio|'
                       r'glass|glass-dark|sticker|seg|seg-btn|card|ph|t-name|t-price|t-big))(?![\w-])')   # app pieces (owner 16.12: app style)
 CSS_KEYFRAMES = ('moped-in', 'fade-in', 'intro-out', 'drop', 'vt-in')     # анимации заставки, списка языков, смены страницы
 
@@ -969,11 +969,14 @@ INTRO_RE = re.compile(r"<script>\(function\(\)\{try\{if\(matchMedia\('\(prefers-
 
 
 def intro_js(html):
-    """скрипт заставки из <head> главной — тот же на /kk/ и /en/ (раз за сессию: общий ключ sessionStorage)"""
-    m = INTRO_RE.search(html.split('</head>')[0])
+    """скрипт заставки из <head> главной — тот же на /kk/ и /en/ (раз за сессию: общий ключ sessionStorage); за ним — FIO_JS"""
+    head = html.split('</head>')[0]
+    m = INTRO_RE.search(head)
     if not m:
         sys.exit('seo_jsonld: в <head> главной нет скрипта заставки (intro-on)')
-    return m.group(0) + '\n'
+    if FIO_JS not in head:
+        sys.exit('seo_jsonld: в <head> главной нет FIO_JS (класс fio для «меню» внизу) — см. FAB_JS')
+    return m.group(0) + '\n' + FIO_JS + '\n'
 
 
 def light(page):
@@ -1020,7 +1023,8 @@ def lang_page(html, lang):
     logo_d = img_tag(html, r'<img class="logo-d"[^>]*>', 'Del Cappuccino')
     intro = root_paths(re.search(r'<div class="intro" aria-hidden="true">.*?</div></div>', html).group(0))
     preload = '\n'.join(root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/[^>]*>', html))
-    video = root_paths(re.search(r'<!-- видео: [^\n]*-->\s*<video class="hero-video".*?</video>', html, re.S).group(0))   # с лицензией
+    # без комментария-источника (был нужен для лицензии Mixkit; с fixes-1612 клип свой — источник на главной и в docs/LICENSES-media.md)
+    video = root_paths(re.search(r'<!-- видео: [^\n]*-->\s*(<video class="hero-video".*?</video>)', html, re.S).group(1))
     halal_img = img_tag(html, r'<img class="halal"[^>]*>', P['halal_alt'])
     grill = tr_dict(html, lang)[GRILL]
     pin = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>'
@@ -1648,6 +1652,17 @@ VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll(
             "if(document.readyState==='complete')start();else addEventListener('load',start)})();</script>")
 
 
+# ── «меню» внизу справа на телефоне (owner 11.11: bottom right; owner 16.12, fixes-1612: on the first screen it covered the
+# intro text and the KMDB badge): with JS the button waits until the whole hero (photo, KMDB badge, actions) has left the
+# screen — one IntersectionObserver on .hero, no scroll handler; class on = shown. The hidden state needs class fio on <html>,
+# set in <head> by the end of the intro script (only when IntersectionObserver exists), so the button never flashes on load.
+# No JS or no IntersectionObserver — the button is always there, as before. Fade/slide in CSS; reduced-motion — at once.
+FIO_JS = "<script>'IntersectionObserver'in window&&document.documentElement.classList.add('fio')</script>"   # in <head>, after the intro
+FAB_JS = ("<script>(function(){var f=document.querySelector('.fab-menu'),h=document.querySelector('.hero');"
+          "if(!f||!('IntersectionObserver'in window))return;if(!h)return f.classList.add('on');"
+          "new IntersectionObserver(function(es){f.classList.toggle('on',!es[es.length-1].isIntersecting)}).observe(h)})();</script>")
+
+
 # ── Движение на главных (владелец 1.11: «чтобы карточки немного двигались, когда двигаешься по экрану») ──
 # Появление при прокрутке: карточки ниже первого экрана получают класс rv (снизу 20 px и прозрачность), при входе в экран
 # (IntersectionObserver, threshold .15, rootMargin снизу −10 %) — rv-in: 600 мс cubic-bezier(.2,.7,.2,1), лесенка по 75 мс
@@ -1845,9 +1860,9 @@ def script_body(s):
 def site_js():
     """(путь, текст) общего кода /, /kk/, /en/ — те же скрипты, что раньше стояли в страницах встроенными"""
     ga = re.search(r'\(function\(\)\{\n.*\n\}\)\(\);', GA_LOADER % GA_ID, re.S).group(0)
-    return js_asset('site', '/* Общий код /, /kk/, /en/: появление при прокрутке и параллакс, видео hero и акции, загрузка gtag.js после load. '
-                            'Собран tools/seo_jsonld.py, руками не править */\n'
-                    + '\n'.join([script_body(MOTION_JS), script_body(VIDEO_JS), ga]) + '\n')
+    return js_asset('site', '/* Общий код /, /kk/, /en/: появление при прокрутке и параллакс, видео hero и акции, «меню» после hero, '
+                            'загрузка gtag.js после load. Собран tools/seo_jsonld.py, руками не править */\n'
+                    + '\n'.join([script_body(MOTION_JS), script_body(VIDEO_JS), script_body(FAB_JS), ga]) + '\n')
 
 
 def site_tag():

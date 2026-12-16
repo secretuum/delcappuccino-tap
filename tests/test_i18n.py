@@ -122,11 +122,13 @@ class TestVersions(unittest.TestCase):
             # 11.11 (запас веса): движение, загрузчики видео подписки и курицы и загрузка gtag.js — один общий файл с главной
             # assets/site.<хэш>.js (defer); встроенными остались ранние скрипты <head> и JSON-LD
             # owner 16.12: app style — подписки нет; один загрузчик видео (seo.VIDEO_JS: hero и акция) — в том же общем файле
-            self.assertEqual(len(re.findall(r'<script\b', page)), 7, 'аналитика, переход, язык, заставка, JSON-LD, near, общий код')
+            # owner 16.12 (fixes-1612): + seo.FIO_JS in <head> — class fio, «меню» below waits until the hero is gone; without JS
+            # the button shows as before (tests/test_redesign_home.py, TestFabAfterHero)
+            self.assertEqual(len(re.findall(r'<script\b', page)), 8, 'аналитика, переход, язык, заставка, fio, JSON-LD, near, общий код')
             self.assertEqual(re.findall(r'<script\b[^>]*\bsrc=[^>]*>', page),
                              [t.replace('</script>', '') for t in (seo.near_tag(self.main), seo.site_tag())], 'внешние — near и общий код')
             self.assertTrue(all('gtag' in s or '"@context"' in s or "classList.add('intro-on')" in s or s == seo.VT_JS or s == seo.LANG_JS
-                                for s in scripts))
+                                or s == seo.script_body(seo.FIO_JS) for s in scripts))
             site = seo.site_js()[1]
             for js in (seo.MOTION_JS, seo.VIDEO_JS):
                 self.assertNotIn(js, page)
