@@ -382,12 +382,14 @@ class TestLegalStyle(unittest.TestCase):
         self.assertLessEqual(16 + home + 8 + segs + 16, 320, 'legal header does not fit 320 px')
 
     def test_legal_html_untouched(self):
-        # the documents come from kofe-app byte for byte: no file of legal/ but style.css differs from the integration base
+        # the documents come from kofe-app byte for byte: the redesign (master 2d2be3d → redesign tip 8424221, merged as #102)
+        # changed no file of legal/ but style.css. Pinned to that range: new editions from kofe-app (16.12: support hours)
+        # arrive later as byte copies with a sha256 check (memory legal-pages) and must not trip this guard.
         import subprocess
-        base = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/redesign'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-        if not base:
-            self.skipTest('no origin/redesign — nothing to compare with')
-        out = subprocess.run(['git', 'diff', '--name-only', base, '--', 'legal/'], cwd=ROOT, capture_output=True, text=True).stdout.split()
+        have = lambda sha: subprocess.run(['git', 'cat-file', '-e', sha + '^{commit}'], cwd=ROOT, capture_output=True).returncode == 0
+        if not (have('2d2be3d') and have('8424221')):
+            self.skipTest('redesign commits not in this clone — nothing to compare with')
+        out = subprocess.run(['git', 'diff', '--name-only', '2d2be3d', '8424221', '--', 'legal/'], cwd=ROOT, capture_output=True, text=True).stdout.split()
         self.assertLessEqual(set(out), {'legal/style.css'}, 'legal/*.html are kofe-app files — only style.css is ours')
 
 
