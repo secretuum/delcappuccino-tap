@@ -1,30 +1,16 @@
-/* Код главной. Собран tools/seo_jsonld.py из tools/home.js, руками не править */
-/* Код главной (tap.delcappuccino.kz/): окно выбора филиала, меню-оверлей (вкладки, разделы, поиск, языки), карточка блюда,
-   «Курица гриль», глубокие ссылки /#menu…, видео плитки «Курицы гриль».
-   Данные — BRANCHES, MENU_*, TOGO_*, MK, LEGEND, MENU_UI, MENU_TR — остаются в index.html, во встроенном <script> прямо перед
-   тегом этого файла: их правят там (точки, меню из Excel), их же читают tools/seo_jsonld.py и menu/*.py.
-   Исходник общего файла assets/home.<хэш>.js (вынесен 11.11.2026: запас веса главной без подъёма пределов
-   tests/test_redesign.py → test_weight). Собирает tools/seo_jsonld.py: копия байт в байт с заголовком, имя — по хэшу
-   содержимого; в index.html — <script src="/assets/home.<хэш>.js" defer>. sw.js держит файл в кэше навсегда и кладёт его в
-   оболочку при установке (tools/sw_version.py вписывает имя в PRECACHE) — меню офлайн работает, как раньше.
-   Собранный файл руками не править: правка здесь → python3 tools/seo_jsonld.py → python3 tools/sw_version.py.
-   defer: файл выполняется после разбора страницы, до DOMContentLoaded — вся разметка уже есть. До этого кнопки с onclick
-   (goHome, openModal, openMenu, openGrill) — заглушки из index.html (перед <header>): вызов ждёт в window.dcQ, в конце
-   файла повторяется последний — и поверх меню, открытого по #menu в адресе (клик важнее метки); не повторяется только
-   уже исполненное: openMenu при открытом меню, openModal при открытом окне. */
+/* Код главной. Собран tools/seo_jsonld.py из tools/home.js (без комментариев целыми строками), руками не править */
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function goHome(){try{closeMenu()}catch(e){}try{closeModal()}catch(e){}window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})}
 
 function waLink(phone,text){return `https://wa.me/${phone.replace(/\D/g,'')}?text=${encodeURIComponent(text)}`}
 function branchWa(b){return waLink(b.phone,(b.wa||'Здравствуйте! Хочу забронировать столик в Del Cappuccino, ')+b.addr)}
 
-/* уход: .closing до animationend или таймера; stay() — отмена */
 function gone(el,done){if(!el)return;if(RM.matches){el.classList.remove('closing');done&&done();return}el._done=done;if(el._c)return;
   el._c=1;el.classList.add('closing');const fin=()=>{if(!el._c)return;el._c=0;clearTimeout(el._t);el.removeEventListener('animationend',el._ae);el.classList.remove('closing');const d=el._done;el._done=null;d&&d()};
   el._ae=e=>{if(/^(out|sink|down)$/.test(e.animationName))fin()};el.addEventListener('animationend',el._ae);el._t=setTimeout(fin,260)}
 function enter(el){el.classList.add('pre','anim');const go=()=>{el.classList.remove('pre');el.classList.add('in');setTimeout(()=>el.classList.remove('anim'),320)};
   RM.matches?go():requestAnimationFrame(()=>requestAnimationFrame(go))}
-function bg(off){const o=id=>document.getElementById(id).classList.contains('open');if(!off&&(o('menu-modal')||o('modal')))return;document.body.classList.toggle('ovl',off);document.querySelectorAll('.grill-video,.sub-video').forEach(v=>{if(off){if(!v.paused){v._w=1;v.pause()}}else if(v._w){v._w=0;v.play().catch(()=>{})}})}
+function bg(off){const o=id=>document.getElementById(id).classList.contains('open');if(!off&&(o('menu-modal')||o('modal')))return;document.body.classList.toggle('ovl',off);document.querySelectorAll('.hero-video,.grill-video').forEach(v=>{if(off){if(!v.paused){v._w=1;v.pause()}}else if(v._w){v._w=0;v.play().catch(()=>{})}})}
 function stay(el){if(!el||!el._c)return;el._c=0;clearTimeout(el._t);el.removeEventListener('animationend',el._ae);el.classList.remove('closing');el._done=null}
 function openModal(intent){
   intent=intent||'route';
@@ -45,27 +31,20 @@ function openModal(intent){
       draw(ordered,true);
     },4000);
   } else { status.textContent='Выберите филиал вручную. '+hint; draw(BRANCHES,false); }
+  list.onclick=e=>{const p=e.target.closest('.br-pick');if(p)list.querySelectorAll('.branch-row').forEach(r=>{const on=r===p.parentNode;r.classList.toggle('on',on);r.firstElementChild.setAttribute('aria-expanded',on)})};
   function draw(arr,showDist){
-    /* как карточки точек (владелец 31.10): название без номера, часы — кроме 24/7, круглые значки из спрайта #i-… */
     const ic=id=>`<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${id}"/></svg>`;
-    list.innerHTML = arr.map(b=>`
-      <div class="branch-row">
-        <div class="br-top">
-          <div class="bn"><small>${b.n.replace(/^\d+\s*·\s*/,'')}</small><b>${b.addr}</b>${b.hours!=='24/7'?`<span class="hrs">${b.hours}${b.note?` · ${b.note}`:''}</span>`:''}</div>
-          ${showDist&&b.d!==undefined?`<span class="dist ym-hide-content">${N.km(b.d)}</span>`:''}
-        </div>
-        <div class="br-acts">
-          <a class="ib route" href="${b.route}" target="_blank" rel="noopener" onclick="track('modal_route',{branch:'${b.n}'})" aria-label="Маршрут" title="Маршрут">${ic('pin')}</a>
-          <a class="ib" href="tel:${b.phone}" onclick="track('modal_call',{branch:'${b.n}'})" aria-label="Позвонить" title="Позвонить">${ic('phone')}</a>
-          <a class="ib wa" href="${branchWa(b)}" target="_blank" rel="noopener" onclick="track('modal_wa',{branch:'${b.n}',intent:'${intent}'})" aria-label="WhatsApp" title="WhatsApp">${ic('wa')}</a>
-          ${b.menu?`<button class="pill" type="button" onclick="track('modal_menu',{branch:'${b.n}'});closeModal();openMenu('${b.menu}')">Меню</button>`:''}
-        </div>
+    const route=(b,c)=>`<a class="btn small${c}" href="${b.route}" target="_blank" rel="noopener" onclick="track('modal_route',{branch:'${b.n}'})">${ic('pin')}Маршрут</a>`,
+      wa=(b,c)=>`<a class="btn small${c} wa" href="${branchWa(b)}" target="_blank" rel="noopener" onclick="track('modal_wa',{branch:'${b.n}',intent:'${intent}'})">${ic('wa')}WhatsApp</a>`;
+    list.innerHTML = arr.map((b,i)=>`
+      <div class="branch-row${i?'':' on'}">
+        <button class="br-pick" type="button" aria-expanded="${!i}"><span class="bn">${showDist&&!i?'<i>ближайшая</i>':''}<b>${b.n.replace(/^\d+\s*·\s*/,'')}</b><small>${b.addr} · ${b.hours}</small></span>${showDist&&b.d!==undefined?`<span class="dist ym-hide-content">${N.km(b.d)}</span>`:''}<span class="br-dot" aria-hidden="true"></span></button>
+        <div class="br-acts">${intent==='route'?route(b,'')+wa(b,' secondary'):wa(b,'')}<a class="btn small secondary" href="tel:${b.phone}" onclick="track('modal_call',{branch:'${b.n}'})">${ic('phone')}Позвонить</a>${intent==='route'?'':route(b,' secondary')}${b.menu?`<button class="btn small secondary" type="button" onclick="track('modal_menu',{branch:'${b.n}'});closeModal();openMenu('${b.menu}')">Меню</button>`:''}</div>
       </div>`).join('');
   }
 }
 let modalOpener=null;
 function closeModal(){const m=document.getElementById('modal');if(!m.classList.contains('open'))return;m.classList.remove('open','in');gone(m,()=>bg(0));if(modalOpener&&modalOpener.focus)modalOpener.focus();modalOpener=null}
-/* Tab — по кругу внутри окна */
 function trapTab(e,box){if(e.key!=='Tab')return;const f=[...box.querySelectorAll('a[href],button,input,summary,[tabindex="0"]')].filter(x=>x.offsetParent&&x.tabIndex>=0),n=f.length-1,i=f.indexOf(document.activeElement);if(n>=0&&(e.shiftKey?i<=0:i<0||i===n)){e.preventDefault();f[e.shiftKey?n:0].focus()}}
 document.getElementById('modal').addEventListener('keydown',e=>trapTab(e,document.querySelector('#modal .sheet')));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeModal()}});
@@ -73,7 +52,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeMo
 const MENU_LANGS = ['kk','ru','en'];
 let menuLang = dcLang||'ru';
 
-/* units in volumes/weights without the dictionary: «350 гр», «300 мл / 1 л» */
 function trUnits(s){
   if(menuLang==='en') return s.replace(/мл/g,'ml').replace(/(\d) гр/g,'$1 g').replace(/(\d) л(?![а-яё])/g,'$1 L').replace(/\b1 шт/g,'1 pc').replace(/(\d) шт/g,'$1 pcs');
   if(menuLang==='kk') return s.replace(/(\d) гр/g,'$1 г').replace(/(\d) шт/g,'$1 дана');
@@ -105,12 +83,9 @@ function switchMenuLang(lang){
 let menuMode='cafe';
 let menuTab='kitchen';
 function curTabs(){return MENU_MODES[menuMode].tabs}
-/* tab flavour (owner 16.12): bar — coffee, frozen — base */
 const fl=t=>' mm-fl-'+({kitchen:'kitchen',bar:'coffee',dessert:'dessert'}[t]||'base');
 let menuCat=0;   /* active section of the current tab (highlight, scroll-spy) */
 
-/* dish cards: menu/cards.json, key — the Russian name as in n:; a name in several sections — «Name @ Section»,
-   so try with the section first, then without; null — not loaded yet */
 let CARDS=null;
 function escA(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function cardKey(name, sec){
@@ -126,26 +101,21 @@ function nameHTML(it, sec){
 function fmtP(p){return String(p).split('/').map(x=>(+String(x).trim()).toLocaleString('ru-RU')).join(' / ')}
 
 function secHTML(s, tab, i){
-  /* no section title when it equals the tab title («Полуфабрикаты»); compare Russian keys so every language hides the same */
-  /* owner 16.12: photo items — tiles (a hit — a big card first), the rest — rows */
   const dupT = s.t === MENU_UI.ru['tab_'+tab] && s.badge==null && s.p==null,
     pic=it=>{ const k=cardKey(it.n, s.t); return k&&CARDS[k].img; }, ph=s.items.filter(pic), rows=s.items.filter(it=>!pic(it)),
     hit=ph.find(it=>(it.m||[]).includes('hit'));
   return `<section class="mm-sec${dupT?' mm-sec-notitle':''}" id="mm-sec-${tab}-${i}" data-i="${i}">${dupT?'':`<h4>${T(s.t)}${s.badge?` <span class="mm-badge">${T(s.badge)}</span>`:''}${s.p!=null?`<span class="mm-secp">${fmtP(s.p)}&nbsp;₸</span>`:''}</h4>`}${s.note?`<p class="mm-note">${T(s.note)}</p>`:''}${ph.length?`<div class="mm-grid">${hit?tileHTML(hit, s, 1):''}${ph.filter(it=>it!==hit).map(it=>tileHTML(it, s)).join('')}</div>`:''}${rows.length?`<div class="mm-rows">${rows.map(it=>itemHTML(it, s.t)).join('')}</div>`:''}</section>`;
 }
-/* photo tile; big — the section hit */
 function tileHTML(it, s, big){
   const c=CARDS[cardKey(it.n, s.t)], ui=MENU_UI[menuLang], m=it.m||[], v=it.vol||sizes(it, s)&&s.note,
     st=m.filter(k=>k=='hit'||k=='new').map(k=>`<span class="sticker">${ui[k]}</span>`).join('');
   return `<div class="${big?'mm-hit':'mm-pc'}" data-n="${escA(it.n)}" data-sec="${escA(s.t)}"><div class="ph"><img src="${escA(c.img480||c.img)}"${c.img480?` srcset="${escA(cardSrcset(c))}" sizes="(max-width:680px) ${big?100:50}vw, ${big?540:260}px"`:''} alt="" loading="lazy" decoding="async">${st?`<span class="mm-st">${st}</span>`:''}</div>` +
     `<div class="mm-tx"><span class="nm ${big?'t-big':'t-name'}">${m.filter(k=>k!='hit'&&k!='new').map(k=>MK[k]).join('')} ${nameHTML(it, s.t)}${onlyBtn(it)}</span>${v?`<span class="vol">${T(v).split('/').map(x=>x.trim()).join(' · ')}</span>`:''}${it.p!=null?`<b class="pr t-price">${prHTML(it, 1)}</b>`:''}</div></div>`;
 }
-/* price with ₸ (sale: old struck); from — «от» the first tier */
 function prHTML(it, from){
   const t=String(it.p).split('/'), p=fmtP(from?t[0]:it.p)+'&nbsp;₸';
   return it.old?`<span class="old">${fmtP(it.old)}</span> <span class="sale">${fmtP(it.p)}</span>&nbsp;₸`:from&&t[1]?MENU_UI[menuLang].from.replace('%', p):p;
 }
-/* price tiers: labels from the volume or the section note («чашка 330 мл / чайник 1 л»); k — ru «number+unit» to match card w */
 function sizes(it, s){
   const ps=String(it.p).split('/'), src=it.vol||s.note,
     lab=v=>{ const a=String(v||'').split('/').map(x=>x.trim()), u=a[a.length-1].replace(/^[\d.,]+/,''); return a.length==ps.length&&a.map(x=>/^[\d.,]+$/.test(x)?x+u:x); };
@@ -154,14 +124,11 @@ function sizes(it, s){
   return ps.map((p,i)=>({p, l:tr?tr[i]:fmtP(p)+'&nbsp;₸', k:ru&&qty(ru[i])}));
 }
 const qty=x=>(String(x).match(/\d+(?:[.,]\d+)?\s*(?:мл|л|г)/)||[''])[0].replace(/\s/g,'');
-/* item row «name … price» (owner 1.11; 16.12 — only items without a photo): marks, name (has a card — a tap on the row
-   opens it), «!», small volume; price on the right */
 function itemHTML(it, sec, secLabel){
   const key=cardKey(it.n, sec);
   return `<div class="mm-it${key?' has-card':''}"${key?` data-n="${escA(it.n)}" data-sec="${escA(sec||'')}"`:''}><span class="nm">${(it.m||[]).map(k=>MK[k]).join('')} ${nameHTML(it, sec)}${onlyBtn(it)}${it.vol?` <span class="vol">${T(it.vol)}</span>`:''}${it.note?`<span class="itnote">${T(it.note)}</span>`:''}${secLabel?`<span class="mm-it-sec">${secLabel}</span>`:''}</span><span class="sp"></span>${it.p!=null?`<span class="pr">${prHTML(it)}</span>`:''}</div>`;
 }
 
-/* the whole menu of the mode as one feed: notice → legend → parts by tab (columns inside) */
 function legendLine(){
   const L=MENU_MODES[menuMode].legend, seen=new Set(), out=[];
   Object.keys(curTabs()).forEach(t=>(L[t]||[]).forEach(l=>{ if(!seen.has(l)){ seen.add(l); out.push(l); } }));
@@ -175,7 +142,6 @@ function renderFeed(){
     `<div class="mm-intro">${noticeHTML()}</div>` + legendLine() +
     Object.keys(tabs).map(t=>`<section class="mm-part${fl(t)}" id="mm-part-${t}" data-tab="${t}"><h3 class="mm-part-h">${ui['tab_'+t]}</h3><div class="mm-cols">${tabs[t].map((s,i)=>secHTML(s,t,i)).join('')}</div></section>`).join('');
   if(window.revealMenu) revealMenu();   /* sections fade in on menu scroll (motion script) */
-  /* tiles change heights: keep the current section */
   if(m.scrollTop>0) scrollToMenuEl(document.getElementById(`mm-sec-${menuTab}-${menuCat}`), false);
 }
 
@@ -203,9 +169,6 @@ function renderTabs(){
     `<button class="mm-tab${fl(t)}${t===menuTab?' on':''}" type="button" onclick="switchMenuTab('${t}')">${ui['tab_'+t]}</button>`).join('');
 }
 
-/* ── Menu search (owner 1.11; 16.12 — the lens is in the head): a field instead of the tabs. Searches every tab of the current
-   mode by the name in the current language and in Russian, case- and ё/е-insensitive. Results — the same rows with the
-   section label; Esc or × — back to the tabs. Analytics gets only the query length. ── */
 let menuQ=null, searchTimer=0;
 const normQ=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 function openSearch(){
@@ -246,7 +209,6 @@ function menuSearch(q){
   if(normQ(q)) searchTimer=setTimeout(()=>track('menu_search',{len:normQ(q).length, found:searchHits(q).length}), 800);
 }
 
-/* highlight tab and section; a new tab puts its sections into the strip */
 function setActive(tab, cat){
   if(tab!==menuTab){ menuTab=tab; menuCat=cat; renderTabs(); renderCats(); return; }
   if(cat===menuCat) return;
@@ -255,7 +217,6 @@ function setActive(tab, cat){
   centerCat(true);
 }
 
-/* scroll to a place below the sticky head (on phones its top slides away while scrolling down) */
 let spyLock=false, spyTimer=0;
 function lockSpy(){ spyLock=true; clearTimeout(spyTimer); spyTimer=setTimeout(()=>{ spyLock=false; }, 900); }
 function scrollToMenuEl(el, smooth){
@@ -298,7 +259,6 @@ function goMenuCat(i, now){
   track('menu_cat',{mode:menuMode, tab:menuTab, cat:curTabs()[menuTab][i].t});
 }
 
-/* a new mode feed — from the start */
 function renderMenuStart(){
   menuTab=Object.keys(curTabs())[0]; menuCat=0;
   renderFeed(); renderTabs(); renderCats();
@@ -312,7 +272,6 @@ function setMenuMode(mode){
 }
 function switchMenuMode(mode){ setMenuMode(mode); renderMenuStart(); track('menu_mode',{mode:menuMode}); }
 
-/* openMenu() — the cafés menu; openMenu('togo') — point 05 Bakery to go */
 let menuOpener=null;
 function openMenu(mode){
   const m=document.getElementById('menu-modal');
@@ -329,7 +288,6 @@ function openMenu(mode){
   document.getElementById('mm-x').focus({preventScroll:true});
   track('menu_open',{mode:menuMode});
 }
-/* a menu closed not in РУС — to the home page of its language */
 function closeMenu(){
   const m=document.getElementById('menu-modal'), was=m.classList.contains('open');
   if(was&&menuLang!='ru'){ location.replace('/'+menuLang+'/'); return; }
@@ -341,9 +299,6 @@ function closeMenu(){
   if(was&&menuOpener&&menuOpener.focus) menuOpener.focus();
   menuOpener=null;
 }
-/* Deep links (hasMenu in JSON-LD): /#menu — cafés, /#menu-togo — point 05 Bakery to go */
-/* -kk / -en at the end (/#menu-kk, /#menu-togo-en) — the menu in that language, like its own language button (links from /kk/, /en/);
-   /#menu-grill(-kk|-en) — cafés at «Блюда на гриле» (the «Курица гриль» tile on /kk/ and /en/) */
 const MENU_HASH=/^#menu(-togo|-grill)?(?:-(kk|ru|en))?$/;
 function menuFromHash(){
   const m=MENU_HASH.exec(location.hash);
@@ -353,14 +308,11 @@ function menuFromHash(){
   openMenu(m[1]?'togo':undefined);
 }
 
-/* one line above the menu: allergy always, service fee only in modes with fee:true. No «Меню Жандосова / Меню кофеен»
-   buttons and no addresses (owner 31.10): the mode is switched in the head, addresses are on the home page */
 function noticeHTML(){
   const ui=MENU_UI[menuLang];
   return `<p class="mm-notice">${ui.allergy.replace(/\s*<br>\s*/g,' ')}${MENU_MODES[menuMode].fee?` · ${ui.fee}`:''}</p>`;
 }
 
-/* ── «not in every café»: «!» at an item with only:['03','01'] (point numbers from BRANCHES) ── */
 const mmMobile = window.matchMedia('(max-width:680px)');
 const mmHover = window.matchMedia('(hover:hover)');
 function branchLabel(id){
@@ -394,8 +346,6 @@ function hidePop(){
   return true;
 }
 
-/* ── Dish card: photo / description / composition / KBJU from menu/cards.json. Loaded once, on the first menu open
-   (else we cannot know which names are clickable), cached in CARDS; no entry — a plain name, never an empty card. ── */
 const CARDS_URL='menu/cards.json';
 let cardsReq=null, cardName=null, cardOpener=null, cardSize=0;
 function loadCards(){
@@ -409,10 +359,7 @@ function loadCards(){
   return cardsReq;
 }
 function cardLang(o){ return o ? (o[menuLang] || o.ru || '') : ''; }
-/* ── card photo prefetch: on idle — the visible ones and the next ~10, on a touch of a name — at once ── */
 const prefetched = new Set();
-/* card photo: 480 and full (w — its real width: Kaspi ones are 768); sizes: phone — full width, desktop — cover on a column
-   up to 640 px high, i.e. a square up to 640 px (the full one, not 480) */
 const CARD_SIZES='(max-width:680px) 100vw, 640px';
 function cardSrcset(c){ return c.img480 ? `${c.img480} 480w, ${c.img} ${c.ar?c.ar[0]:960}w` : ''; }
 function prefetchCard(key){
@@ -443,7 +390,6 @@ function cardW(w){
   if(menuLang==='kk') return w.replace(/(\d)\s*гр(?![а-яё])/g,'$1 г');
   return w;
 }
-/* the menu item of a card: «Name @ Section» — in that section; the current mode first, then the others */
 function findItem(key){
   const [name, sec]=key.split(' @ ');
   const modes=[menuMode].concat(Object.keys(MENU_MODES).filter(m=>m!==menuMode));
@@ -453,7 +399,6 @@ function findItem(key){
   }
   return null;
 }
-/* Dish card (owner 16.12: app style) — layout and rules: the .mm-card CSS comment in index.html */
 function markChip(k){
   const s=(MK[k]||'').replace(/<[^>]+>/g,''), l=Object.values(LEGEND).flat().find(x=>x.startsWith(s+' — '));
   return l ? `<span class="mm-chip${k==='new'?' new':''}">${k==='new'?'':s+' '}${escA(T(l).split(' — ')[1])}</span>` : '';
@@ -468,7 +413,6 @@ function buyP(f, z){
   const p=z?z[cardSize].p:f.it.p!=null?f.it.p:f.s.p;
   return p==null?'':`${!z&&f.it.old?`<s>${fmtP(f.it.old)}</s> `:''}<b>${fmtP(p)}&nbsp;₸</b>`;
 }
-/* order in the app: owner 16.12: inactive until the iPhone app; to turn on: ORDER_ON=1 */
 const ORDER_ON=0, ORDER_APP='https://delcappuccino.kz/';
 function cardHTML(key){
   const c=CARDS[key], name=key.split(' @ ')[0], ui=MENU_UI[menuLang], d=cardLang(c.d), ing=cardLang(c.ing),
@@ -492,7 +436,6 @@ function pickSize(i){
   document.getElementById('mm-card-k').innerHTML=kbjuHTML(CARDS[cardName], z);
   document.getElementById('mm-card-pr').innerHTML=buyP(f, z);
 }
-/* redraw the card (also on a language change): class .pic — the layout with a photo */
 function fillCard(key){
   const box=document.getElementById('mm-card-box');
   box.innerHTML=cardHTML(key); box.classList.toggle('pic', !!CARDS[key].img);
@@ -521,14 +464,12 @@ function closeCard(){
   cardOpener=null;
   return true;
 }
-/* language change with an open card — redraw it */
 function refreshCard(){
   if(!cardName) return;
   if(CARDS && CARDS[cardName]) fillCard(cardName);
   else closeCard();
 }
 
-/* language on phones: only the current button shows, a tap opens the list */
 function syncLangAria(){
   document.querySelectorAll('.mm-lang .seg-btn').forEach(b=>{
     if(mmMobile.matches && b.classList.contains('on')) b.setAttribute('aria-expanded', document.querySelector('.mm-lang').classList.contains('open'));
@@ -548,7 +489,6 @@ function menuLangClick(lang){
   syncLangAria();
 }
 
-/* height of the head top row — on phones it slides away on scroll down, the sections strip stays */
 function setTopH(){
   const m=document.getElementById('menu-modal');
   m.style.setProperty('--mm-top-h', m.querySelector('.mm-top').offsetHeight+'px');
@@ -570,7 +510,6 @@ function setTopH(){
     const b=e.target.closest('.mm-only');
     if(b && mmHover.matches && !popPinned && !b.contains(e.relatedTarget)) hidePop();
   });
-  /* touch/press on a name — request the card photo before the click */
   const touchPrefetch = e=>{ const nb=e.target.closest('[data-n]'); if(nb) prefetchCard(cardKey(nb.dataset.n, nb.dataset.sec)); };
   cols.addEventListener('pointerdown', touchPrefetch, {passive:true});
   cols.addEventListener('touchstart', touchPrefetch, {passive:true});
@@ -579,7 +518,6 @@ function setTopH(){
     const nb=e.target.closest('.nm-t.has-card'); if(!nb) return;
     e.preventDefault(); openCard(nb.dataset.n, nb, nb.dataset.sec);
   });
-  /* dish card: ×, backdrop; Tab does not leave the card (or the menu) */
   const card=document.getElementById('mm-card'), cardBox=document.getElementById('mm-card-box');
   card.addEventListener('click', e=>{ if(e.target.closest('.mm-card-x, .mm-card-bg')) closeCard(); const b=e.target.closest('[data-size]'); if(b) pickSize(+b.dataset.size); });
   modal.addEventListener('keydown', e=>trapTab(e, cardName?cardBox:modal));
@@ -588,7 +526,6 @@ function setTopH(){
     if(!e.target.closest('.mm-only, #mm-pop')) hidePop();
     if(!e.target.closest('.mm-lang')) closeLangMenu();
   });
-  /* Esc closes the card / popup / language list first, not the whole menu */
   window.addEventListener('keydown', e=>{
     if(e.key!=='Escape' || !modal.classList.contains('open')) return;
     if(closeCard()){ e.stopPropagation(); return; }
@@ -617,10 +554,8 @@ function setTopH(){
   });
 })();
 
-/* Акция «Курица гриль»: открыть меню на разделе «Блюда на гриле» (функции меню — зона menu-i18n, здесь только вызовы) */
 function openGrill(){ track('cta_grill'); showGrill(); }
-/* раздел — по индексу в данных: и в меню ҚАЗ / ENG. Меню уже открыто (по #menu в адресе, а «Курицу гриль» нажали, пока грузился
-   этот файл) — лента кофеен с начала и к грилю, без повторного входа и второго menu_open */
+function openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }
 function showGrill(){
   if(document.getElementById('menu-modal').classList.contains('open')){ applyMenuLang(); setMenuMode('cafe'); renderMenuStart(); setTopH(); syncLangAria(); }
   else openMenu();
@@ -628,20 +563,6 @@ function showGrill(){
   if(i>=0)requestAnimationFrame(function(){goMenuCat(i,true)});
 }
 menuFromHash(); addEventListener('hashchange',menuFromHash);
-/* Видео акции: без autoplay/preload — play() только когда блок виден (IntersectionObserver), пауза вне экрана; reduced-motion — только постер */
-(function(){
-  var v=document.querySelector('.grill-video'); if(!v)return;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  v.muted=true;
-  function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}
-  if(!('IntersectionObserver'in window)){play();return}
-  new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?play():v.pause()})},{threshold:.25}).observe(v);
-})();
-
-/* Ранний клик: пока файл грузился, заглушки из index.html складывали вызовы в window.dcQ — повторить последний. Клик —
-   последнее намерение человека, он важнее метки #menu в адресе (меню по ней уже открыл menuFromHash выше): не повторяем
-   только уже исполненное — openMenu при открытом меню, openModal при открытом окне. goHome закроет меню, openGrill перейдёт
-   к грилю (showGrill), окно филиалов — после закрытия меню (иначе оно оказалось бы под меню) */
 (function(){
   const q=window.dcQ||[], c=q[q.length-1], open=id=>document.getElementById(id).classList.contains('open');
   window.dcQ=null;

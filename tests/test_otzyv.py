@@ -19,7 +19,8 @@ import feedback_page as fb  # noqa: E402
 
 PAGE = os.path.relpath(fb.FILE, ROOT)                # otzyv/index.html
 NEW_PHONE = '+77478839057'                           # мобильный номер новой точки Sputnik Mall (владелец 11.11.2026)
-FOOTER = {'index.html': ('', 'Для жалоб и предложений'), 'kk/index.html': ('#kk', 'Шағымдар мен ұсыныстар'),
+# owner 16.12: app style — подпись на главной как в одобренном макете (было «Для жалоб и предложений»)
+FOOTER = {'index.html': ('', 'Жалобы и предложения'), 'kk/index.html': ('#kk', 'Шағымдар мен ұсыныстар'),
           'en/index.html': ('#en', 'Complaints &amp; suggestions')}
 EVENT_ID = r'^(?:\d\d|sputnik)$'
 
@@ -271,16 +272,17 @@ class TestButtons(Base):
         for p, (hash_, label) in FOOTER.items():
             html = read(p)
             foot = re.search(r'<footer\b.*?</footer>', html, re.S).group(0)
-            want = ('<div class="f-otzyv"><a class="btn secondary" href="%s%s" onclick="track(\'feedback_open\')">%s</a></div>\n'
+            # owner 16.12: app style — первая из двух белых кнопок подвала, вторая — «Уголок потребителя»
+            want = ('<div class="f-btns"><a class="btn secondary" href="%s%s" onclick="track(\'feedback_open\')">%s</a><a class="btn secondary f-ugolok" '
                     % (fb.PATH, hash_, label))
-            # следующая строка — ряд ссылок; отступ не важен (на /kk/ и /en/ отступов в <body> нет — seo.light)
-            self.assertRegex(foot, re.escape(want) + r' *<div class="f-row">', '%s: кнопка над рядом ссылок с «Уголком потребителя»' % p)
+            self.assertIn(want, foot, '%s: кнопка рядом с «Уголком потребителя»' % p)
             self.assertEqual(html.count('href="%s' % fb.PATH), 1, '%s: ссылка на %s — одна' % (p, fb.PATH))
             self.assertEqual(html.count("track('feedback_open')"), 1, p)
             css = css_of(html)
-            place = [b for pre, b in rules(css) if pre == '.f-otzyv']
-            self.assertEqual(place, ['text-align:center;margin-bottom:var(--s-16)'], '%s: правило места кнопки (по центру, над рядом)' % p)
-            self.assertEqual([pre for pre, _ in rules(css) if 'f-otzyv' in pre], ['.f-otzyv'], '%s: стиль кнопки — общий слой (.btn.secondary)' % p)
+            place = [b for pre, b in rules(css) if pre == '.f-btns']
+            self.assertEqual(place[0], 'display:grid;gap:var(--s-8);margin-top:var(--s-8)', '%s: место кнопок (столбиком на телефоне)' % p)
+            self.assertIn('--tone-bg:var(--btn-runner)', [b for pre, b in rules(css) if pre == '.f-btns .btn,.social .ib'][0],
+                          '%s: кнопки подвала — белые на surface, тоны общего слоя' % p)
             self.assertTrue(tone_bodies(css, '.btn.secondary'), '%s: светлый тон .btn.secondary есть на странице' % p)
             self.assertIn('.btn', layers(css)[''][0], '%s: .btn — в общем слое' % p)
 

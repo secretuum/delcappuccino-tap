@@ -158,14 +158,14 @@ class TestPage(unittest.TestCase):
         cls.html = read('index.html')
 
     def test_order_button_in_hero(self):
+        # owner 16.12: inactive until the iPhone app (приложение пока только для Android) — главная кнопка — «Бронь столика»,
+        # за ней «Маршрут», последней — неактивная «Заказать в приложении · скоро»: не ссылка, без href и без события
         actions = re.search(r'<div class="actions">(.*?)</div>', self.html, re.S).group(1)
-        btn = re.search(r'<a [^>]*>Заказать в приложении</a>', actions)
-        self.assertIsNotNone(btn, 'нет кнопки «Заказать в приложении» в .actions')
-        tag = btn.group(0)
-        for attr in ('href="https://delcappuccino.kz/"', 'target="_blank"', 'rel="noopener"', "onclick=\"track('cta_order')\""):
-            self.assertIn(attr, tag)
-        self.assertRegex(tag, r'class="btn"')
-        self.assertNotIn('hide-mobile', tag)
+        btns = re.findall(r'<(?:a|button)\b[^>]*>.*?</(?:a|button)>', actions)
+        self.assertEqual(len(btns), 3, actions)
+        self.assertRegex(btns[0], r'^<button class="btn" type="button" onclick="track\(\'cta_book\'\);openModal\(\'book\'\)">Бронь столика</button>$')
+        self.assertRegex(btns[1], r'^<button class="btn secondary" [^>]*track\(\'cta_route\'\)')
+        self.assertEqual(btns[2], '<button type="button" class="btn secondary" disabled>Заказать в приложении <small>скоро</small></button>')
 
     def test_city_in_titles_and_tag(self):
         # согласовано владельцем 22.10: «в Алматы» в title/og/twitter и в p.tag над H1; H1 и lead не меняются
@@ -235,7 +235,7 @@ class TestFaq(unittest.TestCase):
         cls.ld = next(n for n in data['@graph'] if n['@type'] == 'FAQPage')
 
     def test_section_visible_without_js(self):
-        sec = re.search(r'<section class="faq" id="faq">(.*?)</section>', self.body, re.S)
+        sec = re.search(r'<section class="faq[^"]*" id="faq">(.*?)</section>', self.body, re.S)
         self.assertIsNotNone(sec, 'нет <section id="faq"> в разметке страницы')
         self.assertLess(self.body.index('id="faq"'), self.body.index('id="contacts"'))
         self.assertEqual(len(self.shown), len(json.loads(read('tools', 'faq.json'))))
@@ -256,6 +256,9 @@ class TestFaq(unittest.TestCase):
         for fact in ('КМДБ', 'весь день', 'детская зона', 'VIP-залы', 'Намазхана', 'Wi-Fi', 'парковка', 'предоплат',
                      'https://delcappuccino.kz/', 'ҚАЗ'):
             self.assertIn(fact, text)
+        # owner 16.12: inactive until the iPhone app — ответы не ведут к кнопке «Заказать в приложении» (заказ онлайн на сайте —
+        # пока как был, его уточняет главный терминал у владельца)
+        self.assertNotIn('Заказать в приложении', text)
 
     def test_kids_area_only_where_owner_says(self):
         # владелец 23.10: детская зона только в ЖК Вавилон, в ЖК Комфорт Сити её нет — карточка «Формат», FAQ, llms.txt
@@ -277,9 +280,10 @@ class TestFaq(unittest.TestCase):
             self.assertNotRegex(visible_text(text) if path.endswith('.html') else text, old, '%s: старая формулировка про две детские' % path)
 
     def test_visible_link_to_menu_page(self):
-        # с 31.10 вопросы свёрнуты в плашку <details class="faq-box">; ссылка — строкой под плашкой, видна и в свёрнутом виде
-        sec = re.search(r'<section class="faq" id="faq">(.*?)</section>', self.body, re.S).group(1)
-        more = re.search(r'</details>\n\s*<p class="faq-more">(.*?)</p>\n\s*</div>\s*$', sec, re.S)
+        # owner 16.12: app style — вопросы строками-аккордеоном (первые 5, остальные под «все вопросы»); ссылка — строкой под
+        # списком, видна без раскрытия
+        sec = re.search(r'<section class="faq[^"]*" id="faq">(.*?)</section>', self.body, re.S).group(1)
+        more = re.search(r'</details>\n\s*</div>\n\s*<p class="faq-more">(.*?)</p>\n$', sec, re.S)
         self.assertIsNotNone(more, 'строка со ссылкой — после плашки, вне <details>')
         self.assertIn('<a href="/menyu">', more.group(1), 'ссылка на /menyu должна быть видна без раскрытия вопросов')
 
@@ -303,11 +307,9 @@ class TestLocations(unittest.TestCase):
             # видимое название — без номера точки (владелец 31.10: «жк вавилон», а не «01 · жк вавилон»); номер — только в данных
             self.assertIn('<small>%s</small>' % re.sub(r'^\d+\s*·\s*', '', g('n')), card)
             self.assertIn('<h3>%s</h3>' % g('addr'), card)
-            # 31.10: «24/7» в карточке не пишем (владелец), часы — только у точки не 24/7
-            if g('hours') == '24/7':
-                self.assertNotIn('loc-meta', card)
-            else:
-                self.assertIn('<b>%s</b>' % g('hours'), card)
+            # owner 16.12: app style (одобренный макет) — часы пилюлей на каждой карточке: «24/7» или «07:00–22:00»
+            # (было 31.10: «24/7» в карточке не писали)
+            self.assertIn('<span class="lc-hrs">%s</span>' % re.sub(r'^ежедневно ', '', g('hours')), card)
             self.assertIn('href="tel:%s"' % g('phone'), card)
             self.assertIn('href="%s"' % g('route'), card)
             self.assertIn('href="https://wa.me/%s?text=' % re.sub(r'\D', '', g('phone')), card)

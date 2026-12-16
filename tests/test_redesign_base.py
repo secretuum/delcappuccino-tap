@@ -30,7 +30,7 @@ FLAVOURS = {'coffee': ('#B85418', '#FFEBDD', '#8A3D12'), 'matcha': ('#4F7A17', '
 GLASS = {'--c-glass-photo': 'rgba(245,245,243,.6)', '--c-glass-lightphoto': 'rgba(245,245,243,.7)',
          '--c-glass-plain': 'rgba(245,245,243,.94)', '--c-glass-dark': 'rgba(255,255,255,.12)',
          '--c-glass-dark-line': 'rgba(255,255,255,.32)'}
-HEAVY_OK = {'.grill-ticker'}   # 800: the running strip of the promo (bold large text for its contrast guard); redesign-home replaces it
+HEAVY_OK = set()   # owner 16.12: app style — the running strip of the promo (800) is gone with the redesign of the home page
 
 
 def read(p):
@@ -238,10 +238,10 @@ class TestColourUse(unittest.TestCase):
 
     def test_brand_forest_only_for_intro(self):
         # app design code: brand forest only for the splash/intro and the icon, not instead of the accent.
-        # .hero-zone is the home page top block — redesign-home decides its look
+        # owner 16.12: app style — the home top block is now the latte video with shades (no forest behind the logo)
         for p in HOME:
             used = sorted(sel for sel, body in rules(css_of(p)) if 'var(--c-brand)' in body)
-            self.assertEqual(used, ['.hero-zone', '.intro-on .intro'], p)
+            self.assertEqual(used, ['.intro-on .intro'], p)
 
     def test_no_old_theme_names(self):
         for p in self.PAGES + [LEGAL_CSS]:

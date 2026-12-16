@@ -29,6 +29,9 @@ LUPA = ('@media(max-width:680px)', '.mm-search-btn', 'box-shadow:var(--s-12) 0 0
 FLOATING = {'.fab-menu': 'box-shadow:var(--shadow-floating)',
             '.seg-btn.on,.seg-btn[aria-current],.seg-btn[aria-pressed="true"]': 'box-shadow:var(--shadow-runner)'}
 SHADE = r'(?:^|;)background(?:-image)?:var\(--shade-(?:top|bottom)\)(?:;|$)'
+# owner 16.12: app style — подпись hero белым поверх фото: мягкая тень текста, как в одобренном макете (единственная на сайте);
+# на компьютере подпись на белом — тень снята
+HERO_TEXT = {('', '.hero-cap'): 'text-shadow:0 1px 10px rgba(0,0,0,.4)', ('@media(min-width:1024px)', '.hero-cap'): 'text-shadow:none'}
 
 VOLUME = r'box-shadow|text-shadow|drop-shadow|backdrop-filter|(?:^|;)-?(?:webkit-)?filter:|gradient\(|var\(--shadow-floating\)|var\(--c-glass\)'
 
@@ -109,6 +112,9 @@ class TestNothingVolumetric(unittest.TestCase):
                     body = body.replace(LUPA[2], '')
                 if not media and pre in FLOATING and FLOATING[pre] in body:
                     body = body.replace(FLOATING[pre], '')
+                if p in HOMES and (media, pre) in HERO_TEXT:
+                    self.assertIn(HERO_TEXT[(media, pre)], body, p)
+                    body = body.replace(HERO_TEXT[(media, pre)], '')
                 self.assertNotRegex(body, VOLUME, '%s: %s %s' % (p, media, pre))
                 self.assertNotIn('var(--shadow-', body, '%s: %s %s — shadow token off a floating thing' % (p, media, pre))
                 if 'var(--shade-' in body:
@@ -142,8 +148,15 @@ class TestNothingVolumetric(unittest.TestCase):
                 self.assertNotRegex(decl(body, 'transition') or '', r'box-shadow|filter', '%s: %s — переход тени' % (p, pre))
 
     def test_bars_solid_with_line(self):
-        bars = {p: 'header' for p in HOMES + ['404.html']}
-        bars.update({'ugolok/index.html': '.topbar', 'otzyv/index.html': '.topbar'})
+        # owner 16.12: app style — на главных шапка на телефоне лежит поверх фото hero (без фона и линии: пилюли — светлое
+        # стекло), на компьютере — сплошной белый без линии, как в макете
+        for p in HOMES:
+            css = css_of(read(p))
+            self.assertIsNone(decl(rule(css, 'header'), 'background'), '%s: шапка поверх фото' % p)
+            desk = rule(css, 'header', '@media(min-width:1024px)')
+            self.assertEqual(decl(desk, 'background'), 'var(--c-bg)', '%s: шапка компьютера — сплошной белый' % p)
+            self.assertIsNone(decl(desk, 'border-bottom'), p)
+        bars = {'404.html': 'header', 'ugolok/index.html': '.topbar', 'otzyv/index.html': '.topbar'}
         for p, sel in bars.items():
             body = rule(css_of(read(p)), sel)
             self.assertEqual(decl(body, 'background'), 'var(--c-bg)', '%s: шапка — сплошной белый' % p)
@@ -157,7 +170,9 @@ class TestNothingVolumetric(unittest.TestCase):
         for p in HOMES:
             css = css_of(read(p))
             card = rule(css, '.loc-card')
-            self.assertEqual((decl(card, 'background'), decl(card, 'border')), ('var(--c-bg)', line), '%s: карточка точки' % p)
+            # owner 16.12: app style — белая карточка без рамки на полосе surface (сам раздел — var(--c-surface))
+            self.assertEqual((decl(card, 'background'), decl(card, 'border')), ('var(--c-bg)', None), '%s: карточка точки' % p)
+            self.assertEqual(decl(rule(css, '.locations'), 'background'), 'var(--c-surface)', p)
             self.assertEqual(decl(rule(css, '.lang-list'), 'border'), line, '%s: список языков' % p)
         # owner 16.12: app style — /otzyv: white cards on a surface sheet (as «адреса» in the approved draft), no frame, no shadow
         oz = css_of(read('otzyv/index.html'))
@@ -190,66 +205,44 @@ class TestPromoAndHero(unittest.TestCase):
         cls.css = css_of(cls.html)
         cls.v = root_vars(cls.html)
 
-    def test_flame_shape_kept_fills_solid(self):
-        svg = re.search(r'<svg class="grill-fire"[^>]*>(.*?)</svg>', self.html, re.S).group(1)
-        fills = re.findall(r'<path class="grill-fire-(\w+)" fill="([^"]+)" d="[^"]*C[^"]*"', svg)
-        self.assertEqual([k for k, _ in fills], ['outer', 'inner'], 'контур пламени и кромка — прежние кривые')
-        for _, f in fills:
-            self.assertRegex(f, r'^#[0-9A-F]{6}$', 'сплошной цвет, не url(#градиент)')
-        self.assertNotIn('<defs', svg)
-        self.assertNotIn('grill-glow', self.html)
-        self.assertIsNone(decl(rule(self.css, '.grill-frame'), 'filter'))
-
-    def test_attention_strip_solid(self):
-        """решение владельца 11.11: полоса цвета огня — фон полосы и внешнее пламя — один токен --c-flame, стыка не видно;
-        жёлтый на нём ~3,1:1 — строка декоративная (aria-hidden), крупный жирный текст (≥ 18,7 px bold) — порог 3:1"""
+    def test_flame_and_strip_gone_tool_kept(self):
+        """owner 16.12: app style — карточка акции как в приложении: огненной рамки, свечения и полосы «ВНИМАНИЕ» нет; скрипт
+        рамки tools/flame_frame.py и токен --c-flame (в :root, его меняет главный терминал) остались"""
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import flame_frame as ff
-        run = rule(self.css, '.promo-run')
-        self.assertEqual(decl(run, 'background'), 'var(--c-flame)')
-        self.assertEqual(decl(rule(self.css, '.grill-fire-outer'), 'fill'), 'var(--c-flame)')
+        for p in HOMES:
+            html = read(p)
+            for gone in ('grill-fire', 'grill-frame', 'grill-glow', 'promo-run', 'tile-cap'):
+                self.assertNotIn(gone, html.replace('.ovl .grill-ticker span', ''), '%s: %s' % (p, gone))
+            self.assertNotIn('grill-ticker', html.split('</head>')[1], p)
         self.assertEqual(self.v['--c-flame'], ff.OUTER_FILL)
-        self.assertIn('class="grill-fire-outer" fill="%s"' % ff.OUTER_FILL, self.html)
-        ticker = rule(self.css, '.grill-ticker')
-        self.assertIsNone(decl(ticker, 'text-shadow'))
-        self.assertIsNone(decl(ticker, 'mask-image'))
-        c = contrast(color(self.v, decl(ticker, 'color'))[0], color(self.v, 'var(--c-flame)')[0])
-        self.assertGreaterEqual(c, 3, 'жёлтый на полосе цвета огня (крупный текст): %.2f' % c)
-        size = re.match(r'clamp\((\d+(?:\.\d+)?)px,', decl(ticker, 'font-size'))
-        self.assertGreaterEqual(float(size.group(1)), 18.7, 'крупный текст на всех ширинах: минимум clamp ≥ 18,7 px')
-        self.assertGreaterEqual(int(decl(ticker, 'font-weight')), 700)
-        self.assertIn('class="grill-ticker" aria-hidden="true"', self.html, 'строка декоративная')
 
-    def test_caption_plates_readable_over_any_frame(self):
-        """подпись на ровной плашке поверх видео: худший случай — белый кадр под плашкой; каждый цвет текста подписи ≥ 4,5:1"""
-        texts = {'.tile-cap': ['.tile-cap .promo-t', '.promo-s']}
-        for cap, sels in texts.items():
-            bg = decl(rule(self.css, cap), 'background')
-            self.assertRegex(bg, r'^rgba\(\d+,\d+,\d+,[\d.]+\)$', '%s: ровная плашка, не градиент' % cap)
-            for frame in ((255, 255, 255), (0, 0, 0)):
-                plate = over(color(self.v, bg), frame)
-                for sel in sels:
-                    fg = over(color(self.v, decl(rule(self.css, sel), 'color')), plate)
-                    c = contrast(fg, plate)
-                    self.assertGreaterEqual(c, 4.5, '%s %s над кадром %s: %.2f' % (cap, sel, frame, c))
+    def test_caption_over_shade(self):
+        """подпись карточки акции — белым над затемнением снизу (--shade-bottom во всю карточку, под подписью); кадр «Курицы
+        гриль» тёмный, на всякий случай худший — белый кадр: внизу карточки белый над тенью ≥ 4,5:1"""
+        self.assertEqual(rule(self.css, '.promo-card::after'), "content:'';position:absolute;inset:0;background:var(--shade-bottom)")
+        self.assertEqual(decl(rule(self.css, '.promo-card'), 'color'), '#FFFFFF')
+        shade = re.findall(r'rgba\([^)]*\)', self.v['--shade-bottom'])[-1]
+        c = contrast((255, 255, 255), over(color(self.v, shade), (255, 255, 255)))
+        self.assertGreaterEqual(c, 4.5, 'белый над тенью на белом кадре: %.2f' % c)
 
     def test_grill_price_tag_solid(self):
-        """цена на плитке «Курицы гриль» (11.11: подписи нет) — сплошная жёлтая метка в цвет кромки огня, текст ≥ 4,5:1"""
+        """цена «Курицы гриль»: новая — сплошная лимонная пилюля (токены приложения), текст на ней ≥ 4,5:1; старая — зачёркнута"""
         for p in HOMES:
             css, v = css_of(read(p)), root_vars(read(p))
-            tag = rule(css, '.grill-price')
-            bg = color(v, decl(tag, 'background'))
-            self.assertEqual(bg, ((255, 229, 0), 1.0), '%s: сплошной #FFE500' % p)
-            for sel in ('.grill-price', '.grill-price s'):
-                c = contrast(color(v, decl(rule(css, sel), 'color'))[0], bg[0])
-                self.assertGreaterEqual(c, 4.5, '%s: %s — %.2f' % (p, sel, c))
+            tag = rule(css, '.grill-price .sale')
+            self.assertEqual((decl(tag, 'background'), decl(tag, 'color')), ('var(--c-highlight)', 'var(--c-on-highlight)'), p)
+            c = contrast(color(v, 'var(--c-on-highlight)')[0], color(v, 'var(--c-highlight)')[0])
+            self.assertGreaterEqual(c, 4.5, '%s: цена на лимонной пилюле — %.2f' % (p, c))
+            self.assertIn('<span class="grill-price"><s>', read(p))
 
     def test_hero_plain(self):
         for p in HOMES:
             css = css_of(read(p))
-            self.assertIsNone(rule(css, '.hero-zone::before'), '%s: узора точками нет' % p)
-            self.assertEqual(decl(rule(css, '.hero-badge'), 'background'), 'var(--c-bg)', '%s: плашка первого экрана — сплошная' % p)
-
+            # owner 16.12: app style — сверху и снизу фото только затемнения-токены (узора точками нет), плашки первого экрана нет
+            self.assertEqual(decl(rule(css, '.hero-zone::before'), 'background'), 'var(--shade-top)', p)
+            self.assertEqual(decl(rule(css, '.hero-zone::after'), 'background'), 'var(--shade-bottom)', p)
+            self.assertNotIn('hero-badge', read(p), p)
 
 if __name__ == '__main__':
     unittest.main()

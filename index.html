@@ -13,6 +13,7 @@
 <link rel="alternate" hreflang="x-default" href="https://tap.delcappuccino.kz/">
 <!-- /hreflang -->
 <link rel="preload" href="assets/fonts/onest-300-600-cyrillic.68e5e01d.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/latte-pour-poster.eace987c.webp" as="image" fetchpriority="high">
 <meta name="theme-color" content="#426349">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
@@ -140,23 +141,31 @@ h2 span,h1 span{color:var(--c-accent)}
 .logo-art-text{inset:0;width:100%;height:100%}
 .logo-art-moped{left:39.53%;top:0;width:32.37%;height:49.49%}
 
-/* ── ШАПКА: пилюля точки · меню (компьютер) · круглая кнопка языка ── */
-header{position:sticky;top:0;z-index:50;background:var(--c-bg);border-bottom:1px solid var(--c-border)}
-.hbar{display:flex;align-items:center;gap:var(--s-12);max-width:1160px;margin:0 auto;padding:var(--s-8) var(--s-24);min-height:64px}
-.brand{display:inline-flex;align-items:center;flex:none}
+/* ── ШАПКА (owner 16.12: app style). Телефон и планшет (< 1024): поверх фото hero (шапка той же высоты, --hero-h) — пилюля
+   точки и язык сверху светлым стеклом, разделы — тёмным стеклом внизу фото; не липкая: «меню» всегда справа внизу.
+   Компьютер (≥ 1024): строка на белом — логотип, пилюля, разделы, язык .seg, «заказать в приложении» ── */
+body{--hero-h:540px}
+header{position:absolute;top:0;left:0;right:0;z-index:20;height:var(--hero-h);pointer-events:none}
+header :is(a,button,details){pointer-events:auto}
+.hbar{display:flex;align-items:center;gap:var(--s-8);padding:var(--s-16)}
+.brand,.hbar>.btn,.lang-sw .seg{display:none}
 .logo-d{height:40px;width:auto;display:block;border-radius:10px}
-.pill-point{flex:0 1 auto;min-width:0;max-width:440px;display:flex;align-items:center;gap:var(--s-4);min-height:var(--h-touch);padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font:inherit;font-size:var(--fs-small);line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
-.pill-point b{font-weight:600;white-space:nowrap}
-.pill-point span{color:var(--c-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.pill-point i{font-style:normal;color:var(--c-muted);margin-left:auto;padding-left:var(--s-8)}
-.top-nav{display:flex;gap:var(--s-4);margin-left:auto}
-.top-nav a{display:inline-flex;align-items:center;min-height:var(--h-touch);padding:0 var(--s-12);border-radius:var(--r-pill);font-size:var(--fs-small);font-weight:600;color:var(--c-muted);text-decoration:none}
-.top-nav a:hover{color:var(--c-text);background:var(--c-surface)}
-/* язык сайта: РУС — главная, ҚАЗ — /kk/, ENG — /en/ (их собирает tools/seo_jsonld.py); круг с текущим языком, по тапу — список (без JS) */
-.lang-sw{position:relative;flex:none;margin-left:var(--s-4)}
-.top-nav+.lang-sw{margin-left:0}
-.pill-point+.lang-sw{margin-left:auto}
-.lang-dd summary{list-style:none;display:flex;align-items:center;justify-content:center;width:var(--h-touch);height:var(--h-touch);border-radius:50%;color:var(--c-text);font-size:var(--fs-caption);font-weight:600;letter-spacing:.02em;cursor:pointer;user-select:none}
+.pill-point{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:var(--s-8);min-height:var(--h-btn-sm);padding:0 var(--s-12) 0 var(--s-8);border-radius:var(--r-pill);color:var(--c-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.pp-pin{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c-highlight);color:var(--c-on-highlight)}
+.pp-pin .ic{width:16px;height:16px}
+.pp-t{display:flex;flex-direction:column;min-width:0}
+.pp-t b,.pp-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-t b{font-size:15px;line-height:18px}
+.pp-t small{font-size:var(--fs-caption);line-height:15px;color:var(--c-muted)}
+.pill-point i{font-style:normal;color:var(--c-muted);transform:rotate(90deg)}
+/* разделы: на фото — тёмное стекло (белый текст, тонкая светлая линия), на компьютере — светлые чипы */
+.top-nav{position:absolute;left:0;right:0;top:calc(var(--hero-h) - 56px);display:flex;gap:var(--s-8);padding:0 var(--s-16);overflow-x:auto}
+.top-nav a{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 var(--s-16);border:1px solid var(--c-glass-dark-line);border-radius:var(--r-pill);background:var(--c-glass-dark);color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;text-transform:lowercase;transition:background-color .15s}
+.top-nav a:hover,.top-nav a:active{background:var(--c-glass-dark-p)}
+/* язык сайта: РУС — главная, ҚАЗ — /kk/, ENG — /en/ (их собирает tools/seo_jsonld.py); на фото — стеклянная пилюля со списком
+   (без JS), на компьютере — сегменты .seg */
+.lang-sw{position:relative;flex:none;margin-left:auto}
+.lang-dd summary{list-style:none;display:flex;align-items:center;justify-content:center;min-width:var(--h-btn-sm);height:var(--h-btn-sm);padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:600;text-transform:lowercase;cursor:pointer;user-select:none}
 .lang-dd summary::-webkit-details-marker{display:none}
 .lang-list{position:absolute;right:0;top:calc(100% + var(--s-8));z-index:60;display:flex;flex-direction:column;min-width:136px;padding:var(--s-8);background:var(--c-bg);border:1px solid var(--c-border);border-radius:var(--r-md)}
 .lang-dd[open] .lang-list{animation:drop .24s var(--ez-in)}
@@ -164,7 +173,7 @@ header{position:sticky;top:0;z-index:50;background:var(--c-bg);border-bottom:1px
 .lang-dd::details-content{transition:content-visibility .18s allow-discrete}
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}}
 @media(prefers-reduced-motion:reduce){.lang-list{animation:none;transition:none}}
-.lang-list a{display:flex;align-items:center;gap:var(--s-8);min-height:var(--h-touch);padding:0 var(--s-12);border-radius:var(--r-sm);font-size:var(--fs-small);font-weight:600;text-decoration:none;color:var(--c-text)}
+.lang-list a{display:flex;align-items:center;gap:var(--s-8);min-height:var(--h-touch);padding:0 var(--s-12);border-radius:var(--r-sm);font-size:var(--fs-small);font-weight:600;text-decoration:none;text-transform:lowercase;color:var(--c-text)}
 .lang-list a:hover{background:var(--c-surface)}
 .lang-list a[aria-current]{color:var(--c-accent)}
 .lang-list a[aria-current]::after{content:'✓';margin-left:auto}
@@ -213,244 +222,218 @@ header{position:sticky;top:0;z-index:50;background:var(--c-bg);border-bottom:1px
 .t-price{font-size:15px;line-height:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .t-big{font-size:22px;line-height:26px;font-weight:600;letter-spacing:-.3px}
 
-/* ── HERO: видеозона (пока фирменный зелёный и логотип — видео владелец ещё не утвердил) + заголовок и кнопки ── */
-.hero{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-32);align-items:center;padding:var(--s-16) var(--s-24) var(--s-32)}
-.hero-zone{order:2;position:relative;width:100%;aspect-ratio:4/5;max-height:600px;border-radius:var(--r-lg);overflow:hidden;background:var(--c-brand);display:flex;align-items:center;justify-content:center}
-.hero-zone .logo-art{width:min(74%,380px)}
-.hero-badge{position:absolute;left:var(--s-16);bottom:var(--s-16);display:flex;align-items:center;gap:var(--s-12);padding:var(--s-12) var(--s-16);border-radius:var(--r-md);background:var(--c-bg);color:var(--c-accent-dk)}
-.hero-badge b{font-family:var(--font-display);font-size:var(--fs-title);line-height:1}
-.hero-badge span{display:block;font-size:var(--fs-caption);line-height:1.3;color:var(--c-muted)}
-.tag{font-size:var(--fs-small);font-weight:600;color:var(--c-muted);margin-bottom:var(--s-8)}
-h1{font-size:44px;line-height:1.08;color:var(--c-text);margin-bottom:var(--s-16)}
-.lead{font-size:var(--fs-body);line-height:1.6;color:var(--c-muted);max-width:480px;margin-bottom:var(--s-24)}
-.actions{display:flex;flex-wrap:wrap;gap:var(--s-8)}
-.halal-badge{display:flex;align-items:center;gap:var(--s-12);margin-top:var(--s-24)}
-.halal-badge img{height:48px;width:48px;object-fit:contain;mix-blend-mode:multiply;flex:none}
-.halal-badge span{font-size:var(--fs-caption);color:var(--c-muted);line-height:1.5}
+/* ── HERO (owner 16.12: app style): видео налива латте (постер без JS и при reduced-motion). Телефон — во всю ширину,
+   скруглён низ; подпись и h1 — белым над затемнением (--shade-top / --shade-bottom); ниже — текст со значком КМДБ и кнопки.
+   Компьютер — две колонки: подпись, текст и кнопки слева, фото справа (скругление со всех сторон, стеклянные чипы меню) ── */
+.hero{display:grid;grid-template-areas:"m" "t"}
+.hero-zone{grid-area:m;position:relative;height:var(--hero-h);overflow:hidden;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-raised)}
+.hero-zone::before,.hero-zone::after{content:'';position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.hero-zone::before{top:0;height:160px;background:var(--shade-top)}
+.hero-zone::after{bottom:0;height:320px;background:var(--shade-bottom)}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 50%;display:block}
+.hero-nav{display:none}
+/* подпись поверх фото: мягкая тень текста — единственная на сайте (как в макете, owner 16.12: app style) */
+.hero-cap{grid-area:m;align-self:end;z-index:2;padding:0 var(--s-16) 76px;color:#FFFFFF;text-shadow:0 1px 10px rgba(0,0,0,.4)}
+.tag{margin-bottom:var(--s-8);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500;opacity:.9}
+h1{font-size:34px;line-height:38px;letter-spacing:-.4px}
+.hero-cap h1 span{color:inherit}
+.hero-text{grid-area:t;padding:var(--s-24) var(--s-16) 0}
+.hero-intro{display:flex;align-items:center;gap:var(--s-12);margin-bottom:var(--s-16)}
+.lead{flex:1;font-size:15px;color:var(--c-muted)}
+/* значок КМДБ Halal — картинкой (владелец 16.12: «значок надо показывать, а не писать текст»); кнопки: бронь — главная,
+   маршрут, «заказать в приложении» — неактивна до приложения для iPhone (владелец 16.12, tools/seo_jsonld.py ORDER_ON) */
+.halal{flex:none;width:64px;height:64px;object-fit:contain;mix-blend-mode:multiply}
+.actions{display:grid;gap:var(--s-8)}
+.actions .ic{width:18px;height:18px}
+main,.locations,.faq,footer{line-height:var(--lh-body)}
 
-/* ── АКЦИЯ: «Курица гриль» и плитка подписки с видео налива кофе (подписку пишем только здесь — без отдельной плашки) ── */
-.promo{padding:var(--s-8) var(--s-24) var(--s-24)}
-/* акции (правки владельца 31.10, третья порция): две плитки делят ширину контейнера пополам с зазором колонок hero —
-   левая от левого края (как текст hero и фото «О нас»), правая до правого (как видеозона). Без серых подложек:
-   плитка «Курицы гриль» — сама огненная рамка, подпись внутри окна с видео; плитка подписки — та же форма 910×620,
-   видео налива кофе. ≤ 900 (как hero) — одна под другой во всю ширину */
-.promo-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-32);align-items:start}
-.promo-tile{position:relative;min-width:0;aspect-ratio:910/620}
-.row-head{display:flex;align-items:center;gap:var(--s-12);margin:var(--s-24) 0 var(--s-16)}
-.row-head h2{font-size:var(--fs-heading);line-height:1.15}
-/* подпись плитки подписки: заголовок и строка — светлым по низу, на ровной плашке */
-.promo-t{font-family:var(--font-display);font-size:var(--fs-title);font-weight:600;line-height:1.15;text-transform:lowercase;color:#FFFFFF}
-.promo-s{font-size:var(--fs-small);line-height:1.4;color:rgba(255,255,255,.88)}
-.promo-a{display:inline-block;margin-top:var(--s-4);padding:var(--s-4) 0;color:#FFFFFF;font-size:var(--fs-small);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;white-space:nowrap}
-.promo-a:hover{text-decoration-thickness:2px}
-.sub-tile{border-radius:var(--r-lg) var(--r-lg) 0 0;overflow:hidden;background:var(--c-accent)}   /* низ прямой — к нему прилегает полоса «ВНИМАНИЕ» */
-.tile-cap{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--s-2);padding:var(--s-12) var(--s-24);text-align:center;background:rgba(20,14,10,.75)}
-.tile-cap .promo-t{color:var(--c-brand-cream)}
-/* видео налива кофе — во всю плитку (кадр собран под 910:620, tools/build_sub_video.py), под подписью — затемнение */
-.sub-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-/* одна плитка (если акцию «Курица гриль» снимут) — того же размера, что в паре, по центру ряда */
-.promo-grid>.promo-tile:only-child{grid-column:1/-1;justify-self:center;width:calc((100% - var(--s-32)) / 2)}
-/* ── GRILL PROMO — акция «Курица гриль» (19.10.2026): видео — главное, огонь — тонкая кайма с языками сверху (#30 → правка
-   владельца «курицы мало, огонь меньше»). SVG (tools/flame_frame.py): внешнее пламя и жёлтая кромка — сплошные цвета (плоско, 11.11), кривые C.
-   Окно .grill-win: почти прямоугольник 80% ширины бокса со скруглённым низом и короткими языками сверху, clip-path: polygon(...);
-   лежит НАД svg (z-index:1, svg раньше в DOM); окно оставляет ≈84% бокса (tests/test_perf.py требует ≥75%).
-   Внутри окна: видео (object-fit:cover) и цена меткой — режутся контуром пламени; без подписи, свечения и тени
-   (владелец 11.11: «все плоским», «только цену»). Вся плитка — ссылка на меню гриля; /kk/ и /en/ берут её генератором.
-   Видео: preload=none, play() по IntersectionObserver, при reduced-motion — постер. ── */
-/* вся плитка — ссылка на меню гриля, имя — aria-label */
-.grill-promo{display:block;cursor:pointer;text-decoration:none}
-/* пламя целиком (с языками) — во весь бокс 910×620 (tools/flame_frame.py, правка 1.11): рамка = плитка, края, верх
-   и низ — как у плитки подписки */
-/* цена — жёлтая метка в углу окна (11.11: «только цена») */
-.grill-price{position:absolute;left:4%;bottom:6%;z-index:1;display:inline-flex;align-items:baseline;gap:var(--s-8);padding:var(--s-4) var(--s-12);border-radius:var(--r-pill);background:#FFE500;color:var(--c-text);font-family:var(--font-display);font-size:clamp(15px,1vw + 8px,20px);font-weight:600;line-height:1.2;white-space:nowrap}
-/* old price — ink: the new muted grey on #FFE500 is 4.4:1 (owner 16.12: app style) */
-.grill-price s{font-weight:400;color:var(--c-text)}
-.grill-frame{position:relative;aspect-ratio:910/620}
-.grill-win{position:absolute;left:3.30%;top:14.19%;width:93.41%;height:80.97%;overflow:hidden;z-index:1;clip-path:polygon(0.0% 91.8%,0.2% 94.2%,0.7% 96.2%,1.5% 97.8%,2.5% 99.0%,3.9% 99.7%,5.5% 100.0%,94.5% 100.0%,96.1% 99.7%,97.5% 99.0%,98.5% 97.8%,99.3% 96.2%,99.8% 94.2%,100.0% 91.8%,100.0% 34.0%,99.7% 29.5%,98.8% 25.1%,97.3% 20.9%,95.5% 16.8%,93.4% 13.0%,91.1% 9.3%,89.4% 12.9%,87.0% 16.6%,84.3% 20.0%,81.5% 22.9%,78.6% 25.3%,76.0% 26.8%,72.1% 22.8%,68.0% 18.2%,63.8% 13.4%,59.6% 8.5%,55.7% 4.0%,52.1% 0.0%,49.1% 4.7%,45.9% 9.4%,42.6% 13.9%,39.3% 18.1%,36.2% 21.8%,33.6% 24.7%,30.9% 22.1%,27.8% 19.3%,24.3% 16.5%,20.6% 13.7%,16.8% 10.9%,13.0% 8.2%,10.6% 12.0%,8.1% 16.1%,5.7% 20.4%,3.5% 24.8%,1.6% 29.4%,0.0% 34.0%)}
+/* ── РАЗДЕЛЫ: заголовок 22/28 (компьютер 28/34), между разделами 32 (64) ── */
+.sec{margin-top:var(--s-32)}
+.sec h2{font-size:var(--fs-title);line-height:var(--lh-title)}
+.row-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s-16)}
+.more{display:inline-flex;align-items:center;min-height:var(--h-touch);color:var(--c-accent);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
+
+/* ── АКЦИИ: карточка приложения — видео «Курицы гриль», затемнение снизу, лимонная наклейка, название, старая цена
+   зачёркнута, новая — в лимонной пилюле; вся карточка — ссылка на гриль в меню (подписку не продаём — владелец 16.12) ── */
+.promo-card{position:relative;display:block;height:240px;margin-top:var(--s-12);overflow:hidden;border-radius:var(--r-lg);background:var(--c-text);color:#FFFFFF;text-decoration:none}
+.promo-card::after{content:'';position:absolute;inset:0;background:var(--shade-bottom)}
 .grill-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.grill-fire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.grill-ticker{position:relative;height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;font-family:var(--font-body);font-weight:800;font-size:clamp(19px,1.9vw + 1px,26px);line-height:1;letter-spacing:.1em;color:#FFE500}
-.grill-ticker span{display:inline-block;padding-right:.6em;animation:grill-run 9s linear infinite}
-@keyframes grill-run{to{transform:translateX(-100%)}}
-@media(prefers-reduced-motion:reduce){.grill-ticker span{animation:none}}
-/* «ВНИМАНИЕ» — у низа плиток, цвета огня; крупный текст — 3:1 (11.11) */
-.grill-fire-outer{fill:var(--c-flame)}
-.promo-run{border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-flame);overflow:hidden;cursor:pointer}
+.promo-card .sticker{position:absolute;left:var(--s-16);top:var(--s-16);z-index:1}
+.pc-cap{position:absolute;left:var(--s-16);right:var(--s-16);bottom:var(--s-16);z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--s-12)}
+.pc-cap b{display:block;text-transform:lowercase}
+.pc-cap small{display:block;font-size:var(--fs-small);line-height:var(--lh-small);color:rgba(255,255,255,.88)}
+.grill-price{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:var(--s-4)}
+.grill-price s{font-size:var(--fs-small);line-height:18px;color:rgba(255,255,255,.82)}
+.grill-price .sale{display:flex;align-items:center;height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight);font-size:var(--fs-body);font-weight:600}
 
-/* ── О НАС ── */
-.story{padding-top:var(--s-32);padding-bottom:var(--s-32)}
-.story-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-32);align-items:center}
-.story-photo{border-radius:var(--r-lg);overflow:hidden;aspect-ratio:1/1.1}
-.story-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.story h2{font-size:var(--fs-heading);line-height:1.15;margin-bottom:var(--s-12)}
-.story p{color:var(--c-muted);line-height:1.65;max-width:520px;margin-bottom:var(--s-24)}
-.stats{display:flex;gap:var(--s-8)}
-.stats>div{flex:1;padding:var(--s-12) var(--s-16);border-radius:var(--r-md);background:var(--c-surface)}
-.stats b{display:block;font-family:var(--font-display);font-size:var(--fs-title);font-weight:600;color:var(--c-accent)}
-.stats span{display:block;font-size:var(--fs-caption);color:var(--c-muted);margin-top:var(--s-2)}
+/* ── ХИТЫ МЕНЮ: позиции с пометкой «хит» и фото (собирает tools/seo_jsonld.py из MENU_* и menu/cards.json); телефон —
+   полка с прокруткой, компьютер — сетка в 5 колонок; нажатие — карточка блюда в меню ── */
+.hit-row{display:flex;gap:var(--s-12);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--s-24);padding:var(--s-12) var(--s-24) 0}
+.hit{flex:none;width:148px;display:flex;flex-direction:column;color:var(--c-text);text-decoration:none;scroll-snap-align:start}
+.hit .ph{aspect-ratio:4/5;background:var(--c-surface)}
+.hit img{width:100%;height:100%;object-fit:cover;display:block}
+.hit .t-name{margin-top:var(--s-8);min-height:36px}
 
-/* ── ФОРМАТ ── */
-.features{padding:var(--s-8) 0 var(--s-32)}
-.f-head{margin-bottom:var(--s-16)}
-.f-head h2{font-size:var(--fs-heading);line-height:1.15}
-.f-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s-12)}
-.f-grid article{padding:var(--s-24) var(--s-24) var(--s-32);border-radius:var(--r-lg);background:var(--c-surface)}
-/* крупнее (владелец 1.11): заголовок 28 px, текст 20 px; значок 60 px — свой набор tools/feature_icons.py, акцент */
-.f-ic{display:block;width:60px;height:60px;margin-bottom:var(--s-12);color:var(--c-accent)}
-.f-grid h3{font-size:var(--fs-heading);line-height:1.15;margin:0 0 var(--s-8)}
-.f-grid p{font-size:20px;line-height:1.5;color:var(--c-muted)}
+/* ── О НАС: текст, три цифры, «формат» — плитки на surface со значком в белом круге (tools/feature_icons.py) ── */
+.about-p{margin-top:var(--s-8);color:var(--c-muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-8);margin-top:var(--s-16)}
+.stats>div{padding:14px 12px;border-radius:var(--r-md);background:var(--c-surface)}
+.stats b{display:block;font-size:var(--fs-title);line-height:var(--lh-title)}
+.stats span{display:block;font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
+.f-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-8);margin-top:var(--s-8)}
+.f-grid article{padding:14px;border-radius:var(--r-md);background:var(--c-surface)}
+.f-ic{display:block;width:40px;height:40px;padding:var(--s-8);border-radius:50%;background:var(--c-bg);color:var(--c-accent)}
+.f-grid h3{margin-top:10px;font-size:15px;line-height:20px}
+.f-grid p{margin-top:var(--s-4);font-size:13px;line-height:18px;color:var(--c-muted)}
 
-/* ── ФИРМЕННЫЙ СТИЛЬ (фото) ── */
-.showcase{padding-top:var(--s-8);padding-bottom:var(--s-32)}
-.sc-head{margin-bottom:var(--s-16)}
-.sc-head h2{font-size:var(--fs-title);line-height:1.2;margin-bottom:var(--s-4)}
-.sc-head p{color:var(--c-muted);font-size:var(--fs-small);max-width:520px;line-height:1.5}
-.sc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-12)}
-.sc-row img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r-md);display:block}
-
-/* ── ТОЧКИ: белые карточки с тенью на белом (владелец 31.10: серая полоса обрывалась), всё по центру карточки, название строчными, адрес, часы, круглые значки (экран «точки» приложения) ── */
-.locations{padding:var(--s-32) 0;background:var(--c-bg)}
-.loc-head{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s-16);margin-bottom:var(--s-16)}
-.loc-head h2{font-size:var(--fs-heading);line-height:1.15}
-.loc-head p{color:var(--c-muted);max-width:340px;font-size:var(--fs-small);line-height:1.55}
-.loc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s-12)}
-/* колонкой: карточки ряда одной высоты, кнопки прижаты к низу — у точек разное число строк удобств */
-.loc-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-24) var(--s-16);border-radius:var(--r-lg);background:var(--c-bg);border:1px solid var(--c-border)}
-.loc-card small{font-family:var(--font-display);font-size:var(--fs-title);font-weight:600;line-height:1.2;text-transform:lowercase;color:var(--c-text)}
-.loc-card h3{font-family:var(--font-body);font-size:18px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--c-muted);margin:var(--s-4) 0 var(--s-2)}
-.loc-meta{font-size:15px;color:var(--c-muted);line-height:1.5;margin:0 0 var(--s-8)}
-.loc-meta b{color:var(--c-text);font-weight:600}
-.loc-about{font-size:15px;line-height:1.5;margin:0 0 var(--s-8)}
-/* удобства точки из tools/branch_facts.json: «детская зона · VIP-залы · Wi-Fi · парковка» — переносятся по словам */
-.loc-amen{font-size:var(--fs-small);color:var(--c-accent);line-height:1.5;margin:0 0 var(--s-16)}
+/* ── АДРЕСА: полоса surface, белые карточки (20, без рамки): название и часы, адрес, удобства, три кнопки; ближайшая —
+   первой, с кольцом и «ближайшая к вам» (tools/near.js) ── */
+.locations{padding:var(--s-24) 0;background:var(--c-surface)}
+.loc-p{margin-top:var(--s-4);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
+.loc-grid{display:grid;gap:var(--s-8);margin-top:var(--s-16)}
+.loc-card{display:flex;flex-direction:column;padding:14px var(--s-16);border-radius:var(--r-md);background:var(--c-bg)}
+.loc-card.near{outline:2px solid var(--c-accent);outline-offset:-2px}
+.near-tag{margin-bottom:var(--s-4);font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:600;color:var(--c-accent)}
+.lc-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s-8)}
+.lc-head small{font-size:var(--fs-body);line-height:var(--lh-body);font-weight:600}
+.lc-hrs{flex:none;padding:2px 10px;border-radius:var(--r-pill);background:var(--c-accent-soft);color:var(--c-accent-dk);font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:600}
+.loc-card h3{font-family:var(--font-body);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:400;color:var(--c-muted);text-transform:none;letter-spacing:0}
+.loc-meta,.loc-about,.loc-amen{margin-top:var(--s-4);font-size:var(--fs-caption);line-height:var(--lh-caption);color:var(--c-muted)}
 .loc-amen span{white-space:nowrap}
-.loc-card:last-child:nth-child(odd){grid-column:1/-1}
-/* кнопки точки — круглые значки 48 px: маршрут — акцент, звонок — светлый, WhatsApp — тон WhatsApp;
-   «Меню» у bakery — текстовая пилюля. Значки — SVG-спрайт .icons (Lucide ISC, Simple Icons CC0), цвет — currentColor */
+.loc-links{display:flex;flex-wrap:wrap;gap:var(--s-8);margin-top:auto;padding-top:10px}
+.loc-links .btn{flex:1 1 auto;gap:6px;padding:0 var(--s-12)}
+.loc-links .ic,.br-acts .ic{width:16px;height:16px}
+.btn.wa{text-transform:none}
+/* значки: SVG-спрайт .icons (Lucide ISC, Simple Icons CC0), цвет — currentColor; круглые .ib — соцсети в подвале */
 .icons{position:absolute;width:0;height:0;overflow:hidden}
-.loc-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--s-12);margin-top:auto}
-/* филиалы крупно (11.11) */
-.loc-card .ib,.branch-row .ib{width:56px;height:56px}
-.loc-card .ic,.branch-row .ic{width:26px;height:26px}
-.loc-card .pill,.branch-row .pill{min-height:56px;padding:0 var(--s-24);font-size:var(--fs-body);font-weight:600}
 .ib{flex:none;display:inline-flex;align-items:center;justify-content:center;width:var(--h-touch);height:var(--h-touch);border-radius:50%;color:var(--c-text)}
 .ic{display:block;width:22px;height:22px}
 /* чип = Chip.tsx: 40, касание 48 */
 .pill{position:relative;display:inline-flex;align-items:center;min-height:calc(var(--h-touch) - var(--s-8));font:inherit;cursor:pointer;padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:500;text-decoration:none;white-space:nowrap}
 .pill::after{content:'';position:absolute;inset:calc(var(--s-8) / -2) 0}
 
-/* ── FAQ — частые вопросы (#faq): разметку собирает tools/seo_jsonld.py из tools/faq.json; <details> без JS, раскрытие — событие faq_open ── */
-.faq{padding:var(--s-32) 0}
+/* ── ЧАСТЫЕ ВОПРОСЫ (#faq): строки-аккордеон на surface (20); первые пять, остальные — под «все вопросы». Разметку собирает
+   tools/seo_jsonld.py из tools/faq.json (тот же текст — FAQPage в JSON-LD); <details> без JS, раскрытие — событие faq_open ── */
 .faq a{color:var(--c-accent);font-weight:600}
-/* свёрнуто: видна плашка-заголовок по центру с уголком; раскрыта — внутри вопросы (каждый тоже <details>) */
-.faq-box{max-width:760px;margin:0 auto;border-radius:var(--r-lg);background:var(--c-surface)}
-.faq-sum{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:var(--s-12);min-height:var(--h-button);padding:var(--s-16) var(--s-24);text-align:center}
-.faq-sum::-webkit-details-marker{display:none}
-.faq-sum h2{font-size:var(--fs-title);line-height:1.2}
-.faq-sum::after{content:'';flex:none;width:9px;height:9px;margin-top:-5px;border-right:2px solid var(--c-accent);border-bottom:2px solid var(--c-accent);transform:rotate(45deg);transition:transform .2s}
-.faq-box[open]>.faq-sum::after{transform:rotate(-135deg);margin-top:5px}
-.faq-list{display:flex;flex-direction:column;gap:var(--s-8);padding:0 var(--s-12) var(--s-12)}
-.faq-list details{border-radius:var(--r-md);background:var(--c-bg)}
-.faq-list summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;min-height:var(--h-touch);padding:var(--s-12) 48px var(--s-12) var(--s-16);font-size:var(--fs-body);font-weight:600;line-height:1.4;color:var(--c-text)}
+.faq-list{display:grid;gap:var(--s-8);margin-top:var(--s-12)}
+.faq-list details{border-radius:var(--r-md);background:var(--c-surface)}
+.faq-list summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:var(--s-12);min-height:var(--h-touch);padding:var(--s-16);font-size:15px;line-height:20px;font-weight:500}
 .faq-list summary::-webkit-details-marker{display:none}
-.faq-list summary::after{content:'+';content:'+' / '';position:absolute;right:var(--s-16);top:50%;transform:translateY(-50%);font-size:24px;font-weight:400;line-height:1;color:var(--c-accent);transition:transform .2s}
-.faq-list details[open]>summary::after{transform:translateY(-50%) rotate(45deg)}
-.faq-a{padding:0 var(--s-16) var(--s-16);color:var(--c-muted);font-size:var(--fs-small);line-height:1.65}
+.faq-list summary::after{content:'';flex:none;width:8px;height:8px;margin:-4px 4px 0;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);transition:transform .2s}
+.faq-list details[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.faq-a{padding:0 var(--s-16) var(--s-16);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
 .faq-a ul{margin:6px 0 0 18px}
-.faq-more{max-width:760px;margin:var(--s-12) auto 0;text-align:center;font-size:var(--fs-small);color:var(--c-muted)}
+.faq-list .faq-all{background:none}
+.faq-all>summary{justify-content:center;color:var(--c-accent)}
+.faq-all>.faq-list{margin-top:0}
+.faq-more{margin-top:var(--s-12);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
 
-/* ── КОНТАКТЫ И ПОДВАЛ ── */
-.contact{padding:var(--s-32) var(--s-24);text-align:center}
-.contact h2{font-size:var(--fs-heading);line-height:1.15;margin-bottom:var(--s-16)}
-/* соцсети — круглые значки в ряд по центру (Instagram, YouTube, Threads) */
-.social{display:flex;justify-content:center;flex-wrap:wrap;gap:var(--s-12)}
-/* подвал — footer.shell: padding .shell сильнее footer{…} */
-footer{border-top:1px solid var(--c-border)}
-footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
-.f-row{display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-caption);color:var(--c-muted);flex-wrap:wrap;gap:var(--s-12)}
-.f-row img{height:28px;width:auto;border-radius:6px}
-.f-row a{color:var(--c-accent);font-weight:600;text-decoration:none}
-.f-row a:hover{text-decoration:underline}
-/* «Уголок потребителя» и документы приложения — оферта, политика, контакты (тексты на русском): один ряд одинаковых скромных ссылок; переносятся между ссылками */
-.f-row .f-legal{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:var(--s-2) var(--s-12);max-width:100%}
-.f-row .f-legal a{color:var(--c-muted);font-weight:500;white-space:nowrap}
-.f-row .f-legal a:hover{color:var(--c-accent)}
-.f-otzyv{text-align:center;margin-bottom:var(--s-16)}
+/* ── ПОДВАЛ: surface, скруглён верх; язык — сегменты (один выбор языка на весь сайт, LANG_JS), «жалобы и предложения», «уголок
+   потребителя», соцсети, документы приложения, юрлицо ── */
+footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--c-surface);color:var(--c-muted)}
+.f-in{display:flex;flex-direction:column;gap:var(--s-8)}
+.f-lang{display:flex}
+.f-btns{display:grid;gap:var(--s-8);margin-top:var(--s-8)}
+.f-btns .btn,.social .ib{--tone-bg:var(--btn-runner);--tone-p:var(--btn-light-p);color:var(--c-text)}
+.f-btns .btn{min-height:var(--h-touch);font-size:15px}
+.social{display:flex;gap:var(--s-8);margin-top:var(--s-8)}
+.f-legal{margin-top:var(--s-12);font-size:13px;line-height:18px}
+.f-legal a{color:inherit;text-decoration:none}
+.f-legal a:hover{color:var(--c-accent)}
+.f-co{font-size:var(--fs-caption);line-height:var(--lh-caption)}
 
-/* ── ОКНО ВЫБОРА ФИЛИАЛА ── */
+/* ── ОКНО ВЫБОРА ФИЛИАЛА — нижний лист как в приложении: светлое стекло, верх 40; строки белые (18), выбранная — кольцо
+   и галочка, под ней действия: WhatsApp (маршрут — если открыли ради маршрута) и «позвонить» ── */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}
 .backdrop{position:absolute;inset:0;background:var(--c-scrim);border:0}
-.sheet{position:relative;background:var(--c-bg);color:var(--c-text);width:100%;max-width:480px;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:var(--s-32) var(--s-24);padding-bottom:calc(var(--s-24) + env(safe-area-inset-bottom));max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain}
-.sheet::before{content:'';position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--c-border)}
-@media(min-width:640px){.modal{align-items:center}.sheet{border-radius:var(--r-lg)}.sheet::before{display:none}}
+.sheet{position:relative;width:100%;max-width:480px;max-height:86vh;max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:var(--s-8) var(--s-16) calc(var(--s-24) + env(safe-area-inset-bottom));border-radius:var(--r-sheet) var(--r-sheet) 0 0;background:var(--c-glass-plain);color:var(--c-text)}
+.sheet::before{content:'';display:block;width:36px;height:5px;margin:0 auto;border-radius:3px;background:var(--c-border)}
+@media(min-width:640px){.modal{align-items:center}.sheet{padding-top:var(--s-16);border-radius:var(--r-sheet)}.sheet::before{display:none}}
 @keyframes up{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
-.sheet .x{position:absolute;top:12px;right:12px;border-radius:var(--r-pill);color:var(--c-text);cursor:pointer}
-.sheet .tag{margin-bottom:var(--s-4);font-size:var(--fs-body)}
-.sheet h3{font-size:var(--fs-heading);line-height:1.2;margin-bottom:var(--s-4);color:var(--c-text)}
-.sheet .status{font-size:15px;color:var(--c-muted);margin-bottom:var(--s-16)}
-/* строки окна — как карточки точек: название без номера, адрес, часы (кроме 24/7), ряд круглых значков по центру */
-.branch-row{display:flex;flex-direction:column;align-items:center;text-align:center;padding:var(--s-24) var(--s-16);margin-top:var(--s-12);border-radius:var(--r-lg);background:var(--c-bg);border:1px solid var(--c-border)}
-.br-top{display:flex;flex-direction:column;align-items:center;gap:var(--s-4);margin-bottom:var(--s-16)}
-.br-acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s-12)}
-.branch-row .bn small{display:block;font-family:var(--font-display);font-size:var(--fs-title);font-weight:600;text-transform:lowercase;color:var(--c-text)}
-.branch-row .bn b{display:block;margin-top:var(--s-4);font-weight:500;font-size:17px;color:var(--c-muted)}
-.branch-row .bn .hrs{display:block;font-size:15px;color:var(--c-muted);margin-top:var(--s-2);line-height:1.4}
-.branch-row .dist{font-size:15px;font-weight:600;color:var(--c-accent);white-space:nowrap;background:var(--c-bg);border-radius:var(--r-pill);padding:var(--s-4) var(--s-8)}
+.sheet .x{position:absolute;top:var(--s-16);right:var(--s-16);--tone-bg:var(--btn-runner);--tone-p:var(--btn-light-p);border-radius:50%;color:var(--c-text);cursor:pointer}
+.sheet h3{margin:14px 56px 0 0;font-size:var(--fs-title);line-height:var(--lh-title)}
+.sheet .status{margin:2px 56px var(--s-16) 0;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
+.branch-row{margin-top:var(--s-8);border-radius:18px;background:var(--c-bg)}
+.branch-row.on{outline:2px solid var(--c-accent);outline-offset:-2px}
+.br-pick{display:flex;align-items:center;gap:var(--s-12);width:100%;min-height:64px;padding:10px var(--s-16);border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bn{flex:1;display:flex;flex-direction:column;min-width:0}
+.bn i{font-style:normal;font-size:var(--fs-caption);line-height:var(--lh-caption);font-weight:600;color:var(--c-accent)}
+.bn b{font-size:15px;line-height:20px}
+.bn small{font-size:13px;line-height:18px;color:var(--c-muted)}
+.branch-row .dist{flex:none;font-size:var(--fs-small);font-weight:600;color:var(--c-accent);white-space:nowrap}
+.br-dot{flex:none;display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--c-input-border);border-radius:50%}
+.on .br-dot{border-color:var(--c-accent);background:var(--c-accent)}
+.on .br-dot::after{content:'';width:6px;height:11px;margin-top:-2px;border:solid var(--c-on-accent);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.br-acts{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-8);padding:0 var(--s-16) 14px}
+.on .br-acts{display:grid}
+.br-acts .btn{min-height:var(--h-btn-sm);padding:0 var(--s-8);font-size:15px}
+.br-acts>:first-child,.br-acts>:nth-child(4){grid-column:1/-1}
 
-@media(max-width:900px){
-  .hero{grid-template-columns:1fr;gap:var(--s-24)}
-  .hero-zone{order:-1;aspect-ratio:5/4;max-height:none}
-  .promo-grid{grid-template-columns:1fr;gap:var(--s-16)}
-  .promo-grid>.promo-tile:only-child{width:100%}
-  h1{font-size:36px}
-  .story-grid{grid-template-columns:1fr;gap:var(--s-16)}
-  .f-grid,.loc-grid{grid-template-columns:1fr}
-  .sc-row{grid-template-columns:repeat(2,1fr)}
-  .top-nav{display:none}
-  .f-head,.loc-head,.sc-head{flex-direction:column;align-items:flex-start}
+/* ── ТЕЛЕФОН И ПЛАНШЕТ (< 1024): пилюля и язык — светлое стекло над фото; «меню» — плавающая кнопка ── */
+@media(max-width:1023px){
+  .pill-point,.lang-dd summary{--tone-bg:var(--btn-glass);--tone-p:var(--btn-glass-p)}
+  .pp-t small{color:var(--c-text)}
+  .fab-menu{display:inline-flex}
 }
-
 @media(max-width:680px){
   .shell{padding:0 var(--s-16)}
-  .hbar{padding:var(--s-8) var(--s-16);gap:var(--s-8);min-height:60px}
-  .brand{display:none}
-  .pill-point{flex:1 1 auto;max-width:none}
-  .hero{padding:var(--s-4) var(--s-16) var(--s-24);gap:var(--s-16)}
-  .hero-badge{left:var(--s-12);bottom:var(--s-12);padding:var(--s-8) var(--s-12)}
-  h1{font-size:var(--fs-heading);line-height:1.15;margin-bottom:var(--s-8)}
-  .lead{font-size:var(--fs-small);margin-bottom:var(--s-16)}
-  .actions{flex-direction:column}
-  .actions .btn{width:100%}
-  .promo{padding:var(--s-8) var(--s-16) var(--s-16)}
-  .promo-t{font-size:18px}
-  .promo-s{font-size:var(--fs-caption)}
-  .promo-a{font-size:13px}
-  .tile-cap{padding:var(--s-12) var(--s-16)}
-  .story{padding-top:var(--s-24);padding-bottom:var(--s-24)}
-  .story h2,.f-head h2,.loc-head h2,.contact h2,.row-head h2{font-size:var(--fs-title)}
-  .f-grid,.sc-row{display:flex;gap:var(--s-8);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:var(--s-16);margin:0 calc(-1 * var(--s-16));padding:0 var(--s-16) var(--s-8)}
-  .f-grid article{flex:0 0 80%;scroll-snap-align:start;padding:var(--s-16) var(--s-16) var(--s-24)}
-  .f-ic{width:48px;height:48px;margin-bottom:var(--s-8)}
-  .f-grid h3{font-size:var(--fs-title)}
-  .f-grid p{font-size:17px}
-  .sc-row img{flex:0 0 58%;width:58%;scroll-snap-align:start}
-  .locations,.faq{padding:var(--s-24) 0}
-  .loc-head p{display:none}
-  .faq-list summary{font-size:var(--fs-small)}
-  .contact{padding:var(--s-24) var(--s-16)}
-  .fab-menu{display:inline-flex}
-  footer.shell{padding-bottom:calc(88px + env(safe-area-inset-bottom))}   /* под плавающей «меню» */
-  /* колонка по центру: кнопка «для жалоб», ряд ссылок, подпись и копирайт мелким */
-  .f-row{flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11px;gap:10px}
-  .f-row>a:first-child{display:none}
-  .f-row .f-legal{order:-1;gap:0 4px;margin-top:0}   /* блок теперь span после span — правило span+span{-4px} его не касается */
-  .f-row .f-legal a{display:inline-block;padding:6px 6px}
-  .f-row span+span{margin-top:-4px}
-  .hide-mobile{display:none}
+  .hit-row{scroll-padding:0 var(--s-16);padding-left:var(--s-16);padding-right:var(--s-16)}
 }
-/* уже 360 px: язык и пилюля делят строку, у пилюли — многоточие */
-@media(max-width:359px){.hbar{padding:var(--s-8) var(--s-12)}.pill-point{padding:0 var(--s-12)}}
+
+/* ── КОМПЬЮТЕР (≥ 1024): шапка строкой, hero в две колонки, сетки как в макете (Desktop), контейнер .shell ── */
+@media(min-width:1024px){
+  header{position:static;height:auto;pointer-events:auto;background:var(--c-bg)}
+  .hbar{max-width:1160px;margin:0 auto;padding:var(--s-16) var(--s-24);gap:var(--s-12)}
+  .brand,.hbar>.btn,.lang-sw .seg{display:inline-flex}
+  .hbar>.btn{min-height:var(--h-touch);padding:0 22px;font-size:15px}
+  .lang-dd{display:none}
+  .lang-sw{margin-left:0}
+  .lang-sw .seg-btn{padding:0 14px;font-size:var(--fs-small)}
+  .top-nav{position:static;flex:1;justify-content:center;flex-wrap:wrap;padding:0;overflow:visible}
+  .top-nav a{border:0;background:var(--c-surface);color:var(--c-text)}
+  .top-nav a:hover,.top-nav a:active{background:var(--c-raised)}
+  .hero{max-width:1160px;margin:var(--s-8) auto 0;padding:0 var(--s-24);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"c m" "t m";column-gap:40px}
+  .hero-zone{height:580px;border-radius:var(--r-lg)}
+  .hero-zone::before{display:none}
+  .hero-zone::after{height:200px}
+  .hero-nav{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--s-8)}
+  .hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}
+  .tag{font-size:15px;color:var(--c-muted);opacity:1}
+  h1{font-size:60px;line-height:64px;letter-spacing:-1.2px}
+  .hero-cap h1 span{color:var(--c-accent)}
+  .hero-text{align-self:start;padding:var(--s-16) 0 0}
+  .lead{max-width:520px;font-size:18px;line-height:27px}
+  .halal{width:72px;height:72px}
+  .actions{display:flex;flex-wrap:wrap}
+  .sec,footer{margin-top:calc(2 * var(--s-32))}
+  .sec h2{font-size:var(--fs-heading);line-height:var(--lh-heading)}
+  .promo-card{height:380px;margin-top:var(--s-16)}
+  .promo-card .sticker{left:var(--s-24);top:var(--s-24)}
+  .pc-cap{left:28px;right:28px;bottom:28px}
+  .pc-cap .t-big{font-size:34px;line-height:40px;letter-spacing:-.6px}
+  .pc-cap small{font-size:var(--fs-body);line-height:var(--lh-body)}
+  .grill-price{flex-direction:row;align-items:center;gap:var(--s-12)}
+  .grill-price s{font-size:18px}
+  .grill-price .sale{height:52px;padding:0 20px;font-size:20px}
+  .hit-row{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-24) var(--s-16);overflow:visible;padding:var(--s-16) var(--s-24) 0}
+  .hit{width:auto}
+  .hit .t-name{margin-top:10px;min-height:0;font-size:15px;line-height:20px}
+  .hit .t-price{font-size:var(--fs-body);line-height:var(--lh-body)}
+  .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:var(--s-32);align-items:start}
+  .about-p{margin-top:var(--s-12)}
+  .f-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+  .f-grid article{padding:18px}
+  .f-grid h3{font-size:var(--fs-body);line-height:var(--lh-body)}
+  .f-grid p{font-size:var(--fs-small);line-height:var(--lh-small)}
+  .locations{padding:56px 0}
+  .loc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-12);margin-top:20px}
+  .loc-card{padding:18px 20px}
+  .faq-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .faq-all{grid-column:1/-1}
+  footer{padding:40px 0}
+  .f-btns{grid-auto-flow:column;justify-content:start}
+}
 
 
 /* ── движение (владелец 1.11): появление при прокрутке, лёгкий параллакс (подъём и тени при наведении убраны 11.11 — плоско); классы ставит скрипт
@@ -459,12 +442,11 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
 .rv.rv-in{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms)}
 .rv-fast{transform:translate3d(0,16px,0)}
 .rv-fast.rv-in{transition-duration:.35s}
-.px-on .hero-zone .logo-art{transform:translate3d(0,var(--py,0px),0);will-change:transform}
-.px-on .story-photo img{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
+.px-on .hero-video{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
 @media(hover:hover){
 :where(.btn,.fab-menu,.ib,.pill,.pill-point,.lang-dd summary,.mm-tab,.mm-cat,.mm-mode-btn,.mm-lang-btn,.mm-search-btn,.mm-search-x,.mm-x,.mm-card-x,.sheet .x,.mm-only,.seg-btn):hover{background:var(--tone-p)}
 }
-@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.px-on .hero-zone .logo-art,.px-on .story-photo img{transform:none!important}html{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.px-on .hero-video{transform:none!important}html{scroll-behavior:auto}}
 
 /* ── MENU OVERLAY (owner 16.12: app style — the approved draft: Menu, MenuDesktop, Dish). Phone — a full-screen sheet; desktop
    (≥ 681) — a white sheet max 1120 with top corners 40 over the dimmed page (a click on the dimmed page closes the menu).
@@ -964,7 +946,7 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
 {"@type":"MenuItem","name":"Вупи-пай","offers":{"@type":"Offer","price":9000,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Фисташковый рулет","offers":{"@type":"Offer","price":9000,"priceCurrency":"KZT"}},
 {"@type":"MenuItem","name":"Дубайский","offers":{"@type":"Offer","price":13000,"priceCurrency":"KZT"}}]}]},
-{"@type":"FAQPage","@id":"https://tap.delcappuccino.kz/#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Когда работают кофейни Del Cappuccino?","acceptedAnswer":{"@type":"Answer","text":"4 кофейни работают круглосуточно, 24/7: ЖК Вавилон (Розыбакиева, 247/8), ЖК Комфорт Сити (Серкебаева, 146), БП Promenade (Абая, 44А), Del Cappuccino (Толе Би, 64). Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00."}},{"@type":"Question","name":"Где находятся кофейни Del Cappuccino в Алматы?","acceptedAnswer":{"@type":"Answer","text":"5 точек в Алматы:<ul><li>ЖК Вавилон (Розыбакиева, 247/8) — круглосуточно (24/7)<\/li><li>ЖК Комфорт Сити (Серкебаева, 146) — круглосуточно (24/7)<\/li><li>БП Promenade (Абая, 44А) — круглосуточно (24/7)<\/li><li>Del Cappuccino (Толе Би, 64) — круглосуточно (24/7)<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00<\/li><\/ul>"}},{"@type":"Question","name":"Продукция Del Cappuccino халал?","acceptedAnswer":{"@type":"Answer","text":"Да, продукция сертифицирована КМДБ Halal (halaldamu.kz)."}},{"@type":"Question","name":"Завтраки подают только утром?","acceptedAnswer":{"@type":"Answer","text":"Нет, завтраки весь день — любимые завтраки без привязки ко времени на часах."}},{"@type":"Question","name":"Как забронировать столик?","acceptedAnswer":{"@type":"Answer","text":"Нажмите «Забронировать столик» на сайте и выберите филиал — забронировать можно в WhatsApp или по телефону."}},{"@type":"Question","name":"Нужна ли предоплата за бронь?","acceptedAnswer":{"@type":"Answer","text":"Зависит от точки:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): за VIP-кабинки — предоплата<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): стандартная бронь — без предоплаты<\/li><li>Del Cappuccino (Толе Би, 64): столики — без предоплаты, если нет предварительного заказа по меню<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): бронь — без предоплаты<\/li><\/ul>"}},{"@type":"Question","name":"Как заказать еду домой?","acceptedAnswer":{"@type":"Answer","text":"Через кнопку «Заказать в приложении» на сайте — заказ онлайн на <a href=\"https://delcappuccino.kz/\">delcappuccino.kz<\/a>. Заказ навынос можно сделать и в WhatsApp филиала."}},{"@type":"Question","name":"Есть ли доставка?","acceptedAnswer":{"@type":"Answer","text":"Заказать онлайн можно через «Заказать в приложении» на сайте. Доставка по точкам:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): через все агрегаторы доставки<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): своя доставка по ЖК Комфорт Сити, а также Glovo, Яндекс Еда, Choco и Wolt<\/li><li>Del Cappuccino (Толе Би, 64): доставка нашим персоналом в радиусе до 800 м<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): доставка в пределах ЖК<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли парковка?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть парковка<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): общественная парковка у заведения<\/li><li>Del Cappuccino (Толе Би, 64): городская парковка, для VIP-гостей — парковка во внутреннем дворе<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): парковка внутри ЖК<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли Wi-Fi?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть Wi-Fi<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): бесплатный Wi-Fi<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): есть Wi-Fi<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли детская зона?","acceptedAnswer":{"@type":"Answer","text":"Да, детская зона — в ЖК Вавилон."}},{"@type":"Question","name":"Какие есть VIP-залы и залы для банкетов?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): VIP-залы на 10–15 и 20–25 человек, закрытые VIP-кабинки, зал на 30–35 человек для банкетов<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): VIP-кабинка<\/li><li>БП Promenade (Абая, 44А): VIP-зал до 20 человек для конференций, семинаров, банкетов и деловых встреч; трансляция видео на телевизорах; общий зал до 60 человек; кофе-брейки на 20–70 человек<\/li><\/ul>"}},{"@type":"Question","name":"Можно ли провести у вас банкет?","acceptedAnswer":{"@type":"Answer","text":"Да, проведём ваше событие для компании до 40 человек. VIP-залы подходят для деловых завтраков, камерных встреч и мастер-классов."}},{"@type":"Question","name":"Где можно поработать или провести деловую встречу?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>БП Promenade (Абая, 44А): зона для фрилансеров; деловое питание — бизнес-ланчи, деловые обеды и ужины; VIP-зал до 20 человек; трансляция видео на телевизорах<\/li><\/ul>"}},{"@type":"Question","name":"Где есть намазхана?","acceptedAnswer":{"@type":"Answer","text":"Намазхана есть в ЖК Комфорт Сити (Серкебаева, 146) и БП Promenade (Абая, 44А)."}},{"@type":"Question","name":"Можно ли прийти с животными?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): с животными — только на летней площадке, большую собаку — в наморднике<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): навынос можно с животными<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли меню на казахском и английском?","acceptedAnswer":{"@type":"Answer","text":"Да, в меню на сайте язык переключается: ҚАЗ, РУС или ENG."}},{"@type":"Question","name":"Где посмотреть меню и цены?","acceptedAnswer":{"@type":"Answer","text":"Меню с фото и составом блюд — <a href=\"https://tap.delcappuccino.kz/#menu\">в меню на сайте<\/a>, всё меню с ценами текстом — <a href=\"https://tap.delcappuccino.kz/menyu\">tap.delcappuccino.kz/menyu<\/a>."}}]}
+{"@type":"FAQPage","@id":"https://tap.delcappuccino.kz/#faq","inLanguage":"ru","mainEntity":[{"@type":"Question","name":"Когда работают кофейни Del Cappuccino?","acceptedAnswer":{"@type":"Answer","text":"4 кофейни работают круглосуточно, 24/7: ЖК Вавилон (Розыбакиева, 247/8), ЖК Комфорт Сити (Серкебаева, 146), БП Promenade (Абая, 44А), Del Cappuccino (Толе Би, 64). Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00."}},{"@type":"Question","name":"Где находятся кофейни Del Cappuccino в Алматы?","acceptedAnswer":{"@type":"Answer","text":"5 точек в Алматы:<ul><li>ЖК Вавилон (Розыбакиева, 247/8) — круглосуточно (24/7)<\/li><li>ЖК Комфорт Сити (Серкебаева, 146) — круглосуточно (24/7)<\/li><li>БП Promenade (Абая, 44А) — круглосуточно (24/7)<\/li><li>Del Cappuccino (Толе Би, 64) — круглосуточно (24/7)<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00<\/li><\/ul>"}},{"@type":"Question","name":"Продукция Del Cappuccino халал?","acceptedAnswer":{"@type":"Answer","text":"Да, продукция сертифицирована КМДБ Halal (halaldamu.kz)."}},{"@type":"Question","name":"Завтраки подают только утром?","acceptedAnswer":{"@type":"Answer","text":"Нет, завтраки весь день — любимые завтраки без привязки ко времени на часах."}},{"@type":"Question","name":"Как забронировать столик?","acceptedAnswer":{"@type":"Answer","text":"Нажмите «Бронь столика» на сайте и выберите филиал — забронировать можно в WhatsApp или по телефону."}},{"@type":"Question","name":"Нужна ли предоплата за бронь?","acceptedAnswer":{"@type":"Answer","text":"Зависит от точки:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): за VIP-кабинки — предоплата<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): стандартная бронь — без предоплаты<\/li><li>Del Cappuccino (Толе Би, 64): столики — без предоплаты, если нет предварительного заказа по меню<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): бронь — без предоплаты<\/li><\/ul>"}},{"@type":"Question","name":"Как заказать еду домой?","acceptedAnswer":{"@type":"Answer","text":"Заказ онлайн — на <a href=\"https://delcappuccino.kz/\">delcappuccino.kz<\/a>. Заказ навынос можно сделать и в WhatsApp филиала."}},{"@type":"Question","name":"Есть ли доставка?","acceptedAnswer":{"@type":"Answer","text":"Заказать онлайн можно на <a href=\"https://delcappuccino.kz/\">delcappuccino.kz<\/a>. Доставка по точкам:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): через все агрегаторы доставки<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): своя доставка по ЖК Комфорт Сити, а также Glovo, Яндекс Еда, Choco и Wolt<\/li><li>Del Cappuccino (Толе Би, 64): доставка нашим персоналом в радиусе до 800 м<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): доставка в пределах ЖК<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли парковка?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть парковка<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): общественная парковка у заведения<\/li><li>Del Cappuccino (Толе Би, 64): городская парковка, для VIP-гостей — парковка во внутреннем дворе<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): парковка внутри ЖК<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли Wi-Fi?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть Wi-Fi<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): бесплатный Wi-Fi<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): есть Wi-Fi<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли детская зона?","acceptedAnswer":{"@type":"Answer","text":"Да, детская зона — в ЖК Вавилон."}},{"@type":"Question","name":"Какие есть VIP-залы и залы для банкетов?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): VIP-залы на 10–15 и 20–25 человек, закрытые VIP-кабинки, зал на 30–35 человек для банкетов<\/li><li>ЖК Комфорт Сити (Серкебаева, 146): VIP-кабинка<\/li><li>БП Promenade (Абая, 44А): VIP-зал до 20 человек для конференций, семинаров, банкетов и деловых встреч; трансляция видео на телевизорах; общий зал до 60 человек; кофе-брейки на 20–70 человек<\/li><\/ul>"}},{"@type":"Question","name":"Можно ли провести у вас банкет?","acceptedAnswer":{"@type":"Answer","text":"Да, проведём ваше событие для компании до 40 человек. VIP-залы подходят для деловых завтраков, камерных встреч и мастер-классов."}},{"@type":"Question","name":"Где можно поработать или провести деловую встречу?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>БП Promenade (Абая, 44А): зона для фрилансеров; деловое питание — бизнес-ланчи, деловые обеды и ужины; VIP-зал до 20 человек; трансляция видео на телевизорах<\/li><\/ul>"}},{"@type":"Question","name":"Где есть намазхана?","acceptedAnswer":{"@type":"Answer","text":"Намазхана есть в ЖК Комфорт Сити (Серкебаева, 146) и БП Promenade (Абая, 44А)."}},{"@type":"Question","name":"Можно ли прийти с животными?","acceptedAnswer":{"@type":"Answer","text":"<ul><li>ЖК Вавилон (Розыбакиева, 247/8): с животными — только на летней площадке, большую собаку — в наморднике<\/li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): навынос можно с животными<\/li><\/ul>"}},{"@type":"Question","name":"Есть ли меню на казахском и английском?","acceptedAnswer":{"@type":"Answer","text":"Да, в меню на сайте язык переключается: ҚАЗ, РУС или ENG."}},{"@type":"Question","name":"Где посмотреть меню и цены?","acceptedAnswer":{"@type":"Answer","text":"Меню с фото и составом блюд — <a href=\"https://tap.delcappuccino.kz/#menu\">в меню на сайте<\/a>, всё меню с ценами текстом — <a href=\"https://tap.delcappuccino.kz/menyu\">tap.delcappuccino.kz/menyu<\/a>."}}]}
 ]}
 </script>
 </head>
@@ -977,19 +959,19 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
 <div class="intro" aria-hidden="true"><div class="logo-art"><img class="logo-art-text" src="assets/logo-text.73de0587.svg" width="317" height="130" loading="lazy" decoding="async" alt=""><img class="logo-art-moped" src="assets/moped-side.5c84289d.svg" width="103" height="64" loading="lazy" decoding="async" alt=""></div></div>
 
 <script>/* ранний клик: до кода главной (assets/home.<хэш>.js, defer) вызов из onclick ждёт его в dcQ — tools/home.js */
-(function(w){var q=w.dcQ=[];['goHome','openModal','openMenu','openGrill'].forEach(function(n){w[n]=function(){q.push([n,[].slice.call(arguments)])}})})(window);</script>
+(function(w){var q=w.dcQ=[];['goHome','openModal','openMenu','openGrill','openDish'].forEach(function(n){w[n]=function(){q.push([n,[].slice.call(arguments)])}})})(window);</script>
 <header>
   <div class="hbar">
     <a class="brand" href="#top" onclick="event.preventDefault();goHome()" aria-label="Del Cappuccino — на главную">
       <img class="logo-d" src="assets/logo-lockup-256.webp" srcset="assets/logo-lockup-128.webp 128w, assets/logo-lockup-256.webp 256w" sizes="81px" width="256" height="127" alt="Del Cappuccino">
     </a>
-    <!-- пилюля точки (как в приложении): открывает окно выбора филиала; запомненную точку и её часы подставляет скрипт внизу -->
-    <button class="pill-point" id="pill-point" type="button" onclick="track('cta_route',{src:'pill'});openModal('route')"><b>5 точек</b><span> · кофейни 24/7</span><i aria-hidden="true">›</i></button>
-    <nav class="top-nav">
+    <!-- пилюля точки (как в приложении): открывает окно выбора филиала; выбранную или ближайшую точку и её часы подставляет скрипт внизу -->
+    <button class="pill-point" id="pill-point" type="button" onclick="track('cta_route',{src:'pill'});openModal('route')"><span class="pp-pin"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><span class="pp-t"><b>del Cappuccino</b><small>5 точек · кофейни 24/7</small></span><i aria-hidden="true">›</i></button>
+    <nav class="top-nav" aria-label="Разделы">
       <a href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'nav'});openMenu()">Меню</a>
-      <a href="#about">О нас</a>
-      <a href="#features">Формат</a>
+      <a href="#promo">Акции</a>
       <a href="#locations">Адреса</a>
+      <a href="#about">О нас</a>
       <a href="#faq">Вопросы</a>
     </nav>
     <nav class="lang-sw" aria-label="Язык сайта">
@@ -998,209 +980,191 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
       <a href="/kk/" lang="kk" hreflang="kk" onclick="track('lang_switch',{lang:'kk'})">ҚАЗ</a>
       <a href="/en/" lang="en" hreflang="en" onclick="track('lang_switch',{lang:'en'})">ENG</a>
       </div></details>
+      <span class="seg"><a class="seg-btn" href="/kk/" lang="kk" hreflang="kk" onclick="track('lang_switch',{lang:'kk'})">қаз</a><a class="seg-btn" href="/" lang="ru" aria-current="page">рус</a><a class="seg-btn" href="/en/" lang="en" hreflang="en" onclick="track('lang_switch',{lang:'en'})">eng</a></span>
     </nav>
+    <button type="button" class="btn secondary" disabled>Заказать в приложении <small>скоро</small></button>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero shell">
-    <!-- видеозона: пока фирменный зелёный и логотип (видео владелец ещё не утвердил — файлы видео в репозиторий не кладём) -->
+  <section class="hero">
     <div class="hero-zone">
-      <div class="logo-art" role="img" aria-label="del Cappuccino · coffee &amp; food"><img class="logo-art-text" src="assets/logo-text.73de0587.svg" width="317" height="130" fetchpriority="high" alt=""><img class="logo-art-moped" src="assets/moped-side.5c84289d.svg" width="103" height="64" alt=""></div>
-      <div class="hero-badge">
-        <b>24/7</b>
-        <div><span>кофейни</span><span>без выходных</span></div>
-      </div>
+      <!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License; клип — tools/build_sub_video.py; docs/LICENSES-media.md -->
+      <video class="hero-video" poster="assets/latte-pour-poster.eace987c.webp" width="960" height="654" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
+        <source src="assets/latte-pour.0aa34e2d.webm" type="video/webm">
+        <source src="assets/latte-pour.eaff9eed.mp4" type="video/mp4">
+      </video>
+      <nav class="hero-nav" aria-label="Меню">
+        <a class="pill glass-dark" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hero'});openMenu()">меню</a>
+        <a class="pill glass-dark" href="#menu-togo" onclick="event.preventDefault();track('cta_menu',{src:'hero_togo'});openMenu('togo')">bakery to go</a>
+        <a class="pill glass-dark" href="#menu-grill" onclick="event.preventDefault();openGrill()">курица гриль</a>
+      </nav>
     </div>
-    <div class="hero-text">
+    <div class="hero-cap">
       <p class="tag">кофейни в Алматы · coffee &amp; food</p>
       <h1>Вкус,<br>который<br>собирает <span>близких</span></h1>
-      <p class="lead">Завтраки весь день, любимая кухня и хороший кофе. Кофейни работают круглосуточно, чтобы вкусный перерыв всегда был рядом, а в bakery to go — десерты и кофе с собой.</p>
+    </div>
+    <div class="hero-text">
+      <div class="hero-intro">
+        <p class="lead">Завтраки весь день, любимая кухня и хороший кофе. Кофейни работают круглосуточно, чтобы вкусный перерыв всегда был рядом, а в bakery to go — десерты и кофе с собой.</p>
+        <img class="halal" src="assets/halal-104.webp" srcset="assets/halal-104.webp 104w, assets/halal-156.webp 156w" sizes="(min-width:1024px) 72px, 64px" width="104" height="104" decoding="async" alt="КМДБ Halal — продукция сертифицирована">
+      </div>
       <div class="actions">
-        <button class="btn highlight" type="button" onclick="track('cta_book');openModal('book')">Забронировать столик</button>
-        <a class="btn" href="https://delcappuccino.kz/" target="_blank" rel="noopener" onclick="track('cta_order')">Заказать в приложении</a>
-        <button class="btn secondary" type="button" onclick="track('cta_menu');openMenu()">Посмотреть меню</button>
-        <button class="btn secondary hide-mobile" type="button" onclick="track('cta_route');openModal('route')">Построить маршрут</button>
-      </div>
-      <div class="halal-badge">
-        <img src="assets/halal-104.webp" srcset="assets/halal-104.webp 104w, assets/halal-156.webp 156w" sizes="48px" width="104" height="104" decoding="async" alt="КМДБ Halal">
-        <span>Продукция сертифицирована<br>КМДБ · halaldamu.kz</span>
+        <button class="btn" type="button" onclick="track('cta_book');openModal('book')">Бронь столика</button>
+        <button class="btn secondary" type="button" onclick="track('cta_route');openModal('route')"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</button>
+        <!-- owner 16.12: inactive until the iPhone app — кнопку собирает tools/seo_jsonld.py (ORDER_ON) -->
+        <button type="button" class="btn secondary" disabled>Заказать в приложении <small>скоро</small></button>
       </div>
     </div>
   </section>
 
-  <section class="promo shell" aria-labelledby="promo-h">
-    <div class="row-head"><h2 id="promo-h">акции</h2></div>
-    <div class="promo-grid">
-      <!-- Акция «Курица гриль»: видео в окне огня (tools/flame_frame.py), цена; плитка — ссылка на гриль; /kk/, /en/ — grill_card -->
-      <a class="promo-tile grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 3990 ₸ вместо 6000 ₸ — смотреть в меню">
-        <div class="grill-frame">
-          <svg class="grill-fire" viewBox="0 0 910 620" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="grill-fire-outer" fill="#F23A10" d="M0 620 L910 620 L910 248 C910 176 857 124 822 62 C787 124 717 176 670 197 C624 155 531 72 472 0 C414 83 356 145 309 186 C263 155 193 114 146 72 C112 124 42 176 0 248 Z"/><path class="grill-fire-inner" fill="#FFE500" d="M11 558 C11 585 29 601 60 601 L850 601 C881 601 899 585 899 558 L899 255 C899 206 863 163 820 125 C796 163 729 206 686 217 C619 179 534 115 473 77 C425 125 352 179 309 206 C266 179 193 147 126 120 C84 158 35 206 11 255 Z"/></svg>
-          <div class="grill-win">
-            <video class="grill-video" poster="assets/grill-poster.e74142ba.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
-            <source src="assets/grill-closeup.701739c2.mp4" type="video/mp4">
-            </video>
-            <span class="grill-price" aria-hidden="true"><s>6000</s>&nbsp;<span class="sale">3990&nbsp;₸</span></span>
-          </div>
-        </div>
-      </a>
-<!-- Плитка подписки (видео налива кофе) — собирает tools/seo_jsonld.py, руками не править -->
-    <div class="promo-tile sub-tile">
-      <!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License; клип — tools/build_sub_video.py; docs/LICENSES-media.md -->
-      <video class="sub-video" poster="/assets/latte-pour-poster.eace987c.webp" width="960" height="654" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
-        <source src="/assets/latte-pour.0aa34e2d.webm" type="video/webm">
-        <source src="/assets/latte-pour.eaff9eed.mp4" type="video/mp4">
-      </video>
-      <p class="tile-cap"><b class="promo-t">кофейная подписка</b> <span class="promo-s">скоро, в приложении</span></p>
-    </div>
-<!-- /подписка -->
-    </div>
-    <div class="promo-run" onclick="openGrill()"><div class="grill-ticker" aria-hidden="true"><span>ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ ·</span><span>ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ · ВНИМАНИЕ ·</span></div></div>
+  <section class="promo sec shell" id="promo" aria-labelledby="promo-h">
+    <h2 id="promo-h">акции</h2>
+<!-- Акция «Курица гриль» — карточка приложения; собирает tools/seo_jsonld.py (цены — из MENU_KITCHEN), руками не править -->
+    <a class="promo-card grill-promo" href="#menu-grill" onclick="event.preventDefault();openGrill()" aria-label="Курица гриль за 3 990 ₸ вместо 6 000 ₸ — смотреть в меню">
+      <video class="grill-video" poster="assets/grill-poster.e74142ba.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"><source src="assets/grill-closeup.701739c2.mp4" type="video/mp4"></video>
+      <span class="sticker">акция</span>
+      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Курица гриль</b><small>смотреть в меню</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">3 990 ₸</span></span></span>
+    </a>
+<!-- /акция -->
   </section>
 
-  <section class="story shell" id="about">
-    <div class="story-grid">
-      <div class="story-photo"><img src="assets/photo_10-900.webp" srcset="assets/photo_10-480.webp 480w, assets/photo_10-900.webp 900w, assets/photo_10-1600.webp 1600w" sizes="(max-width:680px) calc(100vw - 32px), (max-width:900px) calc(100vw - 48px), 540px" width="1600" height="1066" loading="lazy" decoding="async" alt="Команда del Cappuccino"></div>
-      <div>
-        <h2>Кофе, еда<br>и <span>забота</span></h2>
-        <p>Зайти по дороге, провести встречу, позавтракать поздним утром или заказать любимые блюда домой. Для семейных визитов в ЖК Вавилон есть детская зона, для спокойных встреч — VIP-залы, а для молитвы — намазхана.</p>
-        <div class="stats">
-          <div><b>24/7</b><span>4 кофейни</span></div>
-          <div><b>5</b><span>точек</span></div>
-          <div><b lang="en">all day</b><span>завтраки</span></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<!-- Хиты меню: позиции с пометкой «хит» и фото — собирает tools/seo_jsonld.py из MENU_* и menu/cards.json, руками не править -->
+<section class="hits sec" id="hits" aria-labelledby="hits-h">
+  <div class="row-head shell"><h2 id="hits-h">хиты меню</h2><a class="more" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hits'});openMenu()">всё меню ›</a></div>
+  <div class="hit-row">
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Капучино','Классический кофе',this)"><span class="ph"><img src="img/menu/kapuchino-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">от 1 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Деревенский завтрак','Завтраки',this)"><span class="ph"><img src="img/menu/derevenskij-zavtrak-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Деревенский завтрак</span><b class="t-price">2 900 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Чай по-казахски (нават, иримшик)','Авторские чаи',this)"><span class="ph"><img src="img/menu/chaj-po-kazahski-navat-irimshik-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Чай по-казахски (нават, иримшик)</span><b class="t-price">от 1 500 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Мини-панкейки','Сладкие завтраки',this)"><span class="ph"><img src="img/menu/mini-pankejki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Мини-панкейки</span><b class="t-price">2 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Манго-маракуйя','Лимонады',this)"><span class="ph"><img src="img/menu/mango-marakujya-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">от 1 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Салат с запечённой сёмгой в соусе терияки','Салаты',this)"><span class="ph"><img src="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Салат с запечённой сёмгой в соусе терияки</span><b class="t-price">3 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Боул с сёмгой','Боулы',this)"><span class="ph"><img src="img/menu/boul-s-semgoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Боул с сёмгой</span><b class="t-price">3 700 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Кесадилья с курицей','Сэндвичи / Закуски',this)"><span class="ph"><img src="img/menu/kesadilya-s-kuricej-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Кесадилья с курицей</span><b class="t-price">3 000 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Пепперони','Пицца',this)"><span class="ph"><img src="img/menu/pepperoni-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Жареный рис с хрустящей курочкой','Паназия',this)"><span class="ph"><img src="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Жареный рис с хрустящей курочкой</span><b class="t-price">3 000 ₸</b></a>
+  </div>
+</section>
+<!-- /хиты -->
 
-  <section class="features" id="features">
-    <div class="shell">
-      <div class="f-head">
-        <h2>Место для <span>ваших планов</span></h2>
-      </div>
-      <div class="f-grid">
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-247"/></svg><h3>Круглосуточно</h3><p>Четыре кофейни работают 24/7 — заходите, когда удобно вам. Bakery to go на Жандосова — ежедневно с 07:00 до 22:00.</p></article>
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-breakfast"/></svg><h3>Завтраки весь день</h3><p>Любимые завтраки без привязки ко времени на часах.</p></article>
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-kids"/></svg><h3>Детская зона</h3><p>Игровая зона в ЖК Вавилон.</p></article>
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-vip"/></svg><h3>VIP-залы</h3><p>Для деловых завтраков, камерных встреч и мастер-классов.</p></article>
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-banquet"/></svg><h3>Банкеты</h3><p>Проведём ваше событие для компании до 40 человек.</p></article>
-        <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-namaz"/></svg><h3>Намазхана</h3><p>Отдельное пространство для молитвы в комфортной обстановке.</p></article>
+  <section class="about sec shell" id="about">
+    <div>
+      <h2>Кофе, еда<br>и <span>забота</span></h2>
+      <p class="about-p">Зайти по дороге, провести встречу, позавтракать поздним утром или заказать любимые блюда домой. Для семейных визитов в ЖК Вавилон есть детская зона, для спокойных встреч — VIP-залы, а для молитвы — намазхана.</p>
+      <div class="stats">
+        <div><b>24/7</b><span>4 кофейни</span></div>
+        <div><b>5</b><span>точек в Алматы</span></div>
+        <div><b lang="en">all day</b><span>завтраки</span></div>
       </div>
     </div>
-  </section>
-
-  <section class="showcase shell">
-    <div class="sc-head">
-      <h2>Фирменный стиль<br>в каждой детали</h2>
-      <p>Один и тот же характер бренда — на вывеске, стаканчике, крафт-пакете и фартуке бариста.</p>
-    </div>
-    <div class="sc-row">
-      <img src="assets/photo_06-640.webp" srcset="assets/photo_06-320.webp 320w, assets/photo_06-640.webp 640w" sizes="(max-width:680px) 58vw, (max-width:900px) calc(50vw - 30px), 265px" width="640" height="854" loading="lazy" decoding="async" alt="Крафт-пакеты del Cappuccino">
-      <img src="assets/photo_07-640.webp" srcset="assets/photo_07-320.webp 320w, assets/photo_07-640.webp 640w" sizes="(max-width:680px) 58vw, (max-width:900px) calc(50vw - 30px), 265px" width="640" height="854" loading="lazy" decoding="async" alt="Стаканчики del Cappuccino">
-      <img src="assets/photo_08-640.webp" srcset="assets/photo_08-320.webp 320w, assets/photo_08-640.webp 640w" sizes="(max-width:680px) 58vw, (max-width:900px) calc(50vw - 30px), 265px" width="640" height="853" loading="lazy" decoding="async" alt="Кофе навынос">
-      <img src="assets/photo_09-640.webp" srcset="assets/photo_09-320.webp 320w, assets/photo_09-640.webp 640w" sizes="(max-width:680px) 58vw, (max-width:900px) calc(50vw - 30px), 265px" width="640" height="854" loading="lazy" decoding="async" alt="Упаковка пиццы del Cappuccino">
+    <div class="f-grid" id="features">
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-247"/></svg><h3>Круглосуточно</h3><p>Четыре кофейни работают 24/7 — заходите, когда удобно вам. Bakery to go на Жандосова — ежедневно с 07:00 до 22:00.</p></article>
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-breakfast"/></svg><h3>Завтраки весь день</h3><p>Любимые завтраки без привязки ко времени на часах.</p></article>
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-kids"/></svg><h3>Детская зона</h3><p>Игровая зона в ЖК Вавилон.</p></article>
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-vip"/></svg><h3>VIP-залы</h3><p>Для деловых завтраков, камерных встреч и мастер-классов.</p></article>
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-banquet"/></svg><h3>Банкеты</h3><p>Проведём ваше событие для компании до 40 человек.</p></article>
+      <article><svg class="f-ic" aria-hidden="true" focusable="false"><use href="#f-namaz"/></svg><h3>Намазхана</h3><p>Отдельное пространство для молитвы в комфортной обстановке.</p></article>
     </div>
   </section>
 </main>
 
-<section class="locations" id="locations">
+<section class="locations sec" id="locations">
   <div class="shell">
-    <div class="loc-head">
-      <div><h2>Выберите<br><span>свой филиал</span></h2></div>
-      <p>Позвоните напрямую, откройте маршрут в 2GIS — или напишите нам в WhatsApp для брони столика или заказа навынос.</p>
-    </div>
+    <h2>Адреса</h2>
+    <p class="loc-p">Позвоните напрямую, откройте маршрут в 2GIS — или напишите нам в WhatsApp для брони столика или заказа навынос.</p>
+    <p class="near-tag" hidden>ближайшая к вам</p>
     <div class="loc-grid" id="loc-grid">
 <!-- Точки: из BRANCHES собирает tools/seo_jsonld.py — видны без JS поисковикам и ИИ, руками не править -->
     <div class="loc-card">
-      <small>ЖК Вавилон</small>
+      <div class="lc-head"><small>ЖК Вавилон</small><span class="lc-hrs">24/7</span></div>
       <h3>Розыбакиева, 247/8</h3>
       <p class="loc-amen"><span>детская зона</span> · <span>VIP-залы</span> · <span>VIP-кабинки</span> · <span>банкетный зал</span> · <span>Wi-Fi</span> · <span>парковка</span></p>
       <div class="loc-links">
-        <a class="ib route" href="https://2gis.kz/almaty/search/%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0%20247%2F8" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'01 · ЖК Вавилон'})" aria-label="Маршрут" title="Маршрут"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></a>
-        <a class="ib" href="tel:+77025672332" onclick="track('loc_call',{branch:'01 · ЖК Вавилон'})" aria-label="Позвонить" title="Позвонить"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a>
-        <a class="ib wa" href="https://wa.me/77025672332?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0%2C%20247%2F8" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'01 · ЖК Вавилон'})" aria-label="WhatsApp" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></a>
+        <a class="btn xs secondary" href="tel:+77025672332" onclick="track('loc_call',{branch:'01 · ЖК Вавилон'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Позвонить</a>
+        <a class="btn xs secondary wa" href="https://wa.me/77025672332?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0%2C%20247%2F8" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'01 · ЖК Вавилон'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn xs secondary" href="https://2gis.kz/almaty/search/%D0%A0%D0%BE%D0%B7%D1%8B%D0%B1%D0%B0%D0%BA%D0%B8%D0%B5%D0%B2%D0%B0%20247%2F8" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'01 · ЖК Вавилон'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
       </div>
     </div>
     <div class="loc-card">
-      <small>ЖК Комфорт Сити</small>
+      <div class="lc-head"><small>ЖК Комфорт Сити</small><span class="lc-hrs">24/7</span></div>
       <h3>Серкебаева, 146</h3>
       <p class="loc-amen"><span>VIP-кабинка</span> · <span>намазхана</span> · <span>бесплатный Wi-Fi</span> · <span>парковка</span></p>
       <div class="loc-links">
-        <a class="ib route" href="https://2gis.kz/almaty/search/%D0%A1%D0%B5%D1%80%D0%BA%D0%B5%D0%B1%D0%B0%D0%B5%D0%B2%D0%B0%20146" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'02 · ЖК Комфорт Сити'})" aria-label="Маршрут" title="Маршрут"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></a>
-        <a class="ib" href="tel:+77053673232" onclick="track('loc_call',{branch:'02 · ЖК Комфорт Сити'})" aria-label="Позвонить" title="Позвонить"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a>
-        <a class="ib wa" href="https://wa.me/77053673232?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A1%D0%B5%D1%80%D0%BA%D0%B5%D0%B1%D0%B0%D0%B5%D0%B2%D0%B0%2C%20146" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'02 · ЖК Комфорт Сити'})" aria-label="WhatsApp" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></a>
+        <a class="btn xs secondary" href="tel:+77053673232" onclick="track('loc_call',{branch:'02 · ЖК Комфорт Сити'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Позвонить</a>
+        <a class="btn xs secondary wa" href="https://wa.me/77053673232?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A1%D0%B5%D1%80%D0%BA%D0%B5%D0%B1%D0%B0%D0%B5%D0%B2%D0%B0%2C%20146" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'02 · ЖК Комфорт Сити'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn xs secondary" href="https://2gis.kz/almaty/search/%D0%A1%D0%B5%D1%80%D0%BA%D0%B5%D0%B1%D0%B0%D0%B5%D0%B2%D0%B0%20146" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'02 · ЖК Комфорт Сити'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
       </div>
     </div>
     <div class="loc-card">
-      <small>БП Promenade</small>
+      <div class="lc-head"><small>БП Promenade</small><span class="lc-hrs">24/7</span></div>
       <h3>Абая, 44А</h3>
       <p class="loc-about">Пространство для работы, встреч и отдыха. Рядом — спорткомплекс «Балуан Шолак» и Центральный стадион.</p>
       <p class="loc-amen"><span>VIP-зал</span> · <span>зал до 60 человек</span> · <span>зона для фрилансеров</span> · <span>намазхана</span> · <span>летняя площадка</span></p>
       <div class="loc-links">
-        <a class="ib route" href="https://2gis.kz/almaty/search/%D0%90%D0%B1%D0%B0%D1%8F%2044%D0%90" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'03 · БП Promenade'})" aria-label="Маршрут" title="Маршрут"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></a>
-        <a class="ib" href="tel:+77770355617" onclick="track('loc_call',{branch:'03 · БП Promenade'})" aria-label="Позвонить" title="Позвонить"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a>
-        <a class="ib wa" href="https://wa.me/77770355617?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%90%D0%B1%D0%B0%D1%8F%2C%2044%D0%90" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'03 · БП Promenade'})" aria-label="WhatsApp" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></a>
+        <a class="btn xs secondary" href="tel:+77770355617" onclick="track('loc_call',{branch:'03 · БП Promenade'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Позвонить</a>
+        <a class="btn xs secondary wa" href="https://wa.me/77770355617?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%90%D0%B1%D0%B0%D1%8F%2C%2044%D0%90" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'03 · БП Promenade'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn xs secondary" href="https://2gis.kz/almaty/search/%D0%90%D0%B1%D0%B0%D1%8F%2044%D0%90" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'03 · БП Promenade'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
       </div>
     </div>
     <div class="loc-card">
-      <small>Del Cappuccino</small>
+      <div class="lc-head"><small>Del Cappuccino</small><span class="lc-hrs">24/7</span></div>
       <h3>Толе Би, 64</h3>
       <p class="loc-amen"><span>доставка до 800 м</span> · <span>парковка</span></p>
       <div class="loc-links">
-        <a class="ib route" href="https://2gis.kz/almaty/search/%D0%A2%D0%BE%D0%BB%D0%B5%20%D0%91%D0%B8%2064" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'04 · Del Cappuccino'})" aria-label="Маршрут" title="Маршрут"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></a>
-        <a class="ib" href="tel:+77769079070" onclick="track('loc_call',{branch:'04 · Del Cappuccino'})" aria-label="Позвонить" title="Позвонить"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a>
-        <a class="ib wa" href="https://wa.me/77769079070?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A2%D0%BE%D0%BB%D0%B5%20%D0%91%D0%B8%2C%2064" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'04 · Del Cappuccino'})" aria-label="WhatsApp" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></a>
+        <a class="btn xs secondary" href="tel:+77769079070" onclick="track('loc_call',{branch:'04 · Del Cappuccino'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Позвонить</a>
+        <a class="btn xs secondary wa" href="https://wa.me/77769079070?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%B1%D1%80%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D1%82%D1%8C%20%D1%81%D1%82%D0%BE%D0%BB%D0%B8%D0%BA%20%D0%B2%20Del%20Cappuccino%2C%20%D0%A2%D0%BE%D0%BB%D0%B5%20%D0%91%D0%B8%2C%2064" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'04 · Del Cappuccino'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn xs secondary" href="https://2gis.kz/almaty/search/%D0%A2%D0%BE%D0%BB%D0%B5%20%D0%91%D0%B8%2064" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'04 · Del Cappuccino'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
       </div>
     </div>
     <div class="loc-card">
-      <small>Bakery to go · ЖК Rams City</small>
+      <div class="lc-head"><small>Bakery to go · ЖК Rams City</small><span class="lc-hrs">07:00–22:00</span></div>
       <h3>Жандосова, 94/12</h3>
-      <p class="loc-meta"><b>ежедневно 07:00–22:00</b> · Десерты, полуфабрикаты и кофе навынос</p>
+      <p class="loc-meta">Десерты, полуфабрикаты и кофе навынос</p>
       <p class="loc-amen"><span>навынос</span> · <span>3 столика на двоих</span> · <span>Wi-Fi</span> · <span>парковка в ЖК</span> · <span>с животными навынос</span></p>
       <div class="loc-links">
-        <a class="ib route" href="https://2gis.kz/almaty/firm/70000001116068964" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'05 · Bakery to go · ЖК Rams City'})" aria-label="Маршрут" title="Маршрут"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></a>
-        <a class="ib" href="tel:+77773278566" onclick="track('loc_call',{branch:'05 · Bakery to go · ЖК Rams City'})" aria-label="Позвонить" title="Позвонить"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg></a>
-        <a class="ib wa" href="https://wa.me/77773278566?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%81%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%20%D0%BD%D0%B0%D0%B2%D1%8B%D0%BD%D0%BE%D1%81%20%D0%B2%20delCappuccino%20bakery%20to%20go%2C%20%D0%96%D0%B0%D0%BD%D0%B4%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2094%2F12" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'05 · Bakery to go · ЖК Rams City'})" aria-label="WhatsApp" title="WhatsApp"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg></a>
-        <a class="pill" href="#menu-togo" onclick="event.preventDefault();track('loc_menu',{branch:'05 · Bakery to go · ЖК Rams City'});openMenu('togo')">Меню</a>
+        <a class="btn xs secondary" href="tel:+77773278566" onclick="track('loc_call',{branch:'05 · Bakery to go · ЖК Rams City'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg>Позвонить</a>
+        <a class="btn xs secondary wa" href="https://wa.me/77773278566?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D1%81%D0%B4%D0%B5%D0%BB%D0%B0%D1%82%D1%8C%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%20%D0%BD%D0%B0%D0%B2%D1%8B%D0%BD%D0%BE%D1%81%20%D0%B2%20delCappuccino%20bakery%20to%20go%2C%20%D0%96%D0%B0%D0%BD%D0%B4%D0%BE%D1%81%D0%BE%D0%B2%D0%B0%2C%2094%2F12" target="_blank" rel="noopener" onclick="track('loc_wa',{branch:'05 · Bakery to go · ЖК Rams City'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-wa"/></svg>WhatsApp</a>
+        <a class="btn xs secondary" href="https://2gis.kz/almaty/firm/70000001116068964" target="_blank" rel="noopener" onclick="track('loc_route',{branch:'05 · Bakery to go · ЖК Rams City'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>Маршрут</a>
+        <a class="btn xs" href="#menu-togo" onclick="event.preventDefault();track('loc_menu',{branch:'05 · Bakery to go · ЖК Rams City'});openMenu('togo')">Меню</a>
       </div>
     </div>
 <!-- /точки -->
     </div>
   </div>
 </section>
-<script src="/assets/near.bc8b445c.js" defer></script>
+<script src="/assets/near.b3121aa0.js" defer></script>
 <!-- Частые вопросы: данные tools/faq.json, собирает tools/seo_jsonld.py (тот же текст — FAQPage в JSON-LD), руками не править -->
-<section class="faq" id="faq">
-  <div class="shell">
-    <details class="faq-box" ontoggle="if(this.open)track('faq_list')">
-      <summary class="faq-sum"><h2>Частые <span>вопросы</span></h2></summary>
-    <div class="faq-list">
-      <details ontoggle="if(this.open)track('faq_open',{q:1})"><summary>Когда работают кофейни Del Cappuccino?</summary><div class="faq-a">4 кофейни работают круглосуточно, 24/7: ЖК Вавилон (Розыбакиева, 247/8), ЖК Комфорт Сити (Серкебаева, 146), БП Promenade (Абая, 44А), Del Cappuccino (Толе Би, 64). Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:2})"><summary>Где находятся кофейни Del Cappuccino в Алматы?</summary><div class="faq-a">5 точек в Алматы:<ul><li>ЖК Вавилон (Розыбакиева, 247/8) — круглосуточно (24/7)</li><li>ЖК Комфорт Сити (Серкебаева, 146) — круглосуточно (24/7)</li><li>БП Promenade (Абая, 44А) — круглосуточно (24/7)</li><li>Del Cappuccino (Толе Би, 64) — круглосуточно (24/7)</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:3})"><summary>Продукция Del Cappuccino халал?</summary><div class="faq-a">Да, продукция сертифицирована КМДБ Halal (halaldamu.kz).</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:4})"><summary>Завтраки подают только утром?</summary><div class="faq-a">Нет, завтраки весь день — любимые завтраки без привязки ко времени на часах.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:5})"><summary>Как забронировать столик?</summary><div class="faq-a">Нажмите «Забронировать столик» на сайте и выберите филиал — забронировать можно в WhatsApp или по телефону.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:6})"><summary>Нужна ли предоплата за бронь?</summary><div class="faq-a">Зависит от точки:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): за VIP-кабинки — предоплата</li><li>ЖК Комфорт Сити (Серкебаева, 146): стандартная бронь — без предоплаты</li><li>Del Cappuccino (Толе Би, 64): столики — без предоплаты, если нет предварительного заказа по меню</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): бронь — без предоплаты</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:7})"><summary>Как заказать еду домой?</summary><div class="faq-a">Через кнопку «Заказать в приложении» на сайте — заказ онлайн на <a href="https://delcappuccino.kz/">delcappuccino.kz</a>. Заказ навынос можно сделать и в WhatsApp филиала.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:8})"><summary>Есть ли доставка?</summary><div class="faq-a">Заказать онлайн можно через «Заказать в приложении» на сайте. Доставка по точкам:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): через все агрегаторы доставки</li><li>ЖК Комфорт Сити (Серкебаева, 146): своя доставка по ЖК Комфорт Сити, а также Glovo, Яндекс Еда, Choco и Wolt</li><li>Del Cappuccino (Толе Би, 64): доставка нашим персоналом в радиусе до 800 м</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): доставка в пределах ЖК</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:9})"><summary>Есть ли парковка?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть парковка</li><li>ЖК Комфорт Сити (Серкебаева, 146): общественная парковка у заведения</li><li>Del Cappuccino (Толе Би, 64): городская парковка, для VIP-гостей — парковка во внутреннем дворе</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): парковка внутри ЖК</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:10})"><summary>Есть ли Wi-Fi?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть Wi-Fi</li><li>ЖК Комфорт Сити (Серкебаева, 146): бесплатный Wi-Fi</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): есть Wi-Fi</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:11})"><summary>Есть ли детская зона?</summary><div class="faq-a">Да, детская зона — в ЖК Вавилон.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:12})"><summary>Какие есть VIP-залы и залы для банкетов?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): VIP-залы на 10–15 и 20–25 человек, закрытые VIP-кабинки, зал на 30–35 человек для банкетов</li><li>ЖК Комфорт Сити (Серкебаева, 146): VIP-кабинка</li><li>БП Promenade (Абая, 44А): VIP-зал до 20 человек для конференций, семинаров, банкетов и деловых встреч; трансляция видео на телевизорах; общий зал до 60 человек; кофе-брейки на 20–70 человек</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:13})"><summary>Можно ли провести у вас банкет?</summary><div class="faq-a">Да, проведём ваше событие для компании до 40 человек. VIP-залы подходят для деловых завтраков, камерных встреч и мастер-классов.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:14})"><summary>Где можно поработать или провести деловую встречу?</summary><div class="faq-a"><ul><li>БП Promenade (Абая, 44А): зона для фрилансеров; деловое питание — бизнес-ланчи, деловые обеды и ужины; VIP-зал до 20 человек; трансляция видео на телевизорах</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:15})"><summary>Где есть намазхана?</summary><div class="faq-a">Намазхана есть в ЖК Комфорт Сити (Серкебаева, 146) и БП Promenade (Абая, 44А).</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:16})"><summary>Можно ли прийти с животными?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): с животными — только на летней площадке, большую собаку — в наморднике</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): навынос можно с животными</li></ul></div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:17})"><summary>Есть ли меню на казахском и английском?</summary><div class="faq-a">Да, в меню на сайте язык переключается: ҚАЗ, РУС или ENG.</div></details>
-      <details ontoggle="if(this.open)track('faq_open',{q:18})"><summary>Где посмотреть меню и цены?</summary><div class="faq-a">Меню с фото и составом блюд — <a href="https://tap.delcappuccino.kz/#menu">в меню на сайте</a>, всё меню с ценами текстом — <a href="https://tap.delcappuccino.kz/menyu">tap.delcappuccino.kz/menyu</a>.</div></details>
-    </div>
-    </details>
-    <p class="faq-more">Всё меню с ценами текстом — <a href="/menyu">на отдельной странице</a>.</p>
+<section class="faq sec shell" id="faq">
+  <h2>Частые <span>вопросы</span></h2>
+  <div class="faq-list">
+    <details ontoggle="if(this.open)track('faq_open',{q:1})"><summary>Когда работают кофейни Del Cappuccino?</summary><div class="faq-a">4 кофейни работают круглосуточно, 24/7: ЖК Вавилон (Розыбакиева, 247/8), ЖК Комфорт Сити (Серкебаева, 146), БП Promenade (Абая, 44А), Del Cappuccino (Толе Би, 64). Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:2})"><summary>Где находятся кофейни Del Cappuccino в Алматы?</summary><div class="faq-a">5 точек в Алматы:<ul><li>ЖК Вавилон (Розыбакиева, 247/8) — круглосуточно (24/7)</li><li>ЖК Комфорт Сити (Серкебаева, 146) — круглосуточно (24/7)</li><li>БП Promenade (Абая, 44А) — круглосуточно (24/7)</li><li>Del Cappuccino (Толе Би, 64) — круглосуточно (24/7)</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12) — ежедневно 07:00–22:00</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:3})"><summary>Продукция Del Cappuccino халал?</summary><div class="faq-a">Да, продукция сертифицирована КМДБ Halal (halaldamu.kz).</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:4})"><summary>Завтраки подают только утром?</summary><div class="faq-a">Нет, завтраки весь день — любимые завтраки без привязки ко времени на часах.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:5})"><summary>Как забронировать столик?</summary><div class="faq-a">Нажмите «Бронь столика» на сайте и выберите филиал — забронировать можно в WhatsApp или по телефону.</div></details>
+    <details class="faq-all" ontoggle="if(this.open)track('faq_list')"><summary>Все вопросы</summary><div class="faq-list">
+    <details ontoggle="if(this.open)track('faq_open',{q:6})"><summary>Нужна ли предоплата за бронь?</summary><div class="faq-a">Зависит от точки:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): за VIP-кабинки — предоплата</li><li>ЖК Комфорт Сити (Серкебаева, 146): стандартная бронь — без предоплаты</li><li>Del Cappuccino (Толе Би, 64): столики — без предоплаты, если нет предварительного заказа по меню</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): бронь — без предоплаты</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:7})"><summary>Как заказать еду домой?</summary><div class="faq-a">Заказ онлайн — на <a href="https://delcappuccino.kz/">delcappuccino.kz</a>. Заказ навынос можно сделать и в WhatsApp филиала.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:8})"><summary>Есть ли доставка?</summary><div class="faq-a">Заказать онлайн можно на <a href="https://delcappuccino.kz/">delcappuccino.kz</a>. Доставка по точкам:<ul><li>ЖК Вавилон (Розыбакиева, 247/8): через все агрегаторы доставки</li><li>ЖК Комфорт Сити (Серкебаева, 146): своя доставка по ЖК Комфорт Сити, а также Glovo, Яндекс Еда, Choco и Wolt</li><li>Del Cappuccino (Толе Би, 64): доставка нашим персоналом в радиусе до 800 м</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): доставка в пределах ЖК</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:9})"><summary>Есть ли парковка?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть парковка</li><li>ЖК Комфорт Сити (Серкебаева, 146): общественная парковка у заведения</li><li>Del Cappuccino (Толе Би, 64): городская парковка, для VIP-гостей — парковка во внутреннем дворе</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): парковка внутри ЖК</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:10})"><summary>Есть ли Wi-Fi?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): есть Wi-Fi</li><li>ЖК Комфорт Сити (Серкебаева, 146): бесплатный Wi-Fi</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): есть Wi-Fi</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:11})"><summary>Есть ли детская зона?</summary><div class="faq-a">Да, детская зона — в ЖК Вавилон.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:12})"><summary>Какие есть VIP-залы и залы для банкетов?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): VIP-залы на 10–15 и 20–25 человек, закрытые VIP-кабинки, зал на 30–35 человек для банкетов</li><li>ЖК Комфорт Сити (Серкебаева, 146): VIP-кабинка</li><li>БП Promenade (Абая, 44А): VIP-зал до 20 человек для конференций, семинаров, банкетов и деловых встреч; трансляция видео на телевизорах; общий зал до 60 человек; кофе-брейки на 20–70 человек</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:13})"><summary>Можно ли провести у вас банкет?</summary><div class="faq-a">Да, проведём ваше событие для компании до 40 человек. VIP-залы подходят для деловых завтраков, камерных встреч и мастер-классов.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:14})"><summary>Где можно поработать или провести деловую встречу?</summary><div class="faq-a"><ul><li>БП Promenade (Абая, 44А): зона для фрилансеров; деловое питание — бизнес-ланчи, деловые обеды и ужины; VIP-зал до 20 человек; трансляция видео на телевизорах</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:15})"><summary>Где есть намазхана?</summary><div class="faq-a">Намазхана есть в ЖК Комфорт Сити (Серкебаева, 146) и БП Promenade (Абая, 44А).</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:16})"><summary>Можно ли прийти с животными?</summary><div class="faq-a"><ul><li>ЖК Вавилон (Розыбакиева, 247/8): с животными — только на летней площадке, большую собаку — в наморднике</li><li>Bakery to go · ЖК Rams City (Жандосова, 94/12): навынос можно с животными</li></ul></div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:17})"><summary>Есть ли меню на казахском и английском?</summary><div class="faq-a">Да, в меню на сайте язык переключается: ҚАЗ, РУС или ENG.</div></details>
+    <details ontoggle="if(this.open)track('faq_open',{q:18})"><summary>Где посмотреть меню и цены?</summary><div class="faq-a">Меню с фото и составом блюд — <a href="https://tap.delcappuccino.kz/#menu">в меню на сайте</a>, всё меню с ценами текстом — <a href="https://tap.delcappuccino.kz/menyu">tap.delcappuccino.kz/menyu</a>.</div></details>
+    </div></details>
   </div>
+  <p class="faq-more">Всё меню с ценами текстом — <a href="/menyu">на отдельной странице</a>.</p>
 </section>
 <!-- /faq -->
-<section class="contact shell" id="contacts">
-  <h2>Загляните<br>на <span>кофе</span></h2>
+<footer id="contacts">
+  <div class="shell f-in">
+    <nav class="seg f-lang" aria-label="Язык сайта"><a class="seg-btn" href="/kk/" lang="kk" hreflang="kk" onclick="track('lang_switch',{lang:'kk'})">қаз</a><a class="seg-btn" href="/" lang="ru" aria-current="page">рус</a><a class="seg-btn" href="/en/" lang="en" hreflang="en" onclick="track('lang_switch',{lang:'en'})">eng</a></nav>
+    <div class="f-btns"><a class="btn secondary" href="/otzyv/" onclick="track('feedback_open')">Жалобы и предложения</a><a class="btn secondary f-ugolok" href="/ugolok/" onclick="track('cta_ugolok')">Уголок потребителя</a></div>
 <!-- соцсети: значки (Simple Icons CC0) — собирает tools/seo_jsonld.py из SOCIAL, руками не править -->
   <div class="social">
     <a class="ib so" href="https://instagram.com/del.cappuccino" target="_blank" rel="noopener" onclick="track('cta_instagram',{net:'instagram'})" aria-label="Instagram" title="Instagram"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-ig"/></svg></a>
@@ -1208,16 +1172,8 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
     <a class="ib so" href="https://www.threads.com/@del.cappuccino" target="_blank" rel="noopener" onclick="track('cta_instagram',{net:'threads'})" aria-label="Threads" title="Threads"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-th"/></svg></a>
   </div>
 <!-- /соцсети -->
-</section>
-
-<footer class="shell">
-  <div class="f-otzyv"><a class="btn secondary" href="/otzyv/" onclick="track('feedback_open')">Для жалоб и предложений</a></div>
-  <div class="f-row">
-    <a href="#top" onclick="event.preventDefault();goHome()" aria-label="На главную"><img src="assets/logo-mono-192.webp" width="192" height="192" loading="lazy" decoding="async" alt="dC"></a>
-    <span>coffee &amp; food · Алматы</span>
-    <span class="f-legal"><a class="f-ugolok" href="/ugolok/" onclick="track('cta_ugolok')">Уголок потребителя</a> <a href="/legal/offer.html" onclick="track('legal_open',{doc:'offer'})">Публичная оферта</a> <a href="/legal/privacy.html" onclick="track('legal_open',{doc:'privacy'})">Политика конфиденциальности</a> <a href="/legal/contacts.html" onclick="track('legal_open',{doc:'contacts'})">Контакты и реквизиты</a></span>
-    <span>© 2026 Del Cappuccino</span>
-    <span>Приложение — ТОО «диси трейд» (DISI TREID, TOO)</span>
+    <p class="f-legal"><a href="/legal/offer.html" onclick="track('legal_open',{doc:'offer'})">Публичная оферта</a> · <a href="/legal/privacy.html" onclick="track('legal_open',{doc:'privacy'})">Политика конфиденциальности</a> · <a href="/legal/contacts.html" onclick="track('legal_open',{doc:'contacts'})">Контакты и реквизиты</a></p>
+    <p class="f-co">© 2026 Del Cappuccino · Приложение — ТОО «диси трейд» (DISI TREID, TOO)</p>
   </div>
 </footer>
 <button class="fab-menu" type="button" onclick="track('cta_menu',{src:'hbar_m'});openMenu()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>Меню</button>
@@ -1226,8 +1182,7 @@ footer.shell{padding-top:var(--s-24);padding-bottom:var(--s-24)}
   <button class="backdrop" type="button" tabindex="-1" aria-hidden="true" onclick="closeModal()"></button>
   <div class="sheet">
     <button class="x" type="button" onclick="closeModal()" aria-label="Закрыть">×</button>
-    <p class="tag" style="margin-bottom:8px">ближайшие филиалы</p>
-    <h3 id="modal-h">Выберите<br>филиал</h3>
+    <h3 id="modal-h">Выберите филиал</h3>
     <p class="status" id="modal-status" aria-live="polite">Определяем ваше местоположение…</p>
     <div id="branch-list"></div>
   </div>
@@ -2167,10 +2122,12 @@ const MENU_TR = {
  },
 };
 </script>
-<script src="/assets/home.86468ac6.js" defer></script>
+<script src="/assets/home.41bc19e4.js" defer></script>
 <script>
 /* Пилюля точки в шапке: последняя точка, с которой работали (кнопки карточки или окна выбора филиала), — адрес и
-   «открыто до …» / «откроется в …» по часам из BRANCHES (время Алматы, UTC+5). Номер точки — в localStorage dc_point. */
+   «открыто до …» / «откроется в …» по часам из BRANCHES (время Алматы, UTC+5). Номер точки — в localStorage dc_point.
+   Не выбирали — ближайшая: tools/near.js зовёт dcPick(телефон), когда расставил карточки по близости (её не запоминаем,
+   и вебвизор её не пишет — ym-hide-content, как расстояния). Точка строки или карточки — по её ссылке tel:. */
 (function(){
   function status(b){
     if(b.hours==='24/7')return 'открыто 24/7';
@@ -2178,25 +2135,29 @@ const MENU_TR = {
     var d=new Date(), t=((d.getUTCHours()+5)%24)*60+d.getUTCMinutes();
     return t>=h[1]*60+ +h[2]&&t<h[3]*60+ +h[4]?'открыто до '+h[3]+':'+h[4]:'откроется в '+h[1]+':'+h[2];
   }
-  function show(num){
-    var b=BRANCHES.find(function(x){return x.n.slice(0,2)===num}), p=document.getElementById('pill-point');
+  function by(f){return BRANCHES.find(f)}
+  function show(b,near){
+    var p=document.getElementById('pill-point');
     if(!b||!p)return;
     p.querySelector('b').textContent=b.addr;
-    p.querySelector('span').textContent=' · '+status(b);
+    p.querySelector('small').textContent=status(b);
+    p.classList.toggle('ym-hide-content',!!near);
   }
-  try{var n=localStorage.getItem('dc_point'); if(n)show(n)}catch(e){}
+  var saved; try{saved=localStorage.getItem('dc_point')}catch(e){}
+  if(saved)show(by(function(x){return x.n.slice(0,2)===saved}));
+  window.dcPick=function(tel){if(!saved)show(by(function(x){return x.phone===tel}),1)};
   document.addEventListener('click',function(e){
     var t=e.target; if(!t||!t.closest||!t.closest('a,button'))return;
-    var row=t.closest('.branch-row,.loc-card'), a=row&&row.querySelector('h3,.bn b'); if(!a)return;
-    var b=BRANCHES.find(function(x){return x.addr===a.textContent.trim()}); if(!b)return;
-    var num=b.n.slice(0,2);
-    try{localStorage.setItem('dc_point',num)}catch(e){}
-    show(num);
+    var row=t.closest('.branch-row,.loc-card'), a=row&&row.querySelector('a[href^="tel:"]'); if(!a)return;
+    var b=by(function(x){return 'tel:'+x.phone===a.getAttribute('href')}); if(!b)return;
+    saved=b.n.slice(0,2);
+    try{localStorage.setItem('dc_point',saved)}catch(e){}
+    show(b);
   });
 })();
 /* Service worker: повторные заходы из кэша (правила — в sw.js); загрузка Google Analytics после load — в общем файле assets/site.<хэш>.js */
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script src="/assets/site.4337af88.js" defer></script>
+<script src="/assets/site.aa31fbbc.js" defer></script>
 </body>
 </html>

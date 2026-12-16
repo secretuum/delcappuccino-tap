@@ -135,11 +135,8 @@ class TestAnimationCss(unittest.TestCase):
                       'к разделу: прыжок прокрутки — пока лента невидима')
         self.assertRegex(js, r"setTimeout\(\(\)=>\{ if\(m\.classList\.contains\('open'\)\)\{ renderFeed\(\); scheduleIdlePrefetch\(\); \} \}, 320\)",
                          'карточки пришли при открытом меню — перерисовка после въезда, не во время')
-        sys.path.insert(0, os.path.join(ROOT, 'tools'))
-        import flame_frame as ff
-        self.assertEqual(ff.CLIP_N, 6)
-        clip = re.search(r'\.grill-win\{[^}]*clip-path:polygon\(([^)]*)\)', js).group(1)
-        self.assertLessEqual(clip.count('%,') + 1, 60, 'clip-path окна видео — не больше 60 точек')
+        # owner 16.12: app style — огненной рамки на странице больше нет (карточка акции, tools/flame_frame.py остаётся)
+        self.assertNotIn('.grill-win{', js)
 
     def test_closing_keeps_element_on_screen(self):
         """.closing перекрывает display:none (позже в каскаде при равной специфичности) и не ловит нажатия"""

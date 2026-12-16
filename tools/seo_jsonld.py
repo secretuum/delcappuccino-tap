@@ -21,11 +21,11 @@
   подставляются из BRANCHES; {детские}, {намазхана} и ответы «по точкам» ({доставка} {парковка} {wifi} {бронь} {залы}
   {работа} {животные}) — из tools/branch_facts.json (факты владельца 23.10.2026); карточка «Детская зона» на главной
   сверяется с ними. Допустимый HTML в ответах: <a href>, <ul>, <li>.
-- Главная после редизайна (31.10.2026, по приложению): в блоке «акция» — карточка «кофейная подписка — скоро, в приложении»
-  с видео налива кофе (грузится лениво; ссылки на сторы — константа APP_LINKS, пока пусто), подписи —
-  tools/pages_i18n.json (sub); та же карточка на /kk/ и /en/. /kk/ и /en/ собираются по тому же макету, что главная:
-  шапка с пилюлей точек и кругом языка, видеозона с логотипом, заставка; стили — правила <style> главной (токены v5,
-  шрифт — --font-display и --font-body её :root).
+- Главная в стиле приложения (owner 16.12: app style): hero с видео налива латте, карточка акции «Курица гриль»
+  (promo_card), полка «хиты меню» (hits_block — позиции с пометкой «хит» и фото), «о нас», адреса, вопросы, подвал;
+  кнопка «Заказать в приложении» пока неактивна (ORDER_ON). Подписи — tools/pages_i18n.json (home у ru/kk/en).
+  /kk/ и /en/ собираются по тому же макету, что главная (lang_page); стили — правила <style> главной (токены, шрифт —
+  --font-display и --font-body её :root). Подписку не продаём (владелец 16.12) — её плитки нет.
 - /menyu (menyu/index.html): всё меню текстом — кофейни (вкладки MENU_TABS) и Bakery to go (вкладки режима togo),
   разделы, объёмы, цены ₸, «только: …», старая цена зачёркнута. Путь не /menu/: там папка данных карточек menu/.
 - /llms.txt: короткая справка для ИИ (ru + en) — точки, часы, ссылки; английские названия — из словаря MENU_TR.en.
@@ -47,8 +47,8 @@
   близости; координаты точек — из BRANCHES и feedback_page.EXTRA_POINTS, в страницах — только <script src=… defer>.
 - Код — отдельными файлами с хэшем (11.11.2026, запас веса главной и /kk/ без подъёма пределов): код главной (меню, карточка
   блюда, окно филиалов, поиск) — исходник tools/home.js → assets/home.<хэш>.js (данные меню и точек остаются в index.html);
-  общий код /, /kk/, /en/ (появление при прокрутке, параллакс, видео плиток, загрузка gtag.js после load) — из MOTION_JS,
-  SUB_JS, GRILL_JS, GA_LOADER ниже → assets/site.<хэш>.js. В страницах — <script src=… defer>; ранние скрипты <head> (аналитика
+  общий код /, /kk/, /en/ (появление при прокрутке, параллакс, видео hero и акции, загрузка gtag.js после load) — из MOTION_JS,
+  VIDEO_JS, GA_LOADER ниже → assets/site.<хэш>.js. В страницах — <script src=… defer>; ранние скрипты <head> (аналитика
   gtag/track, переход, язык, заставка) — встроенные, как были. Старые файлы с хэшем генератор не удаляет — --check их назовёт.
 Разбор не по шаблону (позиций меньше, чем {n:'…} в массиве; точка без адреса) — выход с ошибкой, а не тихий пропуск.
 lastmod в sitemap.xml: дата последнего коммита страницы, а если в ней есть незакоммиченные правки — сегодня.
@@ -79,7 +79,7 @@ MARK = '<!-- schema.org: организация, точки из BRANCHES и м�
 BLOCK_RE = re.compile(re.escape(MARK) + r'\n<script type="application/ld\+json">\n(.*?)\n</script>\n', re.S)
 FAQ_MARK = '<!-- Частые вопросы: данные tools/faq.json, собирает tools/seo_jsonld.py (тот же текст — FAQPage в JSON-LD), руками не править -->'
 FAQ_RE = re.compile(re.escape(FAQ_MARK) + r'\n.*?<!-- /faq -->\n', re.S)
-FAQ_BEFORE = '<section class="contact shell" id="contacts">'
+FAQ_BEFORE = '<footer id="contacts">'
 I18N_JSON = os.path.join(ROOT, 'tools', 'pages_i18n.json')
 FACTS_JSON = os.path.join(ROOT, 'tools', 'branch_facts.json')     # факты по точкам от владельца (23.10.2026)
 GA_ID = 'G-D50YPM8RMK'
@@ -395,17 +395,22 @@ def faq(html, lang='ru'):
     return out
 
 
+FAQ_SHOWN = 5        # видно сразу; остальные — под «все вопросы» (владелец 31.10: длинный список не раскрывать целиком)
+
+
 def faq_block(items, head=None):
-    """раздел «Частые вопросы» (правки владельца 31.10): по умолчанию свёрнут — видна плашка-заголовок по центру; по нажатию
-    раскрывается список, каждый вопрос — свой <details>. Без JS, тексты в HTML (тот же текст — FAQPage в JSON-LD).
-    Ссылка на меню текстом — под плашкой, видна и в свёрнутом виде. head — (заголовок, строка со ссылкой) для /kk/ и /en/"""
-    h2, p = head or ('Частые <span>вопросы</span>', 'Всё меню с ценами текстом — <a href="/menyu">на отдельной странице</a>.')
-    rows = '\n'.join('      <details ontoggle="if(this.open)track(\'faq_open\',{q:%d})"><summary>%s</summary><div class="faq-a">%s</div></details>'
-                     % (i + 1, H.escape(q, quote=False), a) for i, (q, a) in enumerate(items))
-    return (('' if head else FAQ_MARK + '\n') + '<section class="faq" id="faq">\n  <div class="shell">\n'
-            '    <details class="faq-box" ontoggle="if(this.open)track(\'faq_list\')">\n      <summary class="faq-sum"><h2>%s</h2></summary>\n'
-            '    <div class="faq-list">\n' % h2 + rows + '\n    </div>\n    </details>\n    <p class="faq-more">%s</p>\n  </div>\n</section>\n' % p +
-            ('' if head else '<!-- /faq -->\n'))
+    """раздел «Частые вопросы» (owner 16.12: app style): строки-аккордеон на surface — первые FAQ_SHOWN видны, остальные
+    в <details class="faq-all"> «все вопросы» (его раскрытие — событие faq_list). Каждый вопрос — свой <details>, без JS,
+    тексты в HTML (тот же текст — FAQPage в JSON-LD). Ссылка на меню текстом — под списком.
+    head — (заголовок, строка со ссылкой, «все вопросы») для /kk/ и /en/"""
+    h2, p, more = head or ('Частые <span>вопросы</span>', 'Всё меню с ценами текстом — <a href="/menyu">на отдельной странице</a>.',
+                           i18n()['ru']['home']['faq_all'])
+    rows = ['    <details ontoggle="if(this.open)track(\'faq_open\',{q:%d})"><summary>%s</summary><div class="faq-a">%s</div></details>'
+            % (i + 1, H.escape(q, quote=False), a) for i, (q, a) in enumerate(items)]
+    return (('' if head else FAQ_MARK + '\n') + '<section class="faq sec shell" id="faq">\n  <h2>%s</h2>\n  <div class="faq-list">\n' % h2
+            + '\n'.join(rows[:FAQ_SHOWN]) + '\n    <details class="faq-all" ontoggle="if(this.open)track(\'faq_list\')"><summary>%s</summary>'
+            '<div class="faq-list">\n' % H.escape(more, quote=False) + '\n'.join(rows[FAQ_SHOWN:]) + '\n    </div></details>\n  </div>\n'
+            '  <p class="faq-more">%s</p>\n</section>\n' % p + ('' if head else '<!-- /faq -->\n'))
 
 
 def ui_dict(html, lang):
@@ -816,17 +821,14 @@ footer .btn{margin:4px 0 8px}
        'analytics': analytics_head(YM_ID) + HEAD_JS, 'ga_loader': GA_LOADER % GA_ID, 'og_image': OG_IMAGE}
 
 
-# селекторы главной, которые нужны облегчённым /kk/ и /en/: токены, шапка, заставка, hero, карточка подписки, «О нас», «Формат»,
-# точки (кнопки-значки), вопросы, контакты, подвал, плитка «Курицы гриль» без строки «ВНИМАНИЕ» (без оверлея меню, модалки
-# и фото «Фирменный стиль»)
-CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|a|h1|h2|h3|header|nav|footer|\.(?:shell|disp|hbar|brand|logo-d|pill-point|top-nav|'
+# селекторы главной, которые нужны облегчённым /kk/ и /en/ (owner 16.12: app style): токены, шапка, заставка, hero, акция,
+# хиты меню, «о нас», адреса (кнопки), вопросы, подвал (без оверлея меню и окна выбора филиала)
+CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|main|a|h1|h2|h3|header|nav|footer|\.(?:shell|disp|hbar|brand|logo-d|pill-point|pp-pin|pp-t|top-nav|'
                       r'lang-sw|lang-dd|lang-list|btn|fab-menu|intro|intro-on|logo-art|logo-art-text|logo-art-moped|tag|lead|actions|'
-                      r'halal-badge|hero|hero-zone|hero-text|hero-badge|promo|promo-grid|promo-tile|sub-tile|tile-cap|promo-t|promo-s|promo-a|row-head|sub-video|'
-                      r'grill-promo|grill-frame|grill-fire|grill-fire-outer|grill-win|grill-video|grill-price|sale|'
-                      r'icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|'
-                      r'story|story-grid|story-photo|stats|features|f-head|f-grid|f-ic|'
-                      r'locations|loc-head|loc-grid|loc-card|loc-meta|loc-about|loc-amen|loc-links|faq|faq-box|faq-sum|faq-more|faq-head|faq-list|faq-a|contact|contact-actions|'
-                      r'f-row|f-otzyv|hide-mobile|vt-in|vt-out|'
+                      r'halal|hero|hero-zone|hero-video|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
+                      r'hits|hit-row|hit|icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|about|about-p|stats|f-grid|f-ic|'
+                      r'locations|loc-p|near-tag|loc-grid|loc-card|lc-head|lc-hrs|loc-meta|loc-about|loc-amen|loc-links|faq|faq-list|faq-all|faq-a|faq-more|'
+                      r'f-in|f-lang|f-btns|f-legal|f-co|vt-in|vt-out|'
                       r'glass|glass-dark|sticker|seg|seg-btn|card|ph|t-name|t-price|t-big))(?![\w-])')   # app pieces (owner 16.12: app style)
 CSS_KEYFRAMES = ('moped-in', 'fade-in', 'intro-out', 'drop', 'vt-in')     # анимации заставки, списка языков, смены страницы
 
@@ -986,11 +988,23 @@ def light(page):
     return head + '</head>' + body
 
 
+def lang_seg(lang, cls='seg', tag='span', label=''):
+    """язык сегментами (owner 16.12: app style): қаз · рус · eng; текущий — aria-current, остальные — hreflang (выбор dc_lang
+    до перехода, LANG_JS) и событие lang_switch"""
+    url = {'ru': '/', 'kk': '/kk/', 'en': '/en/'}
+    links = ''.join('<a class="seg-btn" href="%s" lang="%s"%s>%s</a>' % (
+        url[l], l, ' aria-current="page"' if l == lang else ' hreflang="%s" onclick="track(\'lang_switch\',{lang:\'%s\'})"' % (l, l),
+        {'ru': 'рус', 'kk': 'қаз', 'en': 'eng'}[l]) for l in ('kk', 'ru', 'en'))
+    return '<%s class="%s"%s>%s</%s>' % (tag, cls, ' aria-label="%s"' % label if label else '', links, tag)
+
+
 def lang_page(html, lang):
-    """/kk/ и /en/ — облегчённая главная на своём языке: текст в HTML без JS, вид — стили главной; меню — ссылкой на главную"""
+    """/kk/ и /en/ — облегчённая главная на своём языке (owner 16.12: app style — тот же макет, что главная): текст в HTML
+    без JS, вид — стили главной; меню, бронь и маршрут — ссылками (меню главной на языке страницы, адреса ниже)"""
     c = lang_ctx(html, lang)
     v = faq_vars(html, lang)
     P = {k: (fill(x, v, '%s.page.%s' % (lang, k)) if isinstance(x, str) else x) for k, x in c['d']['page'].items()}
+    D = c['d']['home']
     feats = [(fill(h, v, '%s.features' % lang), fill(p, v, '%s.features' % lang)) for h, p in P['features']]
     items = faq(html, lang)
     e = lambda s: H.escape(s, quote=False)
@@ -1003,32 +1017,15 @@ def lang_page(html, lang):
                                                     ' hreflang="%s" onclick="track(\'lang_switch\',{lang:\'%s\'})"' % (l, l),
                                                     {'ru': 'РУС', 'kk': 'ҚАЗ', 'en': 'ENG'}[l]) for l in LANGS)
     logo_d = img_tag(html, r'<img class="logo-d"[^>]*>', 'Del Cappuccino')
-    logo_art = root_paths(re.search(r'<div class="hero-zone">\n\s*(<div class="logo-art".*?</div>)\n', html).group(1))
     intro = root_paths(re.search(r'<div class="intro" aria-hidden="true">.*?</div></div>', html).group(0))
-    preload = '\n'.join(root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/fonts/[^>]*>', html))
-    story_img = img_tag(html, r'(?<=<div class="story-photo">)<img[^>]*>', P['story_alt'])
-    halal_img = img_tag(html, r'<img src="assets/halal-104\.webp"[^>]*>', P['halal_alt'])
-    mono = '<img src="/assets/logo-mono-192.webp" width="192" height="192" loading="lazy" decoding="async" alt="dC">'
-
-    def card(b):
-        need(c, [short(b), b['addr']] + ([b['note']] if b['note'] and b['note'] not in c['d']['branch_note'] else []))
-        note = c['d']['branch_note'].get(b['note'], T(c, b['note'])) if b['note'] else ''
-        wa = 'https://wa.me/%s?text=%s' % (re.sub(r'\D', '', b['phone']),
-                                           quote((c['d']['wa_togo'] if b['wa'] else c['d']['wa_book']) + T(c, b['addr']), safe="-_.!~*'()"))
-        ev = lambda name: ' onclick="track(\'%s\',{branch:\'%s\'})"' % (name, js_attr(b['n']))
-        links = [icon_link('ib route', b['route'], P['route'], ev('loc_route'), 'pin'),
-                 icon_link('ib', 'tel:' + b['phone'], P['call'], ev('loc_call'), 'phone', blank=False),
-                 icon_link('ib wa', wa, 'WhatsApp', ev('loc_wa'), 'wa')]
-        if b['menu']:
-            links.append('<a class="pill" href="/%s-%s"%s>%s</a>' % ('#menu-togo' if b['menu'] == 'togo' else '#menu', lang, ev('loc_menu'), e(P['card_menu'])))
-        return ('    <div class="loc-card">\n      <small>%s</small>\n      <h3>%s</h3>\n'
-                '%s%s      <div class="loc-links">\n        %s\n      </div>\n    </div>'
-                % (e(T(c, short(b))), e(T(c, b['addr'])), loc_meta(e(hours_card(c, b['hours'])), e(note)),
-                   card_extra(html, b, lang), '\n        '.join(links)))
-
+    preload = '\n'.join(root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/[^>]*>', html))
+    video = root_paths(re.search(r'<!-- видео: Mixkit[^\n]*-->\s*<video class="hero-video".*?</video>', html, re.S).group(0))   # с лицензией
+    halal_img = img_tag(html, r'<img class="halal"[^>]*>', P['halal_alt'])
+    grill = tr_dict(html, lang)[GRILL]
+    pin = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>'
     stats = ('<div><b>24/7</b><span>%s</span></div>\n  <div><b>%d</b><span>%s</span></div>\n  <div><b%s>all day</b><span>%s</span></div>'
              % (P['stat_cafes'], len(bs), P['stat_points'], '' if lang == 'en' else ' lang="en"', P['stat_breakfast']))
-    faq_html = faq_block(items, (P['faq_h2'], P['faq_p']))
+    faq_html = faq_block(items, (P['faq_h2'], P['faq_p'], D['faq_all']))
     return light('''<!DOCTYPE html>
 <html lang="%(lang)s">
 <head>
@@ -1069,84 +1066,75 @@ def lang_page(html, lang):
     <a class="brand" href="%(home)s" aria-label="%(home_label)s">
       %(logo_d)s
     </a>
-    <a class="pill-point" href="#locations" onclick="track('cta_route',{src:'pill'})"><b>%(pill_b)s</b><span> · %(pill_s)s</span><i aria-hidden="true">›</i></a>
+    <a class="pill-point" href="#locations" onclick="track('cta_route',{src:'pill'})"><span class="pp-pin">%(pin)s</span><span class="pp-t"><b>Del Cappuccino</b><small>%(pill_b)s · %(pill_s)s</small></span><i aria-hidden="true">›</i></a>
     <nav class="top-nav">
       <a href="%(menu_link)s" onclick="track('cta_menu',{src:'nav'})">%(nav_menu)s</a>
-      <a href="#about">%(nav_about)s</a>
-      <a href="#features">%(nav_features)s</a>
+      <a href="#promo">%(promo_h2)s</a>
       <a href="#locations">%(nav_locations)s</a>
+      <a href="#about">%(nav_about)s</a>
       <a href="#faq">%(nav_faq)s</a>
     </nav>
     <nav class="lang-sw" aria-label="%(lang_label)s">
       <details class="lang-dd"><summary aria-label="%(lang_label)s">%(cur)s</summary><div class="lang-list">
 %(sw)s
       </div></details>
+      %(seg)s
     </nav>
+    %(order_btn)s
   </div>
 </header>
 
 <main id="top">
-  <section class="hero shell">
+  <section class="hero">
     <div class="hero-zone">
-      %(logo_art)s
-      <div class="hero-badge">
-        <b>24/7</b>
-        <div><span>%(badge_cafes)s</span><span>%(badge_days)s</span></div>
-      </div>
+      %(video)s
+      <nav class="hero-nav" aria-label="%(nav_menu)s">
+        <a class="pill glass-dark" href="%(menu_link)s" onclick="track('cta_menu',{src:'hero'})">%(nav_menu)s</a>
+        <a class="pill glass-dark" href="/#menu-togo-%(lang)s" onclick="track('cta_menu',{src:'hero_togo'})">bakery to go</a>
+        <a class="pill glass-dark" href="/%(grill_hash)s-%(lang)s" onclick="track('cta_grill')">%(grill)s</a>
+      </nav>
     </div>
-    <div class="hero-text">
+    <div class="hero-cap">
       <p class="tag">%(hero_tag)s</p>
       <h1>%(hero_h1)s</h1>
-      <p class="lead">%(hero_lead)s</p>
-      <div class="actions">
-        <a class="btn highlight" href="#locations" onclick="track('cta_book')">%(book)s</a>
-        <a class="btn" href="%(order_url)s" target="_blank" rel="noopener" onclick="track('cta_order')">%(order)s</a>
-        <a class="btn secondary" href="%(menu_link)s" onclick="track('cta_menu')">%(menu)s</a>
-      </div>
-      <div class="halal-badge">
+    </div>
+    <div class="hero-text">
+      <div class="hero-intro">
+        <p class="lead">%(hero_lead)s</p>
         %(halal_img)s
-        <span>%(halal)s</span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="#locations" onclick="track('cta_book')">%(book)s</a>
+        <a class="btn secondary" href="#locations" onclick="track('cta_route')">%(pin)s%(route)s</a>
+        %(order_btn)s
       </div>
     </div>
   </section>
 
-  <section class="promo shell" aria-labelledby="promo-h">
-    <div class="row-head"><h2 id="promo-h">%(promo_h2)s</h2></div>
-    <div class="promo-grid">
-%(grill)s%(sub)s    </div>
-  </section>
+  <section class="promo sec shell" id="promo" aria-labelledby="promo-h">
+    <h2 id="promo-h">%(promo_h2)s</h2>
+%(promo)s  </section>
 
-  <section class="story shell" id="about">
-    <div class="story-grid">
-      <div class="story-photo">%(story_img)s</div>
-      <div>
-        <h2>%(about_h2)s</h2>
-        <p>%(about_p)s</p>
-        <div class="stats">
+%(hits)s
+  <section class="about sec shell" id="about">
+    <div>
+      <h2>%(about_h2)s</h2>
+      <p class="about-p">%(about_p)s</p>
+      <div class="stats">
   %(stats)s
-        </div>
       </div>
     </div>
-  </section>
-
-  <section class="features" id="features">
-    <div class="shell">
-      <div class="f-head">
-        <h2>%(features_h2)s</h2>
-      </div>
-      <div class="f-grid">
+    <div class="f-grid" id="features">
 %(features)s
-      </div>
     </div>
   </section>
 </main>
 
-<section class="locations" id="locations">
+<section class="locations sec" id="locations">
   <div class="shell">
-    <div class="loc-head">
-      <div><h2>%(loc_h2)s</h2></div>
-      <p>%(loc_p)s</p>
-    </div>
+    <h2>%(nav_locations)s</h2>
+    <p class="loc-p">%(loc_p)s</p>
+    <p class="near-tag" hidden>%(near_tag)s</p>
     <div class="loc-grid">
 %(cards)s
     </div>
@@ -1154,38 +1142,31 @@ def lang_page(html, lang):
 </section>
 %(near)s
 %(faq)s
-<section class="contact shell" id="contacts">
-  <h2>%(contact_h2)s</h2>
-%(social)s</section>
-
-<footer class="shell">
-  <div class="f-otzyv"><a class="btn secondary" href="%(otzyv)s" onclick="track('feedback_open')">%(footer_otzyv)s</a></div>
-  <div class="f-row">
-    <a href="%(home)s" aria-label="%(home_label)s">%(mono)s</a>
-    <span>%(footer_tag)s</span>
-    <a href="%(menu_page)s">%(footer_menu)s</a>
-    <span class="f-legal"><a class="f-ugolok" href="/ugolok/" onclick="track('cta_ugolok')">%(footer_ugolok)s</a> <a href="/legal/offer.%(lang)s.html" onclick="track('legal_open',{doc:'offer'})">%(footer_offer)s</a> <a href="/legal/privacy.%(lang)s.html" onclick="track('legal_open',{doc:'privacy'})">%(footer_privacy)s</a> <a href="/legal/contacts.%(lang)s.html" onclick="track('legal_open',{doc:'contacts'})">%(footer_contacts)s</a></span>
-    <span>© 2026 Del Cappuccino</span>
-    <span>%(footer_app)s</span>
+<footer id="contacts">
+  <div class="shell f-in">
+    %(seg_foot)s
+    <div class="f-btns"><a class="btn secondary" href="%(otzyv)s" onclick="track('feedback_open')">%(footer_otzyv)s</a><a class="btn secondary f-ugolok" href="/ugolok/" onclick="track('cta_ugolok')">%(footer_ugolok)s</a></div>
+%(social)s    <p class="f-legal"><a href="/legal/offer.%(lang)s.html" onclick="track('legal_open',{doc:'offer'})">%(footer_offer)s</a> · <a href="/legal/privacy.%(lang)s.html" onclick="track('legal_open',{doc:'privacy'})">%(footer_privacy)s</a> · <a href="/legal/contacts.%(lang)s.html" onclick="track('legal_open',{doc:'contacts'})">%(footer_contacts)s</a></p>
+    <p class="f-co">© 2026 Del Cappuccino · %(footer_app)s</p>
   </div>
 </footer>
 <a class="fab-menu" href="%(menu_link)s" onclick="track('cta_menu',{src:'hbar_m'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>%(nav_menu)s</a>
 %(site)s
 </body>
 </html>
-''' % dict({k: P[k] for k in ('hero_tag', 'hero_h1', 'hero_lead', 'book', 'menu', 'order', 'halal', 'badge_cafes', 'badge_days',
-                               'about_h2', 'about_p', 'features_h2', 'loc_h2', 'loc_p', 'contact_h2',
-                               'footer_tag', 'footer_menu', 'footer_ugolok', 'footer_otzyv', 'footer_offer', 'footer_privacy', 'footer_contacts', 'footer_app', 'nav_menu', 'nav_about', 'nav_features',
-                               'nav_locations', 'nav_faq', 'pill_b', 'pill_s')},
+''' % dict({k: P[k] for k in ('hero_tag', 'hero_h1', 'hero_lead', 'book', 'route', 'about_h2', 'about_p', 'loc_p',
+                               'footer_ugolok', 'footer_otzyv', 'footer_offer', 'footer_privacy', 'footer_contacts', 'footer_app',
+                               'nav_menu', 'nav_about', 'nav_locations', 'nav_faq', 'pill_b', 'pill_s')},
            lang=lang, title=H.escape(P['title']), description=H.escape(P['description']), url=HOME[lang], hreflang=hreflang(HOME),
            locale=LOCALE[lang], og_image=OG_IMAGE, analytics=analytics_head(YM_ID) + HEAD_JS, fonts=fonts, css=css_subset(html),
            jsonld=lang_jsonld(html, lang, P, items), home=home, home_label=H.escape(P['home_label']),
            lang_label=H.escape(P['lang_label']), logo_d=logo_d, menu_link=menu_link, sw=sw, cur=cur,
-           preload=preload, intro_js=intro_js(html), intro=intro, logo_art=logo_art,
-           grill=grill_card(html, lang), sub=sub_card(lang), icons=ICONS, site=site_tag(), promo_h2=H.escape(i18n()[lang]['sub']['h2'], quote=False),
-           order_url=ORDER_URL, halal_img=halal_img, story_img=story_img, stats=stats,
+           seg=lang_seg(lang), seg_foot=lang_seg(lang, 'seg f-lang', 'nav', H.escape(P['lang_label'])),
+           preload=preload, intro_js=intro_js(html), intro=intro, video=video, pin=pin, grill=e(grill), grill_hash=GRILL_HASH,
+           promo=promo_card(html, lang), hits=hits_block(html, lang), icons=ICONS, site=site_tag(), promo_h2=e(D['promo_h2']),
+           order_btn=order_btn(lang), halal_img=halal_img, stats=stats, near_tag=e(D['near']),
            features='\n'.join('        <article>%s<h3>%s</h3><p>%s</p></article>' % (feature_icon(i), h, p) for i, (h, p) in enumerate(feats)),
-           cards='\n'.join(card(b) for b in bs), faq=faq_html, mono=mono, menu_page='/' + MENU[lang][len(SITE):],
+           cards='\n'.join(loc_card(html, b, c) for b in bs), faq=faq_html, menu_page='/' + MENU[lang][len(SITE):],
            otzyv=feedback_page.PATH + '#' + lang,          # «Для жалоб и предложений» — сразу на языке страницы
            near=near_tag(html),                            # ближайшая точка — сверху: общий файл, за блоком точек
            social=social_row()))
@@ -1210,7 +1191,7 @@ def kk_review(html):
     """menu/kk_review.md — все казахские строки из pages_i18n.json со своим местом на сайте, для вычитки носителем"""
     where = {'phrases': 'подстановки в тексты (часы, точки, «и»)', 'branch_note': 'карточка точки 05 на /kk/',
              'wa_book': 'текст сообщения WhatsApp из карточек кофеен /kk/', 'wa_togo': 'текст сообщения WhatsApp из карточки bakery to go /kk/',
-             'page': 'страница /kk/', 'sub': 'карточка подписки в блоке «акция» на /kk/', 'faq': 'частые вопросы на /kk/ (и FAQPage в разметке)', 'menu_page': 'текстовое меню /kk/menyu',
+             'page': 'страница /kk/', 'home': 'главная /kk/: кнопка заказа, акция, хиты меню, «все вопросы», «ближайшая к вам»', 'faq': 'частые вопросы на /kk/ (и FAQPage в разметке)', 'menu_page': 'текстовое меню /kk/menyu',
              'otzyv': 'страница %s (ҚАЗ): «Для жалоб и предложений»' % feedback_page.PATH,
              }
     rows = []
@@ -1462,33 +1443,44 @@ def wa_link(html, b):
     return 'https://wa.me/%s?text=%s' % (re.sub(r'\D', '', b['phone']), quote((b['wa'] or default) + b['addr'], safe="-_.!~*'()"))
 
 
-def loc_meta(hours, note):
-    """строка часов карточки — только у точек не 24/7 (владелец 31.10: «24/7» в каждой карточке не нужно — это сказано
-    в шапке, hero и «Формате»); у bakery — «ежедневно 07:00–22:00 · описание»"""
-    if hours == '24/7':
-        return ''
-    return '      <p class="loc-meta"><b>%s</b>%s</p>\n' % (hours, ' · ' + note if note else '')
+def loc_card(html, b, c):
+    """карточка точки (owner 16.12: app style): название и часы пилюлей («24/7» или «07:00–22:00»), адрес (h3), строка
+    bakery, описание и удобства из tools/branch_facts.json, кнопки — позвонить, WhatsApp, маршрут; у bakery ещё «Меню».
+    Точку карточки скрипты находят по ссылке tel:. c — lang_ctx: подписи и перевод на языке страницы"""
+    lang, e = c['lang'], lambda s: H.escape(s, quote=False)
+    a = lambda s: e(s).replace('"', '&quot;')       # атрибут в "…": одинарные кавычки onclick оставляем как есть
+    if lang == 'ru':
+        call, route, menu, note = 'Позвонить', 'Маршрут', 'Меню', b['note']
+        wa = wa_link(html, b)
+    else:
+        P = c['d']['page']
+        need(c, [short(b), b['addr']] + ([b['note']] if b['note'] and b['note'] not in c['d']['branch_note'] else []))
+        call, route, menu = P['call'], P['route'], P['card_menu']
+        note = c['d']['branch_note'].get(b['note'], T(c, b['note'])) if b['note'] else ''
+        wa = 'https://wa.me/%s?text=%s' % (re.sub(r'\D', '', b['phone']),
+                                           quote((c['d']['wa_togo'] if b['wa'] else c['d']['wa_book']) + T(c, b['addr']), safe="-_.!~*'()"))
+    ev = lambda name: ' onclick="track(\'%s\',{branch:\'%s\'})"' % (name, js_attr(b['n']))
+    btn = lambda cls, href, name, icon, label, blank: ('<a class="btn xs secondary%s" href="%s"%s%s><svg class="ic" aria-hidden="true" focusable="false">'
+                                                       '<use href="#i-%s"/></svg>%s</a>' % (cls, a(href), ' target="_blank" rel="noopener"' if blank else '',
+                                                                                          ev(name), icon, e(label)))
+    links = [btn('', 'tel:' + b['phone'], 'loc_call', 'phone', call, False), btn(' wa', wa, 'loc_wa', 'wa', 'WhatsApp', True),
+             btn('', b['route'], 'loc_route', 'pin', route, True)]
+    if b['menu']:
+        hash_ = '#menu-togo' if b['menu'] == 'togo' else '#menu'
+        links.append('<a class="btn xs" href="%s"%s>%s</a>' % (
+            (hash_, ' onclick="%s"' % a("event.preventDefault();track('loc_menu',{branch:'%s'});openMenu('%s')" % (js_str(b['n']), b['menu'])), e(menu))
+            if lang == 'ru' else ('/%s-%s' % (hash_, lang), ev('loc_menu'), e(menu))))
+    hrs = re.search(r'\d\d:\d\d\s*[–-]\s*\d\d:\d\d', b['hours'])
+    return ('    <div class="loc-card">\n      <div class="lc-head"><small>%s</small><span class="lc-hrs">%s</span></div>\n      <h3>%s</h3>\n'
+            '%s%s      <div class="loc-links">\n        %s\n      </div>\n    </div>'
+            % (e(T(c, short(b))), hrs.group(0) if hrs else e(b['hours']), e(T(c, b['addr'])),
+               '      <p class="loc-meta">%s</p>\n' % e(note) if note else '', card_extra(html, b, lang), '\n        '.join(links)))
 
 
 def loc_cards(html):
-    """карточки точек: название (без номера — номер нужен только данным), адрес, часы, удобства; кнопки-значки — маршрут
-    (главная, forest), звонок, WhatsApp; у bakery ещё текстовая пилюля «Меню»"""
-    a = lambda s: H.escape(s, quote=False).replace('"', '&quot;')     # атрибут в "…": одинарные кавычки onclick оставляем как есть
-    t = lambda s: H.escape(s, quote=False)
-    out = []
-    for b in branches(html):
-        n = js_str(b['n'])
-        ev = lambda name: ' onclick="%s"' % a("track('%s',{branch:'%s'})" % (name, n))
-        links = [icon_link('ib route', b['route'], 'Маршрут', ev('loc_route'), 'pin'),
-                 icon_link('ib', 'tel:' + b['phone'], 'Позвонить', ev('loc_call'), 'phone', blank=False),
-                 icon_link('ib wa', wa_link(html, b), 'WhatsApp', ev('loc_wa'), 'wa')]
-        if b['menu']:
-            links.append('<a class="pill" href="%s" onclick="%s">Меню</a>' % ('#menu-togo' if b['menu'] == 'togo' else '#menu', a("event.preventDefault();track('loc_menu',{branch:'%s'});openMenu('%s')" % (n, b['menu']))))
-        out.append('    <div class="loc-card">\n      <small>%s</small>\n      <h3>%s</h3>\n'
-                   '%s%s      <div class="loc-links">\n        %s\n      </div>\n    </div>'
-                   % (t(short(b)), t(b['addr']), loc_meta(t(b['hours']), t(b['note']) if b['note'] else ''), card_extra(html, b, 'ru'),
-                      '\n        '.join(links)))
-    return LOC_MARK + '\n' + '\n'.join(out) + '\n<!-- /точки -->\n'
+    """карточки точек главной — из BRANCHES, видны без JS поисковикам и ИИ"""
+    c = lang_ctx(html, 'ru')
+    return LOC_MARK + '\n' + '\n'.join(loc_card(html, b, c) for b in branches(html)) + '\n<!-- /точки -->\n'
 
 
 def with_loc(html):
@@ -1498,87 +1490,155 @@ def with_loc(html):
     return html[:m.start()] + loc_cards(html) + html[m.end():]
 
 
-# ── Плитка подписки в блоке «акции»: видео, где наливают кофе (решение владельца 1.11.2026 — вместо анимации-чашки) ──
-# Видео — Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License
-# (бесплатно, коммерция разрешена, атрибуция не нужна); клип собирает tools/build_sub_video.py из исходника вне репозитория:
-# весь налив 0–31 с ×2, петля с перетеканием конца в начало, 960×654 под плитку, webm VP9 + mp4 H.264, постер webp.
-# Грузится и играет, только когда плитка на экране (IntersectionObserver, после load), вне экрана — пауза; без JS и при
-# reduced-motion — постер; в preload и PRECACHE sw.js видео нет (sw.js пропускает mp4/webm). Лицензии — docs/LICENSES-media.md.
-# Подписи — tools/pages_i18n.json (раздел sub у ru/kk/en).
-
-# Мобильное приложение: ссылок на сторы пока нет (аккаунты ждут D-U-N-S, выпуск — примерно середина ноября 2026).
-# Появятся — вписать сюда (одна правка) и пересобрать: вместо «скоро, в приложении» встанут ссылки, событие app_store {store}.
-APP_LINKS = {'App Store': None, 'Google Play': None}
-SUB_VIDEO = {'webm': '/assets/latte-pour.0aa34e2d.webm', 'mp4': '/assets/latte-pour.eaff9eed.mp4',
-             'poster': '/assets/latte-pour-poster.eace987c.webp', 'w': 960, 'h': 654}
-SUB_MARK = '<!-- Плитка подписки (видео налива кофе) — собирает tools/seo_jsonld.py, руками не править -->'
-SUB_RE = re.compile(re.escape(SUB_MARK) + r'\n.*?<!-- /подписка -->\n', re.S)
-# загрузчик видео: после load, по IntersectionObserver — play, вне экрана — pause; reduced-motion или нет IO — постер;
-# стоит в общем файле assets/site.<хэш>.js (site_js), в страницах его нет
-SUB_JS = ("<script>(function(){var v=document.querySelector('.sub-video');if(!v||!('IntersectionObserver'in window))return;"
-          "try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return;}v.muted=true;"
-          "function play(){var p=v.play();if(p&&p.catch)p.catch(function(){})}"
-          "function start(){new IntersectionObserver(function(es){es[es.length-1].isIntersecting?play():v.pause()},{threshold:.25}).observe(v)}"
-          "if(document.readyState==='complete')start();else addEventListener('load',start)})();</script>")
-GRILL_JS = SUB_JS.replace("'.sub-video'", "'.grill-video'")      # видео «Курицы гриль» на /kk/ и /en/ — тот же загрузчик (на главной — свой, tools/home.js)
+# ── Кнопка «Заказать в приложении» (owner 16.12: inactive until the iPhone app). Приложение пока только на Android — кнопка
+# видна, но неактивна: <button disabled> с «скоро», без ссылки и без track('cta_order'). Включить, когда выйдет версия для
+# iPhone: ORDER_ON = True (одна правка) и пересобрать — на /, /kk/, /en/ встанет ссылка ORDER_URL с событием cta_order.
+# Одна форма с текстовыми меню (главный, 16.12): <button type="button" class="btn secondary" disabled>Заказать в приложении
+# <small>скоро</small></button>. Кнопки главной находит по подписи и пересобирает with_order; /kk/ и /en/ — lang_page.
+ORDER_ON = False
+ORDER_RE = re.compile(r'<(a|button)\b[^>]*>Заказать в приложении(?: <small>[^<]*</small>)?</\1>')
 
 
-def sub_card(lang):
-    """плитка «кофейная подписка — скоро, в приложении» с видео (постер без JS) и загрузчиком"""
-    S = i18n()[lang]['sub']
-    e = lambda x: H.escape(x, quote=False)
-    links = [(n, u) for n, u in APP_LINKS.items() if u]
-    line = ('<span class="promo-s">%s</span>' % e(S['soon']) if not links else
-            '<span class="promo-s">%s</span> <span class="promo-a">%s</span>' % (e(S['now']), ' · '.join(
-                '<a href="%s" target="_blank" rel="noopener" onclick="track(\'app_store\',{store:\'%s\'})">%s</a>' % (H.escape(u), js_str(n), e(n))
-                for n, u in links)))
-    V = SUB_VIDEO
-    # плитка пары к огненной рамке «Курицы гриль»: та же форма 910×620, видео во всю плитку, подпись внизу на затемнении
-    return ('    <div class="promo-tile sub-tile">\n'
-            '      <!-- видео: Mixkit «Latte art» (https://mixkit.co/free-stock-video/latte-art-810/), Mixkit Stock Video Free License; '
-            'клип — tools/build_sub_video.py; docs/LICENSES-media.md -->\n'
-            '      <video class="sub-video" poster="%s" width="%d" height="%d" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">\n'
-            '        <source src="%s" type="video/webm">\n        <source src="%s" type="video/mp4">\n      </video>\n'
-            '      <p class="tile-cap"><b class="promo-t">%s</b> %s</p>\n    </div>\n'
-            % (V['poster'], V['w'], V['h'], V['webm'], V['mp4'], e(S['title']), line))
+def order_btn(lang):
+    """кнопка заказа: неактивная (ORDER_ON = False) — «Заказать в приложении скоро», активная — ссылка на ORDER_URL"""
+    d = i18n()[lang]['home']
+    if ORDER_ON:
+        return ('<a class="btn secondary" href="%s" target="_blank" rel="noopener" onclick="track(\'cta_order\')">%s</a>'
+                % (ORDER_URL, d['order']))
+    return '<button type="button" class="btn secondary" disabled>%s <small>%s</small></button>' % (d['order'], d['soon'])
 
 
-GRILL_RE = re.compile(r'\n      <a class="promo-tile grill-promo" [^>]*>\n(.*?)\n      </a>\n', re.S)
+def with_order(html):
+    if not ORDER_RE.search(html):
+        sys.exit('seo_jsonld: на главной нет кнопки «Заказать в приложении» — with_order находит её по подписи')
+    return ORDER_RE.sub(lambda m: order_btn('ru'), html)
 
 
-def grill_card(html, lang):
-    """плитка «Курица гриль» для /kk/ и /en/ — та же, что на главной (пламя, видео, цена; текста нет — от языка не зависит):
-    ссылка на меню главной сразу на «Блюда на гриле» и на языке страницы (/#menu-grill-kk), имя для экранного диктора —
-    название из MENU_TR, цена и «смотреть меню» страницы; видео — по видимости, как у плитки подписки"""
-    m = GRILL_RE.search(html)
-    if not m:
-        sys.exit('seo_jsonld: на главной нет плитки <a class="promo-tile grill-promo"> — поправьте grill_card()')
-    it = next((x for sec in sections(html, 'MENU_KITCHEN') for x in sec['items'] if x['n'] == 'Курица гриль'), None)
+# ── Акция «Курица гриль» в блоке «акции» на /, /kk/, /en/ — карточка приложения (owner 16.12: app style): видео, затемнение
+# снизу, лимонная наклейка, название, «смотреть в меню», старая цена зачёркнута, новая — в лимонной пилюле. Цены — из
+# MENU_KITCHEN (p и old), название на kk/en — MENU_TR, подписи — tools/pages_i18n.json (home у ru/kk/en). Вся карточка —
+# ссылка на гриль в меню главной: на / — openGrill(), на /kk/ и /en/ — /#menu-grill-<язык>. Видео — по видимости (VIDEO_JS),
+# без JS и при reduced-motion — постер.
+# Подписку не продаём (владелец 16.12: «кофейную подписку не продаем еще»): плитки подписки и её кода больше нет; клип налива
+# кофе (tools/build_sub_video.py, файлы в assets/) теперь в hero главных.
+PROMO_MARK = '<!-- Акция «Курица гриль» — карточка приложения; собирает tools/seo_jsonld.py (цены — из MENU_KITCHEN), руками не править -->'
+PROMO_RE = re.compile(re.escape(PROMO_MARK) + r'\n.*?<!-- /акция -->\n', re.S)
+GRILL = 'Курица гриль'
+GRILL_VIDEO = {'mp4': 'assets/grill-closeup.701739c2.mp4', 'poster': 'assets/grill-poster.e74142ba.webp', 'w': 910, 'h': 512}
+
+
+def price_t(p):
+    """цена на карточке: «3 990 ₸»; у нескольких объёмов — первая"""
+    return fmt_p(str(p).split('/')[0]) + ' ₸'
+
+
+def promo_card(html, lang):
+    it = next((x for sec in sections(html, 'MENU_KITCHEN') for x in sec['items'] if x['n'] == GRILL), None)
     if not it:
-        sys.exit('seo_jsonld: в MENU_KITCHEN нет «Курица гриль» — плитку акции на /kk/ и /en/ не собрать')
-    label = '%s, %s ₸ — %s' % (tr_dict(html, lang)['Курица гриль'], fmt_p(it['p']).replace('\u00a0', ' '), i18n()[lang]['page']['menu'])
-    return ('    <a class="promo-tile grill-promo" href="/%s-%s" onclick="track(\'cta_grill\')" aria-label="%s">\n%s\n    </a>\n'
-            % (GRILL_HASH, lang, H.escape(label), root_paths(m.group(1))))
+        sys.exit('seo_jsonld: в MENU_KITCHEN нет «%s» — карточку акции не собрать' % GRILL)
+    d, e = i18n()[lang]['home'], lambda s: H.escape(s, quote=False)
+    name = GRILL if lang == 'ru' else tr_dict(html, lang)[GRILL]
+    new, old = price_t(it['p']), price_t(it['old']) if it['old'] else ''
+    label = (d['promo_label'] if old else '{name}, {new} — {more}').format(name=name, new=new, old=old, more=d['more'])
+    root = '' if lang == 'ru' else '/'
+    href, click = ('%s-%s' % ('/' + GRILL_HASH, lang), "track('cta_grill')") if lang != 'ru' else (GRILL_HASH, 'event.preventDefault();openGrill()')
+    V = GRILL_VIDEO
+    return ('    <a class="promo-card grill-promo" href="%s" onclick="%s" aria-label="%s">\n'
+            '      <video class="grill-video" poster="%s%s" width="%d" height="%d" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">'
+            '<source src="%s%s" type="video/mp4"></video>\n'
+            '      <span class="sticker">%s</span>\n'
+            '      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">%s</b><small>%s</small></span>'
+            '<span class="grill-price">%s<span class="sale">%s</span></span></span>\n'
+            '    </a>\n'
+            % (href, click, H.escape(label), root, V['poster'], V['w'], V['h'], root, V['mp4'], e(d['sticker']), e(name), e(d['more']),
+               '<s>%s</s>' % old if old else '', new))
 
 
-def with_sub(html):
-    m = SUB_RE.search(html)
+def with_promo(html):
+    m = PROMO_RE.search(html)
     if not m:
-        sys.exit('seo_jsonld: в блоке «акция» главной нет маркеров «%s … <!-- /подписка -->»' % SUB_MARK[:40])
-    return html[:m.start()] + SUB_MARK + '\n' + sub_card('ru') + '<!-- /подписка -->\n' + html[m.end():]
+        sys.exit('seo_jsonld: в блоке «акции» главной нет маркеров «%s … <!-- /акция -->»' % PROMO_MARK[:40])
+    return html[:m.start()] + PROMO_MARK + '\n' + promo_card(html, 'ru') + '<!-- /акция -->\n' + html[m.end():]
+
+
+# ── Хиты меню (owner 16.12: app style): полка на /, /kk/, /en/ — позиции с пометкой «хит» (m:['hit'] в MENU_*), у которых
+# в menu/cards.json есть фото (img480, файл на месте). Без ручного списка: пометку ставят в меню — полка меняется при сборке.
+# По одной позиции из раздела, разделы бара и кухни по очереди (бар → кухня → десерты), не больше HITS_MAX. Нажатие: на / —
+# карточка блюда в меню (openDish в tools/home.js), на /kk/ и /en/ — меню главной на языке страницы (#menu-<язык>).
+HITS_MARK = '<!-- Хиты меню: позиции с пометкой «хит» и фото — собирает tools/seo_jsonld.py из MENU_* и menu/cards.json, руками не править -->'
+HITS_RE = re.compile(re.escape(HITS_MARK) + r'\n.*?<!-- /хиты -->\n', re.S)
+HITS_MAX = 10
+CARDS_JSON = os.path.join(ROOT, 'menu', 'cards.json')
+
+
+def hits(html):
+    """[(раздел, позиция, карточка)] полки «хиты меню»"""
+    with open(CARDS_JSON, encoding='utf-8') as f:
+        cards = json.load(f)
+    per = []
+    for name in ('MENU_BAR', 'MENU_KITCHEN', 'MENU_DESSERT'):
+        got = []
+        for sec in sections(html, name):
+            for it in sec['items']:
+                card = cards.get(it['n'] + ' @ ' + sec['t']) or cards.get(it['n']) or {}
+                if 'hit' in it['m'] and card.get('img480') and os.path.isfile(os.path.join(ROOT, card['img480'])):
+                    got.append((sec['t'], it, card))
+                    break
+        per.append(got)
+    out = [x for row in zip(*[g + [None] * (max(map(len, per)) - len(g)) for g in per]) for x in row if x]
+    return out[:HITS_MAX]
+
+
+def hits_block(html, lang):
+    c, d, e = lang_ctx(html, lang), i18n()[lang]['home'], lambda s: H.escape(s, quote=False)
+    menu = MENU_HASH['ru'] if lang == 'ru' else '/' + MENU_HASH[lang]
+    tiles = []
+    for sec, it, card in hits(html):
+        need(c, [it['n']])
+        p = str(it['p'])
+        price = d['from'].format(p=price_t(p)) if '/' in p else price_t(p)
+        w, h = card['ar']
+        click = ("event.preventDefault();track('cta_menu',{src:'hit'});openDish('%s','%s',this)" % (js_attr(it['n']), js_attr(sec))
+                 if lang == 'ru' else "track('cta_menu',{src:'hit'})")
+        tiles.append('    <a class="hit" href="%s" onclick="%s"><span class="ph"><img src="%s%s" width="480" height="%d" loading="lazy" decoding="async" alt=""></span>'
+                     '<span class="t-name">%s</span><b class="t-price">%s</b></a>'
+                     % (menu, click, '' if lang == 'ru' else '/', card['img480'], round(480 * h / w), e(T(c, it['n'])), price))
+    more = ("event.preventDefault();track('cta_menu',{src:'hits'});openMenu()" if lang == 'ru' else "track('cta_menu',{src:'hits'})")
+    return ('<section class="hits sec" id="hits" aria-labelledby="hits-h">\n'
+            '  <div class="row-head shell"><h2 id="hits-h">%s</h2><a class="more" href="%s" onclick="%s">%s ›</a></div>\n'
+            '  <div class="hit-row">\n%s\n  </div>\n</section>\n' % (e(d['hits_h2']), menu, more, e(d['hits_all']), '\n'.join(tiles)))
+
+
+def with_hits(html):
+    m = HITS_RE.search(html)
+    if not m:
+        sys.exit('seo_jsonld: на главной нет маркеров «%s … <!-- /хиты -->»' % HITS_MARK[:40])
+    return html[:m.start()] + HITS_MARK + '\n' + hits_block(html, 'ru') + '<!-- /хиты -->\n' + html[m.end():]
+
+
+# ── Видео на главных: hero (налив латте: Mixkit «Latte art», клип — tools/build_sub_video.py, docs/LICENSES-media.md) и
+# «Курица гриль». Без autoplay и preload: после load, по IntersectionObserver — play, вне экрана — pause; reduced-motion или
+# нет IO — постер; в preload и PRECACHE sw.js видео нет (sw.js пропускает mp4/webm). Общий файл assets/site.<хэш>.js (site_js).
+VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll('.hero-video,.grill-video'));"
+            "if(!vs.length||!('IntersectionObserver'in window))return;"
+            "try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return;}"
+            "function start(){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;"
+            "if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25});"
+            "vs.forEach(function(v){v.muted=true;io.observe(v)})}"
+            "if(document.readyState==='complete')start();else addEventListener('load',start)})();</script>")
 
 
 # ── Движение на главных (владелец 1.11: «чтобы карточки немного двигались, когда двигаешься по экрану») ──
 # Появление при прокрутке: карточки ниже первого экрана получают класс rv (снизу 20 px и прозрачность), при входе в экран
 # (IntersectionObserver, threshold .15, rootMargin снизу −10 %) — rv-in: 600 мс cubic-bezier(.2,.7,.2,1), лесенка по 75 мс
 # в ряду (не длиннее 4); после — классы снимаются (наведение работает как обычно). Уже видимые при загрузке не прячутся.
-# Параллакс (только ширина > 900 px): логотип в зелёной видеозоне и фото «О нас» смещаются на ±6 % высоты рамки,
+# Параллакс (только ширина > 900 px): видео hero смещается на ±6 % высоты рамки (owner 16.12: app style; было — логотип и фото «О нас»),
 # requestAnimationFrame + translate3d, scroll passive, только пока блок на экране. Меню-оверлей: подложки разделов —
 # так же, но 16 px и 350 мс, лесенка не длиннее 3 (window.revealMenu, вызывает renderFeed).
 # reduced-motion или нет IntersectionObserver — ничего не делает; без JS всё видно (класс скрытия ставит только скрипт).
 # Снятие классов — без пустого имени: classList.remove('') бросает DOMException, и rv / rv-in оставались на карточках (до 11.11).
 # Код — в общем файле assets/site.<хэш>.js (site_js ниже) на /, /kk/, /en/; в <script>…</script> — только для сборки и тестов.
-MOTION_SEL = '.promo,.story-photo,.stats>div,.f-grid article,.sc-row img,.loc-card,.faq-box,.contact'
+MOTION_SEL = '.promo,.hit,.stats>div,.f-grid article,.loc-card,.faq-list'
 MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return;}"
              "if(!('IntersectionObserver'in window))return;var d=document,SEL='" + MOTION_SEL + "';"
              "function prep(els,cls,root,step,max){var vh=(root?root.clientHeight:window.innerHeight)||0,io=new IntersectionObserver(function(es){"
@@ -1592,7 +1652,7 @@ MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: re
              "window.revealMenu=function(){var m=d.getElementById('menu-modal');if(!m)return;"
              "prep([].slice.call(m.querySelectorAll('.mm-sec')),'rv-fast',m,60,3)};"
              "if(!matchMedia('(min-width:901px)').matches)return;"
-             "var px=[].slice.call(d.querySelectorAll('.hero-zone .logo-art,.story-photo img')),on=[],tick=false;if(!px.length)return;"
+             "var px=[].slice.call(d.querySelectorAll('.hero-video')),on=[],tick=false;if(!px.length)return;"
              "d.documentElement.classList.add('px-on');"
              "function upd(){tick=false;px.forEach(function(el,k){if(!on[k])return;var f=el.parentNode.getBoundingClientRect();"
              "var p=Math.max(-1,Math.min(1,(f.top+f.height/2-window.innerHeight/2)/window.innerHeight));el.style.setProperty('--py',(p*-.06*f.height).toFixed(1)+'px')})}"
@@ -1609,10 +1669,8 @@ MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: re
 # home — код главной из исходника tools/home.js (там же подробно; данные меню и точек остаются в index.html — их правят там
 #   и читают генераторы); копия байт в байт с заголовком. Тег — сразу за встроенными данными. Ранний клик до выполнения
 #   файла: заглушки goHome / openModal / openMenu / openGrill перед <header> главной складывают вызов в window.dcQ.
-# site — общий код /, /kk/, /en/: MOTION_JS (появление, параллакс, revealMenu), видео плиток SUB_JS и GRILL_JS (у видео
-#   «Курицы гриль» на главной свой загрузчик в tools/home.js — без ожидания load, как с #29, поэтому GRILL_JS — только там,
-#   где нет меню-оверлея), загрузка gtag.js после load (GA_LOADER; gtag() и track() — в <head>, встроенные, как были).
-#   Тег — в конце <body>.
+# site — общий код /, /kk/, /en/: MOTION_JS (появление, параллакс, revealMenu), видео hero и акции (VIDEO_JS), загрузка
+#   gtag.js после load (GA_LOADER; gtag() и track() — в <head>, встроенные, как были). Тег — в конце <body>.
 HOME_SRC = os.path.join(ROOT, 'tools', 'home.js')
 HASHED_JS = ('near', 'home', 'site')            # файлы кода с хэшем, которые собирает генератор
 
@@ -1635,12 +1693,125 @@ def with_js_tag(html, name, path, where):
     return rx.sub(lambda m: tag, html)
 
 
+# ── Код главной без комментариев (owner 16.12: app style — запас веса JS без подъёма предела CODE_GZIP_LIMIT) ──
+# В assets/home.<хэш>.js не попадают только комментарии целыми строками: строка из одного // …, блок /* … */, который
+# начинается в начале строки (после пробелов) и кончается в конце строки. Где комментарий — решает разбор JS (строки '…' и
+# "…", шаблонные `…${…}…` с вложенностью, регулярные выражения), поэтому // и /* внутри строк, шаблонов и регулярок не
+# трогаются; комментарий после кода на той же строке тоже остаётся. Исходник tools/home.js — с комментариями, как был.
+JS_KEYWORDS_BEFORE_REGEX = {'return', 'typeof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'instanceof', 'yield', 'await'}
+
+
+def js_comment_spans(src):
+    """[(начало, конец)] комментариев кода src — разбор строк, шаблонов (с ${…}), регулярок; ошибка разбора — ValueError"""
+    spans, tpl, i, n, last = [], [], 0, len(src), ''
+
+    def template(j):                     # от символа после ` или после } закрывающего ${…}: до ` или до ${
+        while j < n:
+            ch = src[j]
+            if ch == '\\':
+                j += 2
+            elif ch == '`':
+                return j + 1, 'a'
+            elif ch == '$' and src[j + 1:j + 2] == '{':
+                tpl.append(0)
+                return j + 2, '{'
+            else:
+                j += 1
+        raise ValueError('незакрытый шаблон `…`')
+
+    while i < n:
+        c = src[i]
+        if c in ' \t\r\n':
+            i += 1
+        elif c in '\'"':
+            j = i + 1
+            while j < n and src[j] != c:
+                if src[j] == '\n':
+                    raise ValueError('строка %d: незакрытая строка' % (src.count('\n', 0, i) + 1))
+                j += 2 if src[j] == '\\' else 1
+            i, last = j + 1, 'a'
+        elif c == '`':
+            i, last = template(i + 1)
+        elif c == '/' and src[i + 1:i + 2] == '/':
+            j = src.find('\n', i)
+            j = n if j < 0 else j
+            spans.append((i, j))
+            i = j
+        elif c == '/' and src[i + 1:i + 2] == '*':
+            j = src.find('*/', i + 2)
+            if j < 0:
+                raise ValueError('незакрытый /* …')
+            spans.append((i, j + 2))
+            i = j + 2
+        elif c == '/' and (last == '' or last in '(,=:[!&|?{};+-*%<>~^' or last in JS_KEYWORDS_BEFORE_REGEX):
+            j, cls = i + 1, False        # регулярка: до / вне [...], с флагами
+            while j < n and (cls or src[j] != '/'):
+                if src[j] == '\n':
+                    raise ValueError('строка %d: незакрытая регулярка' % (src.count('\n', 0, i) + 1))
+                if src[j] == '\\':
+                    j += 1
+                elif src[j] == '[':
+                    cls = True
+                elif src[j] == ']':
+                    cls = False
+                j += 1
+            j += 1
+            while j < n and (src[j].isalnum() or src[j] == '_'):
+                j += 1
+            i, last = j, 'a'
+        elif c.isalnum() or c in '_$':
+            j = i
+            while j < n and (src[j].isalnum() or src[j] in '_$'):
+                j += 1
+            w = src[i:j]
+            i, last = j, (w if w in JS_KEYWORDS_BEFORE_REGEX else 'a')
+        elif c == '{':
+            if tpl:
+                tpl[-1] += 1
+            i, last = i + 1, '{'
+        elif c == '}':
+            if tpl and tpl[-1] == 0:
+                tpl.pop()
+                i, last = template(i + 1)
+            else:
+                if tpl:
+                    tpl[-1] -= 1
+                i, last = i + 1, '}'
+        elif c in ')]':
+            i, last = i + 1, 'a'          # после ) и ] — деление, не регулярка
+        else:
+            i, last = i + 1, c
+    if tpl:
+        raise ValueError('незакрытый ${…} в шаблоне')
+    return spans
+
+
+def strip_line_comments(src, where='tools/home.js'):
+    """src без комментариев, занимающих строки целиком (вместе с их строками); остальное — байт в байт"""
+    try:
+        spans = js_comment_spans(src)
+    except ValueError as e:
+        sys.exit('seo_jsonld: %s — разбор JS: %s' % (where, e))
+    out, pos = [], 0
+    for a, b in spans:
+        ls = src.rfind('\n', 0, a) + 1                     # начало строки комментария
+        le = src.find('\n', b)
+        le = len(src) if le < 0 else le                     # конец строки, где комментарий кончился
+        if src[ls:a].strip() or src[b:le].strip() or ls < pos:
+            continue                                        # после кода или перед кодом на той же строке — остаётся
+        out.append(src[pos:ls])
+        pos = le + 1
+    out.append(src[pos:])
+    return ''.join(out)
+
+
 def home_js():
-    """(путь, текст) кода главной: tools/home.js байт в байт с заголовком"""
+    """(путь, текст) кода главной: tools/home.js без комментариев целыми строками (strip_line_comments) с заголовком"""
     src = read(HOME_SRC)
     if not src or 'function openMenu(' not in src:
         sys.exit('seo_jsonld: нет tools/home.js с кодом главной (function openMenu…)')
-    return js_asset('home', '/* Код главной. Собран tools/seo_jsonld.py из tools/home.js, руками не править */\n' + src)
+    return js_asset('home', '/* Код главной. Собран tools/seo_jsonld.py из tools/home.js (без комментариев целыми строками), руками не править */\n'
+                    + strip_line_comments(src))
 
 
 def with_home(html):
@@ -1654,10 +1825,9 @@ def script_body(s):
 def site_js():
     """(путь, текст) общего кода /, /kk/, /en/ — те же скрипты, что раньше стояли в страницах встроенными"""
     ga = re.search(r'\(function\(\)\{\n.*\n\}\)\(\);', GA_LOADER % GA_ID, re.S).group(0)
-    return js_asset('site', '/* Общий код /, /kk/, /en/: появление при прокрутке и параллакс, видео плиток, загрузка gtag.js после load. '
+    return js_asset('site', '/* Общий код /, /kk/, /en/: появление при прокрутке и параллакс, видео hero и акции, загрузка gtag.js после load. '
                             'Собран tools/seo_jsonld.py, руками не править */\n'
-                    + '\n'.join([script_body(MOTION_JS), script_body(SUB_JS),
-                                 "if(!document.getElementById('menu-modal'))" + script_body(GRILL_JS), ga]) + '\n')
+                    + '\n'.join([script_body(MOTION_JS), script_body(VIDEO_JS), ga]) + '\n')
 
 
 def site_tag():
@@ -1733,7 +1903,7 @@ def with_jsonld(html):
 
 def outputs(html):
     """{путь: ожидаемый текст} — всё, что собирает генератор"""
-    page = with_site(with_home(with_near(with_analytics(with_hreflang(with_jsonld(with_loc(with_social(with_icons(with_sub(with_faq(html)))))))))))
+    page = with_site(with_home(with_near(with_analytics(with_hreflang(with_jsonld(with_loc(with_social(with_icons(with_order(with_hits(with_promo(with_faq(html)))))))))))))
     near_path, near_text = near_js(page)
     out = {INDEX: page, LLMS: llms(page), KK_REVIEW: kk_review(page), UGOLOK: with_analytics(read(UGOLOK), track_links=False),
            near_path: near_text,                                  # общий файл «ближайшая точка — сверху»
