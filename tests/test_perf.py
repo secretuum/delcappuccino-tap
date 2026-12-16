@@ -706,7 +706,57 @@ class TestCodeFiles(unittest.TestCase):
             if node:
                 r = subprocess.run([node, '--check', path], capture_output=True, text=True, timeout=30)
                 self.assertEqual(r.returncode, 0, '%s: %s' % (name, r.stderr[-800:]))
-        self.assertEqual(self.files['home'][1].split('\n', 1)[1], self.read('tools/home.js'), 'код главной — tools/home.js байт в байт')
+        # owner 16.12: app style — запас веса JS: в файл идёт tools/home.js без комментариев целыми строками (было — байт в байт)
+        self.assertEqual(self.files['home'][1].split('\n', 1)[1], self.seo.strip_line_comments(self.read('tools/home.js')),
+                         'код главной — tools/home.js без комментариев целыми строками')
+
+    def test_home_asset_is_source_minus_comment_lines(self):
+        """сборка снимает только строки-комментарии: строки файла — те же строки исходника в том же порядке; каждая снятая —
+        часть комментария (// … или /* … */ целиком на строках); каждая функция исходника — в файле; node разбирает файл, и
+        главная с ним выполняется (test_early_click_in_node, tests/test_analytics.py — через as_run)"""
+        src = self.read('tools/home.js').split('\n')
+        out = self.files['home'][1].split('\n', 1)[1].split('\n')
+        removed, k = [], 0
+        for line in src:                                  # out — подпоследовательность src
+            if k < len(out) and out[k] == line:
+                k += 1
+            else:
+                removed.append(line)
+        self.assertEqual(k, len(out), 'в файле нет строк, которых нет в исходнике (и порядок тот же)')
+        self.assertGreater(len(removed), 20)
+        inside = False
+        for line in removed:
+            s = line.strip()
+            if inside:
+                inside = not s.endswith('*/')
+                continue
+            self.assertTrue(s.startswith('//') or s.startswith('/*'), 'снята строка кода: %r' % line[:80])
+            inside = s.startswith('/*') and not (s.endswith('*/') and len(s) > 3)
+        self.assertFalse(inside, 'блок /* … */ снят не до конца')
+        names = re.findall(r'(?m)^\s*(?:async\s+)?function\s+(\w+)\(', self.read('tools/home.js'))
+        self.assertGreater(len(names), 30)
+        for n in names:
+            self.assertRegex(self.files['home'][1], r'(?m)^\s*(?:async\s+)?function\s+%s\(' % n, n)
+
+    def test_strip_keeps_strings_templates_regex(self):
+        strip = self.seo.strip_line_comments
+        src = ("const a='// not a comment';\n"
+               "// gone\n"
+               "  /* gone\n     too */\n"
+               "const t=`\n// stays: template text\n/* stays */\n${x /* in expr */}${`${'//'}`}`;\n"
+               "let r=/\\/\\/ not a comment/g, q=a/2/3;\n"
+               "f(); // after code — stays\n"
+               "/* before code */ g();\n"
+               "const s=\"/* not */\";\n")
+        want = ("const a='// not a comment';\n"
+                "const t=`\n// stays: template text\n/* stays */\n${x /* in expr */}${`${'//'}`}`;\n"
+                "let r=/\\/\\/ not a comment/g, q=a/2/3;\n"
+                "f(); // after code — stays\n"
+                "/* before code */ g();\n"
+                "const s=\"/* not */\";\n")
+        self.assertEqual(strip(src), want)
+        with self.assertRaises(SystemExit):
+            strip("const t=`open\n")
 
     def test_gzip_limits(self):
         for name, (path, text) in self.files.items():

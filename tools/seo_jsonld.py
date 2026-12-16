@@ -1693,12 +1693,125 @@ def with_js_tag(html, name, path, where):
     return rx.sub(lambda m: tag, html)
 
 
+# ── Код главной без комментариев (owner 16.12: app style — запас веса JS без подъёма предела CODE_GZIP_LIMIT) ──
+# В assets/home.<хэш>.js не попадают только комментарии целыми строками: строка из одного // …, блок /* … */, который
+# начинается в начале строки (после пробелов) и кончается в конце строки. Где комментарий — решает разбор JS (строки '…' и
+# "…", шаблонные `…${…}…` с вложенностью, регулярные выражения), поэтому // и /* внутри строк, шаблонов и регулярок не
+# трогаются; комментарий после кода на той же строке тоже остаётся. Исходник tools/home.js — с комментариями, как был.
+JS_KEYWORDS_BEFORE_REGEX = {'return', 'typeof', 'case', 'do', 'else', 'in', 'of', 'new', 'delete', 'void', 'throw', 'instanceof', 'yield', 'await'}
+
+
+def js_comment_spans(src):
+    """[(начало, конец)] комментариев кода src — разбор строк, шаблонов (с ${…}), регулярок; ошибка разбора — ValueError"""
+    spans, tpl, i, n, last = [], [], 0, len(src), ''
+
+    def template(j):                     # от символа после ` или после } закрывающего ${…}: до ` или до ${
+        while j < n:
+            ch = src[j]
+            if ch == '\\':
+                j += 2
+            elif ch == '`':
+                return j + 1, 'a'
+            elif ch == '$' and src[j + 1:j + 2] == '{':
+                tpl.append(0)
+                return j + 2, '{'
+            else:
+                j += 1
+        raise ValueError('незакрытый шаблон `…`')
+
+    while i < n:
+        c = src[i]
+        if c in ' \t\r\n':
+            i += 1
+        elif c in '\'"':
+            j = i + 1
+            while j < n and src[j] != c:
+                if src[j] == '\n':
+                    raise ValueError('строка %d: незакрытая строка' % (src.count('\n', 0, i) + 1))
+                j += 2 if src[j] == '\\' else 1
+            i, last = j + 1, 'a'
+        elif c == '`':
+            i, last = template(i + 1)
+        elif c == '/' and src[i + 1:i + 2] == '/':
+            j = src.find('\n', i)
+            j = n if j < 0 else j
+            spans.append((i, j))
+            i = j
+        elif c == '/' and src[i + 1:i + 2] == '*':
+            j = src.find('*/', i + 2)
+            if j < 0:
+                raise ValueError('незакрытый /* …')
+            spans.append((i, j + 2))
+            i = j + 2
+        elif c == '/' and (last == '' or last in '(,=:[!&|?{};+-*%<>~^' or last in JS_KEYWORDS_BEFORE_REGEX):
+            j, cls = i + 1, False        # регулярка: до / вне [...], с флагами
+            while j < n and (cls or src[j] != '/'):
+                if src[j] == '\n':
+                    raise ValueError('строка %d: незакрытая регулярка' % (src.count('\n', 0, i) + 1))
+                if src[j] == '\\':
+                    j += 1
+                elif src[j] == '[':
+                    cls = True
+                elif src[j] == ']':
+                    cls = False
+                j += 1
+            j += 1
+            while j < n and (src[j].isalnum() or src[j] == '_'):
+                j += 1
+            i, last = j, 'a'
+        elif c.isalnum() or c in '_$':
+            j = i
+            while j < n and (src[j].isalnum() or src[j] in '_$'):
+                j += 1
+            w = src[i:j]
+            i, last = j, (w if w in JS_KEYWORDS_BEFORE_REGEX else 'a')
+        elif c == '{':
+            if tpl:
+                tpl[-1] += 1
+            i, last = i + 1, '{'
+        elif c == '}':
+            if tpl and tpl[-1] == 0:
+                tpl.pop()
+                i, last = template(i + 1)
+            else:
+                if tpl:
+                    tpl[-1] -= 1
+                i, last = i + 1, '}'
+        elif c in ')]':
+            i, last = i + 1, 'a'          # после ) и ] — деление, не регулярка
+        else:
+            i, last = i + 1, c
+    if tpl:
+        raise ValueError('незакрытый ${…} в шаблоне')
+    return spans
+
+
+def strip_line_comments(src, where='tools/home.js'):
+    """src без комментариев, занимающих строки целиком (вместе с их строками); остальное — байт в байт"""
+    try:
+        spans = js_comment_spans(src)
+    except ValueError as e:
+        sys.exit('seo_jsonld: %s — разбор JS: %s' % (where, e))
+    out, pos = [], 0
+    for a, b in spans:
+        ls = src.rfind('\n', 0, a) + 1                     # начало строки комментария
+        le = src.find('\n', b)
+        le = len(src) if le < 0 else le                     # конец строки, где комментарий кончился
+        if src[ls:a].strip() or src[b:le].strip() or ls < pos:
+            continue                                        # после кода или перед кодом на той же строке — остаётся
+        out.append(src[pos:ls])
+        pos = le + 1
+    out.append(src[pos:])
+    return ''.join(out)
+
+
 def home_js():
-    """(путь, текст) кода главной: tools/home.js байт в байт с заголовком"""
+    """(путь, текст) кода главной: tools/home.js без комментариев целыми строками (strip_line_comments) с заголовком"""
     src = read(HOME_SRC)
     if not src or 'function openMenu(' not in src:
         sys.exit('seo_jsonld: нет tools/home.js с кодом главной (function openMenu…)')
-    return js_asset('home', '/* Код главной. Собран tools/seo_jsonld.py из tools/home.js, руками не править */\n' + src)
+    return js_asset('home', '/* Код главной. Собран tools/seo_jsonld.py из tools/home.js (без комментариев целыми строками), руками не править */\n'
+                    + strip_line_comments(src))
 
 
 def with_home(html):
