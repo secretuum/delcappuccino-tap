@@ -73,7 +73,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();closeMo
 const MENU_LANGS = ['kk','ru','en'];
 let menuLang = dcLang||'ru';
 
-/* единицы в объёмах/весах без словаря: «350 гр», «300 мл / 1 л» */
+/* units in volumes/weights without the dictionary: «350 гр», «300 мл / 1 л» */
 function trUnits(s){
   if(menuLang==='en') return s.replace(/мл/g,'ml').replace(/(\d) гр/g,'$1 g').replace(/(\d) л(?![а-яё])/g,'$1 L').replace(/\b1 шт/g,'1 pc').replace(/(\d) шт/g,'$1 pcs');
   if(menuLang==='kk') return s.replace(/(\d) гр/g,'$1 г').replace(/(\d) шт/g,'$1 дана');
@@ -105,10 +105,10 @@ function switchMenuLang(lang){
 let menuMode='cafe';
 let menuTab='kitchen';
 function curTabs(){return MENU_MODES[menuMode].tabs}
-let menuCat=0;   /* активная категория текущей вкладки (подсветка, scroll-spy) */
+let menuCat=0;   /* active section of the current tab (highlight, scroll-spy) */
 
-/* карточки блюд: menu/cards.json, ключ — русское название как в n:; у названий из нескольких разделов —
-   «Название @ Раздел» (t секции), поэтому ищем сначала с разделом, потом без; null — ещё не грузили */
+/* dish cards: menu/cards.json, key — the Russian name as in n:; a name in several sections — «Name @ Section»,
+   so try with the section first, then without; null — not loaded yet */
 let CARDS=null;
 function escA(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 function cardKey(name, sec){
@@ -124,8 +124,7 @@ function nameHTML(it, sec){
 function fmtP(p){return String(p).split('/').map(x=>(+String(x).trim()).toLocaleString('ru-RU')).join(' / ')}
 
 function secHTML(s, tab, i){
-  /* заголовок секции не печатаем, если он тот же, что заголовок вкладки (h3 выше): «Полуфабрикаты» → «Полуфабрикаты»;
-     сравниваем русские ключи, чтобы скрывать одинаково на всех языках */
+  /* no section title when it equals the tab title («Полуфабрикаты»); compare Russian keys so every language hides the same */
   const dupT = s.t === MENU_UI.ru['tab_'+tab] && s.badge==null && s.p==null;
   return `
     <section class="mm-sec${dupT?' mm-sec-notitle':''}" id="mm-sec-${tab}-${i}" data-i="${i}">
@@ -134,8 +133,8 @@ function secHTML(s, tab, i){
       ${s.items.map(it=>itemHTML(it, s.t)).join('')}
     </section>`;
 }
-/* позиция — текстовая строка «название … цена», как в прежнем меню, в новой стати (правка владельца 1.11): пометки,
-   название, значок фото (у блюда есть карточка — тап по строке открывает её), «!», объём мелко; справа цена; без превью */
+/* item row «name … price» (owner 1.11): marks, name, photo icon (has a card — a tap on the row opens it), «!», small volume;
+   price on the right; no preview */
 function itemHTML(it, sec, secLabel){
   const key=cardKey(it.n, sec);
   return `
@@ -146,7 +145,7 @@ function itemHTML(it, sec, secLabel){
         </div>`;
 }
 
-/* Всё меню режима одной лентой: ME/NU с адресами → легенда → части по вкладкам (внутри — колонки) */
+/* the whole menu of the mode as one feed: notice → legend → parts by tab (columns inside) */
 function legendLine(){
   const L=MENU_MODES[menuMode].legend, seen=new Set(), out=[];
   Object.keys(curTabs()).forEach(t=>(L[t]||[]).forEach(l=>{ if(!seen.has(l)){ seen.add(l); out.push(l); } }));
@@ -163,7 +162,7 @@ function renderFeed(){
       <h3 class="mm-part-h">${ui['tab_'+t]}</h3>
       <div class="mm-cols">${tabs[t].map((s,i)=>secHTML(s,t,i)).join('')}</div>
     </section>`).join('');
-  if(window.revealMenu) revealMenu();   /* подложки разделов мягко появляются при прокрутке меню (скрипт «движение») */
+  if(window.revealMenu) revealMenu();   /* section plates fade in on menu scroll (motion script) */
 }
 
 function renderCats(){
@@ -190,9 +189,9 @@ function renderTabs(){
     `<button type="button" class="mm-search-btn" aria-label="${ui.search}" title="${ui.search}" onclick="openSearch()"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></button>`;
 }
 
-/* ── Поиск по меню (правка владельца 1.11): кнопка-лупа после вкладок → поле вместо вкладок. Ищет по всем вкладкам текущего
-   режима (кофейни или bakery to go) — по названию на текущем языке и по-русски, без учёта регистра и ё/е. Результаты —
-   строки того же вида с подписью раздела; Esc или крестик — назад к вкладкам. В аналитику — только длина запроса. ── */
+/* ── Menu search (owner 1.11): the lens after the tabs → a field instead of the tabs. Searches every tab of the current
+   mode by the name in the current language and in Russian, case- and ё/е-insensitive. Results — the same rows with the
+   section label; Esc or × — back to the tabs. Analytics gets only the query length. ── */
 let menuQ=null, searchTimer=0;
 const normQ=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
 function openSearch(){
@@ -234,7 +233,7 @@ function menuSearch(q){
   if(normQ(q)) searchTimer=setTimeout(()=>track('menu_search',{len:normQ(q).length, found:searchHits(q).length}), 800);
 }
 
-/* подсветка вкладки и категории; при смене вкладки полоса категорий показывает её разделы */
+/* highlight tab and section; a new tab puts its sections into the strip */
 function setActive(tab, cat){
   if(tab!==menuTab){ menuTab=tab; menuCat=cat; renderTabs(); renderCats(); return; }
   if(cat===menuCat) return;
@@ -243,7 +242,7 @@ function setActive(tab, cat){
   centerCat(true);
 }
 
-/* прокрутка к месту с поправкой на липкую шапку (на мобильном при движении вниз верх шапки уезжает) */
+/* scroll to a place below the sticky head (on phones its top slides away while scrolling down) */
 let spyLock=false, spyTimer=0;
 function lockSpy(){ spyLock=true; clearTimeout(spyTimer); spyTimer=setTimeout(()=>{ spyLock=false; }, 900); }
 function scrollToMenuEl(el, smooth){
@@ -286,7 +285,7 @@ function goMenuCat(i, now){
   track('menu_cat',{mode:menuMode, tab:menuTab, cat:curTabs()[menuTab][i].t});
 }
 
-/* новая лента режима — с начала */
+/* a new mode feed — from the start */
 function renderMenuStart(){
   menuTab=Object.keys(curTabs())[0]; menuCat=0;
   renderFeed(); renderTabs(); renderCats();
@@ -300,7 +299,7 @@ function setMenuMode(mode){
 }
 function switchMenuMode(mode){ setMenuMode(mode); renderMenuStart(); track('menu_mode',{mode:menuMode}); }
 
-/* openMenu() — меню кофеен; openMenu('togo') — меню точки 05 Bakery to go */
+/* openMenu() — the cafés menu; openMenu('togo') — point 05 Bakery to go */
 let menuOpener=null;
 function openMenu(mode){
   const m=document.getElementById('menu-modal');
@@ -317,21 +316,21 @@ function openMenu(mode){
   document.getElementById('mm-x').focus({preventScroll:true});
   track('menu_open',{mode:menuMode});
 }
-/* меню не на РУС закрыли — на главную его языка */
+/* a menu closed not in РУС — to the home page of its language */
 function closeMenu(){
   const m=document.getElementById('menu-modal'), was=m.classList.contains('open');
   if(was&&menuLang!='ru'){ location.replace('/'+menuLang+'/'); return; }
   closeCard(); hidePop(); closeLangMenu();
   if(menuQ!==null){ menuQ=null; clearTimeout(searchTimer); document.getElementById('mm-cats').hidden=false; }
-  m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* видео — когда меню ушло */
+  m.classList.remove('open','in'); if(was) gone(m,()=>bg(0));   /* videos — once the menu has gone */
   document.body.style.overflow='';
   if(MENU_HASH.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
   if(was&&menuOpener&&menuOpener.focus) menuOpener.focus();
   menuOpener=null;
 }
-/* Глубокие ссылки (hasMenu в JSON-LD): /#menu — меню кофеен, /#menu-togo — меню точки 05 Bakery to go */
-/* …-kk / -en в конце (/#menu-kk, /#menu-togo-en) — меню сразу на этом языке, как кнопка языка в самом меню (ссылки с /kk/ и /en/);
-   /#menu-grill(-kk|-en) — меню кофеен сразу на «Блюда на гриле» (плитка «Курицы гриль» на /kk/ и /en/) */
+/* Deep links (hasMenu in JSON-LD): /#menu — cafés, /#menu-togo — point 05 Bakery to go */
+/* -kk / -en at the end (/#menu-kk, /#menu-togo-en) — the menu in that language, like its own language button (links from /kk/, /en/);
+   /#menu-grill(-kk|-en) — cafés at «Блюда на гриле» (the «Курица гриль» tile on /kk/ and /en/) */
 const MENU_HASH=/^#menu(-togo|-grill)?(?:-(kk|ru|en))?$/;
 function menuFromHash(){
   const m=MENU_HASH.exec(location.hash);
@@ -341,14 +340,14 @@ function menuFromHash(){
   openMenu(m[1]?'togo':undefined);
 }
 
-/* над меню — одна строка: аллергия всегда, сервисный сбор — только в режимах с fee:true. Кнопки «Меню Жандосова / Меню
-   кофеен» и адресов больше нет (владелец, 31.10): режим переключает «Кофейни / Bakery to go» в шапке, адреса — на главной */
+/* one line above the menu: allergy always, service fee only in modes with fee:true. No «Меню Жандосова / Меню кофеен»
+   buttons and no addresses (owner 31.10): the mode is switched in the head, addresses are on the home page */
 function noticeHTML(){
   const ui=MENU_UI[menuLang];
   return `<p class="mm-notice">${ui.allergy.replace(/\s*<br>\s*/g,' ')}${MENU_MODES[menuMode].fee?` · ${ui.fee}`:''}</p>`;
 }
 
-/* ── «Есть не во всех кофейнях»: значок «!» у позиции с only:['03','01'] (номера точек из BRANCHES) ── */
+/* ── «not in every café»: «!» at an item with only:['03','01'] (point numbers from BRANCHES) ── */
 const mmMobile = window.matchMedia('(max-width:680px)');
 const mmHover = window.matchMedia('(hover:hover)');
 function branchLabel(id){
@@ -382,9 +381,8 @@ function hidePop(){
   return true;
 }
 
-/* ── Карточка блюда: фото / описание / состав / КБЖУ из menu/cards.json.
-   Файл грузится один раз при первом открытии меню (иначе не узнать, какие названия кликабельны),
-   кэш — в CARDS; без записи название остаётся обычным текстом, пустой карточки не бывает. ── */
+/* ── Dish card: photo / description / composition / KBJU from menu/cards.json. Loaded once, on the first menu open
+   (else we cannot know which names are clickable), cached in CARDS; no entry — a plain name, never an empty card. ── */
 const CARDS_URL='menu/cards.json';
 let cardsReq=null, cardName=null, cardOpener=null;
 function loadCards(){
@@ -398,16 +396,16 @@ function loadCards(){
   return cardsReq;
 }
 function cardLang(o){ return o ? (o[menuLang] || o.ru || '') : ''; }
-/* ── Префетч фото карточек: в простое — видимые и следующие ~10, при касании названия — сразу ── */
+/* ── card photo prefetch: on idle — the visible ones and the next ~10, on a touch of a name — at once ── */
 const prefetched = new Set();
-/* фото карточки: 480 и полное (w — его настоящая ширина: у Kaspi 768); sizes — ширина показа: телефон — во всю ширину,
-   компьютер — cover на колонку высотой до 640 px, т. е. квадрат до 640 px (берётся полное, а не 480) */
+/* card photo: 480 and full (w — its real width: Kaspi ones are 768); sizes: phone — full width, desktop — cover on a column
+   up to 640 px high, i.e. a square up to 640 px (the full one, not 480) */
 const CARD_SIZES='(max-width:680px) 100vw, 640px';
 function cardSrcset(c){ return c.img480 ? `${c.img480} 480w, ${c.img} ${c.ar?c.ar[0]:960}w` : ''; }
 function prefetchCard(key){
   const c = CARDS && CARDS[key]; if(!c || !c.img || prefetched.has(c.img)) return;
   prefetched.add(c.img);
-  const im = new Image(); im.decoding = 'async'; im.sizes = CARD_SIZES; im.srcset = cardSrcset(c); im.src = c.img;   /* тот же выбор, что у <img> карточки */
+  const im = new Image(); im.decoding = 'async'; im.sizes = CARD_SIZES; im.srcset = cardSrcset(c); im.src = c.img;   /* the same choice as the card <img> */
 }
 let idleHandle = 0;
 function scheduleIdlePrefetch(){
@@ -432,7 +430,7 @@ function cardW(w){
   if(menuLang==='kk') return w.replace(/(\d)\s*гр(?![а-яё])/g,'$1 г');
   return w;
 }
-/* позиция меню для карточки: «Название @ Раздел» — в этом разделе; ищем в текущем режиме, потом в остальных */
+/* the menu item of a card: «Name @ Section» — in that section; the current mode first, then the others */
 function findItem(key){
   const [name, sec]=key.split(' @ ');
   const modes=[menuMode].concat(Object.keys(MENU_MODES).filter(m=>m!==menuMode));
@@ -442,11 +440,11 @@ function findItem(key){
   }
   return null;
 }
-/* Карточка блюда (владелец 19.11.2026: «как у DC Bakery», ProductSheet.tsx): на компьютере окно постоянной высоты, две колонки —
-   фото слева во всю высоту (cover), справа название, чипы (объёмы ярусов цены, пометки), крупная цена «за порцию», описание и всегда
-   открытые «Состав» и «КБЖУ» (строки «подпись — значение»); правая колонка листается внутри себя — фото не меняется. На телефоне — шторка
-   на весь экран, фото сверху на 52% высоты, белая колонка наезжает на него скруглением. Поверх фото — крестик и плашки «порция / ккал».
-   Всё плоское: ровный край фото, сплошные белые плашки (tests/test_flat.py). Чипы пометок — текст легенды меню (LEGEND, MENU_TR). */
+/* Dish card (owner 19.11.2026: «like DC Bakery», ProductSheet.tsx). Desktop — a fixed-height window, two columns: photo left
+   full height (cover), the right column scrolls by itself, so the photo never changes size (owner 19.11: it grew with the text);
+   name, chips (tier volumes, marks), big price «за порцию», description, «Состав» and «КБЖУ» always open (owner 19.11).
+   Phone — a full-screen sheet, photo 52% high, the white column overlaps it. Over the photo — × and «порция / ккал» plates.
+   Flat: plain photo edge, solid white plates (tests/test_flat.py). Mark chips — legend text (LEGEND, MENU_TR). */
 function cardPrice(key, w){
   const f=findItem(key); if(!f) return '';
   const p=f.it.p!=null?f.it.p:f.s.p; if(p==null) return '';
@@ -461,7 +459,7 @@ function cardHTML(key){
     w=c.w?escA(cardW(String(c.w))):'', f=findItem(key), kc=k.kcal!=null?escA(k.kcal)+' '+ui.kcal:'',
     tiles=[w&&[w, ui.card_w], kc&&[(c.est?'≈':'')+kc, ui.card_kbju]].filter(Boolean),
     rows=[[ui.card_w,w],[ui.card_cal,kc]].concat([[ui.prot,k.p],[ui.fat,k.f],[ui.carb,k.c]].map(([l,v])=>[l,v!=null&&escA(cardW(v+' г'))])).filter(r=>r[1]),
-    wc=f&&f.it.vol&&/\//.test(f.it.p)?escA(T(f.it.vol)):'',   /* чип порции — только у ярусов цены */
+    wc=f&&f.it.vol&&/\//.test(f.it.p)?escA(T(f.it.vol)):'',   /* portion chip — only for price tiers */
     chips=(wc?`<span class="mm-chip">${wc}</span>`:'')+(f&&f.it.m||[]).map(markChip).join('');
   return `<button type="button" class="mm-card-x" aria-label="${ui.close}">×</button>` +
     (c.img ? `<div class="mm-card-pic"><img class="mm-card-img" src="${escA(c.img)}"${c.img480?` srcset="${escA(cardSrcset(c))}" sizes="${CARD_SIZES}"`:''}${c.ar?` width="${c.ar[0]}" height="${c.ar[1]}"`:''} alt="" fetchpriority="high" decoding="async">` +
@@ -473,7 +471,7 @@ function cardHTML(key){
     (c.kbju&&rows.length ? `<div class="mm-card-sec"><h4>${ui.card_nut}</h4>${rows.map(([l,v])=>`<div class="mm-card-row"><span>${l}</span><b>${v}</b></div>`).join('')}` +
       (c.est ? `<p class="est">${ui.card_est}</p>` : '') + `</div>` : '') + `</div>`;
 }
-/* перерисовка карточки (и при смене языка): класс .pic — раскладка с фото */
+/* redraw the card (also on a language change): class .pic — the layout with a photo */
 function fillCard(key){
   const box=document.getElementById('mm-card-box');
   box.innerHTML=cardHTML(key); box.classList.toggle('pic', !!CARDS[key].img);
@@ -500,14 +498,14 @@ function closeCard(){
   cardOpener=null;
   return true;
 }
-/* смена языка при открытой карточке — перерисовать её */
+/* language change with an open card — redraw it */
 function refreshCard(){
   if(!cardName) return;
   if(CARDS && CARDS[cardName]) fillCard(cardName);
   else closeCard();
 }
 
-/* язык на мобильном: видна только текущая кнопка, тап раскрывает список */
+/* language on phones: only the current button shows, a tap opens the list */
 function syncLangAria(){
   document.querySelectorAll('.mm-lang-btn').forEach(b=>{
     if(mmMobile.matches && b.classList.contains('on')) b.setAttribute('aria-expanded', document.querySelector('.mm-lang').classList.contains('open'));
@@ -527,7 +525,7 @@ function menuLangClick(lang){
   syncLangAria();
 }
 
-/* высота верхней строки шапки — на мобильном она уезжает при прокрутке вниз, категории остаются */
+/* height of the head top row — on phones it slides away on scroll down, the sections strip stays */
 function setTopH(){
   const m=document.getElementById('menu-modal');
   m.style.setProperty('--mm-top-h', m.querySelector('.mm-top').offsetHeight+'px');
@@ -549,7 +547,7 @@ function setTopH(){
     const b=e.target.closest('.mm-only');
     if(b && mmHover.matches && !popPinned && !b.contains(e.relatedTarget)) hidePop();
   });
-  /* касание/нажатие на название — фото карточки запрашиваем ещё до клика */
+  /* touch/press on a name — request the card photo before the click */
   const touchPrefetch = e=>{ const nb=e.target.closest('.nm-t.has-card'); if(nb) prefetchCard(cardKey(nb.dataset.n, nb.dataset.sec)); };
   cols.addEventListener('pointerdown', touchPrefetch, {passive:true});
   cols.addEventListener('touchstart', touchPrefetch, {passive:true});
@@ -558,7 +556,7 @@ function setTopH(){
     const nb=e.target.closest('.nm-t.has-card'); if(!nb) return;
     e.preventDefault(); openCard(nb.dataset.n, nb, nb.dataset.sec);
   });
-  /* карточка блюда: крестик, фон; Tab не уходит из карточки (и из меню) */
+  /* dish card: ×, backdrop; Tab does not leave the card (or the menu) */
   const card=document.getElementById('mm-card'), cardBox=document.getElementById('mm-card-box');
   card.addEventListener('click', e=>{ if(e.target.closest('.mm-card-x, .mm-card-bg')) closeCard(); });
   modal.addEventListener('keydown', e=>trapTab(e, cardName?cardBox:modal));
@@ -566,7 +564,7 @@ function setTopH(){
     if(!e.target.closest('.mm-only, #mm-pop')) hidePop();
     if(!e.target.closest('.mm-lang')) closeLangMenu();
   });
-  /* Esc сначала закрывает карточку / окошко / список языков, а не всё меню */
+  /* Esc closes the card / popup / language list first, not the whole menu */
   window.addEventListener('keydown', e=>{
     if(e.key!=='Escape' || !modal.classList.contains('open')) return;
     if(closeCard()){ e.stopPropagation(); return; }
