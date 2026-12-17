@@ -24,7 +24,7 @@
  * tests/test_perf.py предупреждает, если забыли). Новый SW ставится сразу (skipWaiting), при активации
  * удаляет старые dc-shell-* и dc-rt-*; кэш картинок между версиями страницы переживает.
  */
-var VERSION = 'df423d886f';
+var VERSION = '79f0cb8e12';
 var SHELL = 'dc-shell-' + VERSION;
 var RT = 'dc-rt-v1';
 var PRECACHE = [
@@ -43,7 +43,7 @@ var PRECACHE = [
   'assets/home.ea7589c9.js',
   'assets/site.bd302326.js',
   // hero slideshow of /, /kk/, /en/ (17.12.2026, tools/hero.js); offline it shows the slide pictures already in the image cache
-  'assets/hero.226e3aeb.js'
+  'assets/hero.5c175511.js'
 ];
 var HASHED = new RegExp('\\.[0-9a-f]{8}\\.(woff2|webp|png|jpg|svg|js|css)$');
 var NET_TIMEOUT = 3000;   // мс: дольше ждать сеть для страницы не стоит — отдаём из кэша, свежее допишется в кэш в фоне

@@ -100,7 +100,8 @@ class TestSlideList(unittest.TestCase):
         self.assertEqual(seo.hero_data(), want)
         self.assertIn('var S = %s,' % seo.dumps(want), text, 'the list in place of __SLIDES__')
         self.assertEqual(read(os.path.relpath(path, ROOT)), text, 'python3 tools/seo_jsonld.py')
-        self.assertEqual(text.split('\n', 1)[1], seo.strip_line_comments(read('tools/hero.js')).replace('__SLIDES__', seo.dumps(want)))
+        self.assertEqual(text.split('\n', 1)[1], seo.strip_line_comments(read('tools/hero.js')).replace('__SLIDES__', seo.dumps(want))
+                         .replace('__PHOTO_MS__', str(self.d['photo_ms'])))
 
     def test_slide_1_in_the_markup_others_only_in_js(self):
         s1 = self.d['slides'][0]
@@ -215,21 +216,29 @@ function make(opt) {
     this.classList = { add: c => cls.add(c), contains: c => cls.has(c), toggle: (c, on) => on ? cls.add(c) : cls.delete(c) };
     this.addEventListener = hs(this);
     this.setAttribute = (k, v) => { this.attrs[k] = v; };
-    this.appendChild = c => { this.children.push(c); c.parentNode = this; return c; };
+    const out = c => { const p = c.parentNode, k = p ? p.children.indexOf(c) : -1; if (k >= 0) p.children.splice(k, 1); };
+    this.appendChild = c => { out(c); this.children.push(c); c.parentNode = this; return c; };
+    this.insertBefore = (c, r) => { out(c); this.children.splice(this.children.indexOf(r), 0, c); c.parentNode = this; return c; };
     if (tag === 'video') {
-      this.paused = true; this.currentTime = 0;
-      this.play = () => { this.paused = false; log.push(['play', this.id]); return opt.reject ? Promise.reject(new Error('NotAllowed')) : Promise.resolve(); };
+      this.paused = true; this.currentTime = 0; this.error = null;
+      this.canPlayType = t => { log.push(['canPlayType', t]); return opt.vp9 || ''; };
+      this.play = () => { this.paused = false; log.push(['play', this.id]);
+        return opt.reject ? Promise.reject(Object.assign(new Error('refused'), { name: opt.reject })) : Promise.resolve(); };
       this.pause = () => { this.paused = true; log.push(['pause', this.id]); };
     }
     if (!opt.noWaapi) this.animate = (kf, o) => {
       const a = { el: this.id, kf, o, state: 'running', currentTime: 0, onfinish: null,
         play() { if (this.state !== 'cancelled') this.state = 'running'; }, pause() { if (this.state !== 'cancelled') this.state = 'paused'; },
         cancel() { this.state = 'cancelled'; } };
+      a.effect = { updateTiming: t => { a.o.duration = t.duration; a.retimed = 1; } };
       anims.push(a); return a;
     };
   }
   Object.defineProperty(El.prototype, 'innerHTML', { set(s) {
-    this._html = s; this._fills = (s.match(/<b><\/b>/g) || []).map((_, k) => new El('b', 'fill' + k)); }, get() { return this._html; } });
+    this._html = s; this._fills = (s.match(/<b><\/b>/g) || []).map((_, k) => new El('b', 'fill' + k));
+    const im = /^<img ([^>]*)>$/.exec(s);                 // the picture of a video box
+    if (im) { const e = new El('img'); e.src = /src="([^"]*)"/.exec(im[1])[1]; e.attrs.class = /class="([^"]*)"/.exec(im[1])[1];
+              e.attrs.draggable = /draggable="([^"]*)"/.exec(im[1])[1]; this.children = []; this.appendChild(e); } }, get() { return this._html; } });
   Object.defineProperty(El.prototype, 'className', { set(s) { this._cn = s; this.classList.add(s); }, get() { return this._cn; } });
   Object.defineProperty(El.prototype, 'offsetWidth', { get() { log.push(['reflow', this.id]); return 390; } });
   El.prototype.querySelectorAll = function (s) { return s === 'b' ? this._fills : []; };
@@ -253,22 +262,47 @@ function make(opt) {
   const bars = made.find(e => e.tag === 'div');
   const slides = () => media.children;
   const cur = () => anims.filter(a => a.state !== 'cancelled').slice(-1)[0];
-  const videos = () => slides().filter(e => e.tag === 'video');
-  const shown = () => slides().filter(e => !e.style.transform || e.style.transform === 'translate3d(0%,0,0)').map(e => e.id);
-  const src = e => e.tag === 'img' ? e.src : (e === v0 ? S[0][0] : e.poster);
-  return { ctx, doc, win, zone, hero, media, v0, bars, made, anims, log, timers, fire, slides, cur, videos, shown, src,
+  const videos = () => slides().map(e => e.v).filter(Boolean);
+  const inPlace = e => !e.style.transform || e.style.transform === 'translate3d(0%,0,0)';
+  const shown = () => slides().filter(inPlace).map(e => e.id);
+  const here = () => slides().filter(inPlace).slice(-1)[0];
+  // a slide (or a video) → its picture: a photo, or the poster <img> of a video box
+  const src = e => e.tag === 'img' ? e.src : e.tag === 'video' ? src(e.parentNode) : e.children[0].src;
+  const plays = v => log.filter(x => x[0] === 'play' && x[1] === v.id).length;
+  return { ctx, doc, win, zone, hero, media, v0, bars, made, anims, log, timers, fire, slides, cur, videos, shown, src, here, plays,
+    land: () => fire(media, 'transitionend', { target: here() }),
+    run: (v, t) => { v.currentTime = t; fire(media, 'timeupdate', { target: v }); },
+    look: e => ({ tag: e.tag, pic: e.tag === 'img' ? e.src : e.children[0].tag === 'img' && e.children[0].src,
+                  top: e.v ? [e.children.indexOf(e.v), e.children.length, e.v.style.opacity, e.v.paused] : null }),
     flush: () => { const t = timers.splice(0); t.forEach(x => x.f()); return t.map(x => x.ms); },
     playing: () => videos().filter(v => !v.paused).map(src),
     fills: () => bars._fills.map(f => f.style.transform || ''),
     touch: (x0, y0, x1, y1) => { fire(hero, 'touchstart', { touches: [{ clientX: x0, clientY: y0 }] }); const st = cur() && cur().state;
                                  fire(hero, 'touchend', { changedTouches: [{ clientX: x1, clientY: y1 }] }); return st; } };
 }
-const out = {};
+(async () => {
+const out = {}, tick = () => new Promise(r => setImmediate(r));
+const KV = S.findIndex((s, k) => k > 0 && s.length > 2);       // the first video slide after slide 1 (matcha)
+// m: to slide k by the clock — each slide in place, its video playing (time moves), then its clock ends
+const to = (m, k) => { while (m.src(m.here()) !== S[k][0]) { const v = m.here().v; if (v) m.run(v, .2); m.cur().onfinish(); m.land(); } };
 // normal: a full loop and back to slide 1
 let m = make();
 out.bars = { cls: m.bars._cn, hidden: m.bars.attrs['aria-hidden'], n: m.bars._fills.length, inZone: m.zone.children.includes(m.bars) };
-const steps = [];
+const steps = [], change = [];
+let mark = 0;
 for (let k = 0; k <= S.length; k++) {
+  // the slide change (slide 1: page load): before it is in place and before its video plays, what shows is its picture
+  const e = m.here(), v = e.v, ch = m.look(e);
+  if (k === S.length) out.v0time = m.v0.currentTime;
+  ch.early = v ? m.log.slice(mark).filter(x => x[0] === 'play' && x[1] === v.id).length : 0;
+  m.land();
+  if (v) {
+    ch.landed = m.plays(v);
+    m.fire(m.media, 'playing', { target: v }); ch.onPlaying = v.style.opacity;    // playing alone: frames may not move yet
+    m.run(v, 0); ch.atZero = v.style.opacity;
+    m.run(v, .2); ch.moving = v.style.opacity;
+  }
+  change.push(ch);
   const a = m.cur();
   const preWaits = m.timers.map(t => t.ms);
   const before = m.videos().map(v => [m.src(v), v.preload]);
@@ -277,13 +311,66 @@ for (let k = 0; k <= S.length; k++) {
                preload: m.videos().filter(v => v.preload === 'auto').map(m.src), before, preWaits, fills: m.fills(),
                trans: m.slides().map(e => e.style.transition || '') });
   if (k === S.length - 1) m.v0.currentTime = 6;      // slide 1 played before: it starts again from 0
+  mark = m.log.length;
   a.onfinish();
 }
 out.loop = steps;
-out.v0time = m.v0.currentTime;
-// late video: the clock follows the clip
-m = make(); m.cur().currentTime = 900; m.v0.currentTime = 0.3; m.fire(m.media, 'playing', { target: m.v0 }); out.late = m.cur().currentTime;
-m.cur().onfinish(); const other = m.cur(); other.currentTime = 1234; m.fire(m.media, 'playing', { target: m.v0 }); out.lateOther = other.currentTime;
+out.change = change;
+// late video: the clock follows the clip, from the first moment its time moves (once a turn)
+m = make(); m.cur().currentTime = 900; m.fire(m.media, 'playing', { target: m.v0 }); m.run(m.v0, 0); out.lateWait = m.cur().currentTime;
+m.run(m.v0, .3); out.late = m.cur().currentTime; m.cur().currentTime = 5000; m.run(m.v0, 5.1); out.lateOnce = m.cur().currentTime;
+m.cur().onfinish(); const other = m.cur(); other.currentTime = 1234; m.run(m.v0, 6); out.lateOther = other.currentTime;
+// play() only when the slide is in place: not while it slides in, not on the end of other transitions
+m = make(); to(m, KV - 1); m.run(m.here().v || m.v0, .2); m.cur().onfinish();
+{ const e = m.here(), v = e.v, ip = {};
+  ip.sliding = m.plays(v);
+  m.fire(m.media, 'transitionend', { target: v }); m.fire(m.media, 'transitionend', { target: m.slides()[0] }); ip.otherEnds = m.plays(v);
+  m.ctx.dcHs(true); ip.syncWhileSliding = m.plays(v);
+  m.land(); ip.inPlace = m.plays(v);
+  m.fire(m.media, 'canplay', { target: v }); ip.canplay = m.plays(v);
+  m.run(v, .3); m.fire(m.media, 'canplay', { target: v }); ip.canplayPlaying = m.plays(v);
+  ip.waits = m.timers.map(t => t.ms);
+  out.inPlace = ip; }
+// a video that does not start within 2 s of play(), or fails: this turn it stays its picture, for photo_ms
+const fb = {};
+m = make(); to(m, KV - 1); m.cur().onfinish();
+{ const v = m.here().v, ids = new Set(m.timers.map(x => x.id));
+  m.land();                                                    // in place: play() and its 2 s wait
+  const t = m.timers.filter(x => !ids.has(x.id));
+  fb.timer = t.map(x => x.ms); t.forEach(x => x.f());
+  fb.noStart = { dur: m.cur().o.duration, paused: v.paused, op: v.style.opacity, plays: m.plays(v) };
+  m.ctx.dcHs(true); m.fire(m.media, 'canplay', { target: v }); m.run(v, .5); fb.noStart.after = [m.plays(v), v.style.opacity];
+  const KV2 = S.findIndex((s, k) => k > KV && s.length > 2);   // the next video slide: videos go on
+  if (KV2 > 0) { m.cur().onfinish(); m.land(); to(m, KV2); fb.noStart.next = [m.here().tag, m.plays(m.here().v)]; } }
+m = make(); to(m, KV);
+{ const v = m.here().v; m.run(v, 1); m.fire(m.media, 'error', { target: v });
+  fb.error = { dur: m.cur().o.duration, paused: v.paused, op: v.style.opacity, t2: m.timers.filter(x => x.ms === 2000).length }; }
+m = make(); to(m, KV - 1);
+{ const nx = m.slides().slice(-1)[0]; nx.v.error = { code: 2 }; m.cur().onfinish(); m.land();
+  fb.preError = { dur: m.cur().o.duration, plays: m.plays(nx.v), op: nx.v.style.opacity }; }
+m = make(); m.fire(m.media, 'error', { target: m.slides()[1] }); fb.otherError = m.cur().o.duration;
+out.fb = fb;
+// play() refused (iPhone Low Power Mode, a WebView that wants a tap): a photo at once; no other video plays or loads this visit
+for (const name of ['NotAllowedError', 'NotSupportedError', 'AbortError']) {
+  m = make({ reject: name });
+  const r = { now: m.cur().o.duration, op: m.v0.style.opacity };
+  await tick();
+  r.dur = m.cur().o.duration; r.state = m.cur().state; r.pic = m.look(m.here());
+  const vs = m.made.filter(e => e.tag === 'video').length, durs = [r.dur];
+  for (let k = 1; k <= S.length; k++) { m.flush(); m.cur().onfinish(); m.land(); durs.push(m.cur().o.duration); }
+  await tick();
+  r.durs = durs; r.newVideos = m.made.filter(e => e.tag === 'video').length - vs;
+  r.plays = m.log.filter(x => x[0] === 'play').length; r.auto = m.videos().filter(v => v.preload === 'auto').length;
+  r.tags = m.slides().map(e => e.tag);
+  out[name] = r;
+}
+// one file per video, set as src: webm only when the browser is sure of VP9, else mp4
+out.src = {};
+for (const [name, vp9] of [['none', ''], ['maybe', 'maybe'], ['probably', 'probably']]) {
+  m = make({ vp9 }); to(m, KV);
+  out.src[name] = { v0: m.v0.src, v: m.here().v.src, ask: m.log.filter(x => x[0] === 'canPlayType').map(x => x[1]),
+                    sources: m.made.filter(e => e.tag === 'source').length + (m.v0.children.length), html: m.videos().map(v => v._html || '') };
+}
 // pauses
 m = make(); const st = () => [m.cur().state, m.playing().length];
 const p = {};
@@ -321,14 +408,17 @@ for (const [name, conn] of [['saveData', { saveData: true }], ['2g', { effective
   m = make({ conn }); const durs = [];
   for (let k = 0; k < S.length; k++) { durs.push(m.cur().o.duration); m.flush(); m.cur().onfinish(); }
   out[name] = { durs, tags: m.slides().map(e => e.tag), plays: m.log.filter(x => x[0] === 'play').length,
-                pics: m.slides().map(m.src), auto: m.videos().filter(v => v.preload === 'auto').length };
+                pics: m.slides().map(m.src), auto: m.videos().filter(v => v.preload === 'auto').length, src: m.v0.src || '',
+                hidden: m.videos().map(v => v.style.opacity) };
 }
-// autoplay refused (iPhone Low Power Mode): no error, the poster stays, the clock goes on
-m = make({ reject: true }); out.reject = { state: m.cur().state };
 // before load: bars at once, nothing moves until load
 m = make({ loading: true }); out.loading = { anims: m.anims.length, bars: !!m.bars, load: (m.win.hs.load || []).length };
 m.fire(m.win, 'load'); out.loading.after = m.anims.length;
+// slide 1 of the markup: its box at once (before load), the picture under the video
+m = make({ loading: true }); out.box1 = { look: m.look(m.slides()[0]), n: m.slides().length, cls: m.slides()[0]._cn,
+  hidden: m.slides()[0].attrs['aria-hidden'], muted: [m.v0.muted, m.v0.defaultMuted], drag: m.slides()[0].children[0].attrs.draggable };
 console.log(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });
 """
 
 
@@ -384,8 +474,78 @@ class TestSlideshowBehaviour(unittest.TestCase):
         self.assertTrue(all('transform .6s' in t for t in self.got['loop'][1]['trans'][:2]), 'slides move sideways, .6 s')
 
     def test_late_video_pulls_the_clock(self):
-        self.assertEqual(self.got['late'], 300)
+        self.assertEqual(self.got['lateWait'], 900, 'the event playing or a time of 0 is not a start yet')
+        self.assertEqual(self.got['late'], 300, 'the first moment its time moves: the clock = the clip\'s time')
+        self.assertEqual(self.got['lateOnce'], 5000, 'once a turn (slide 1 loops: its wrap to 0 must not pull the clock back)')
         self.assertEqual(self.got['lateOther'], 1234, 'an old slide\'s video does not touch the clock')
+
+    def test_picture_at_every_change(self):
+        """owner 17.12 (hero-video-white-1712): «надо просто картинку тогда показывать, а не пустой экран» — at every slide
+        change, before the video plays, what shows is the poster <img>; the video covers it only when its time moves"""
+        S, ch = self.S, self.got['change']
+        self.assertEqual(len(ch), len(S) + 1)
+        for k, c in enumerate(ch):
+            s = S[k % len(S)]
+            self.assertEqual(c['pic'], s[0], 'slide %d: its picture (poster or photo) is an <img> in the slide' % (k % len(S) + 1))
+            if len(s) == 2:
+                self.assertEqual((c['tag'], c['top']), ('img', None), 'slide %d: a photo' % (k % len(S) + 1))
+                continue
+            n = k % len(S) + 1
+            self.assertEqual(c['tag'], 'div', 'slide %d: a box — the <img> and the <video>' % n)
+            self.assertEqual(c['top'][:3], [1, 2, 0], 'slide %d: the video over the <img>, invisible (opacity 0) at the change' % n)
+            if k:
+                self.assertEqual(c['early'], 0, 'slide %d: no play() while it slides in' % n)
+            self.assertGreaterEqual(c['landed'], 1, 'slide %d: play() once in place' % n)
+            self.assertEqual((c['onPlaying'], c['atZero']), (0, 0), 'slide %d: the event playing or time 0 — still the picture' % n)
+            self.assertEqual(c['moving'], 1, 'slide %d: its time moves — the video covers the picture' % n)
+
+    def test_slide_1_box(self):
+        b = self.got['box1']
+        self.assertEqual(b['look'], {'tag': 'div', 'pic': self.S[0][0], 'top': [1, 2, 0, True]},
+                         'slide 1 of the markup: its poster as an <img> under the <video> at once (before load), the video hidden')
+        self.assertEqual((b['n'], b['cls'], b['hidden'], b['muted'], b['drag']), (1, 'hero-video', 'true', [True, True], 'false'))
+
+    def test_play_only_in_place(self):
+        ip = self.got['inPlace']
+        self.assertEqual((ip['sliding'], ip['otherEnds'], ip['syncWhileSliding']), (0, 0, 0),
+                         'no play() while the slide comes in (an iPhone does not start a muted video off screen)')
+        self.assertEqual(ip['inPlace'], 1, 'transitionend of the slide itself — play()')
+        self.assertEqual((ip['canplay'], ip['canplayPlaying']), (2, 2), 'canplay — one more play(), only while it has not started')
+
+    def test_photo_when_no_start_or_error(self):
+        fb, P = self.got['fb'], seo.hero_photo_ms()
+        self.assertEqual(fb['timer'], [2000], 'play() and a 2 s wait for the first frames')
+        self.assertEqual(fb['noStart'], {'dur': P, 'paused': True, 'op': 0, 'plays': 1, 'after': [1, 0], 'next': fb['noStart'].get('next')},
+                         'no start within 2 s — the picture for photo_ms; no new play() in this turn, not even on canplay')
+        if 'next' in fb['noStart']:
+            self.assertEqual(fb['noStart']['next'][0], 'div', 'the next video slide is still a video (a slow start is not a refusal)')
+            self.assertGreaterEqual(fb['noStart']['next'][1], 1)
+        self.assertEqual(fb['error'], {'dur': P, 'paused': True, 'op': 0, 't2': 0}, 'its file fails while it plays — the picture')
+        self.assertEqual(fb['preError'], {'dur': P, 'plays': 0, 'op': 0}, 'the next video failed while loading — a photo from its start')
+        self.assertEqual(fb['otherError'], self.S[0][1], 'an error of another element does not touch the current slide')
+
+    def test_refused_play(self):
+        """owner 17.12: iPhone, DuckDuckGo (WKWebView), Low Power Mode — play() rejects with NotAllowedError"""
+        S, P = self.S, seo.hero_photo_ms()
+        for name in ('NotAllowedError', 'NotSupportedError'):
+            r = self.got[name]
+            self.assertEqual(r['now'], S[0][1])
+            self.assertEqual((r['dur'], r['state']), (P, 'running'), '%s: slide 1 is a photo at once, the slides go on' % name)
+            self.assertEqual(r['pic'], {'tag': 'div', 'pic': S[0][0], 'top': [1, 2, 0, True]}, '%s: slide 1 shows its poster <img>' % name)
+            self.assertEqual(r['durs'], [P] * (len(S) + 1), '%s: every slide then changes as a photo' % name)
+            self.assertEqual((r['newVideos'], r['plays'], r['auto']), (0, 1, 0), '%s: no other video plays or loads in this visit' % name)
+            self.assertEqual(r['tags'], ['div'] + ['img'] * (len(S) - 1), '%s: posters and photos' % name)
+        r = self.got['AbortError']
+        self.assertEqual(r['dur'], S[0][1], 'AbortError (our own pause() during play()) is not a refusal')
+        self.assertGreater(r['newVideos'], 0)
+
+    def test_one_file_per_video(self):
+        src, S, k = self.got['src'], self.S, next(k for k, s in enumerate(self.S) if k and len(s) > 2)
+        for name, ext in (('none', 3), ('maybe', 3), ('probably', 2)):
+            g = src[name]
+            self.assertEqual(g['ask'], ['video/webm; codecs="vp9"'], 'asked once, with the codec')
+            self.assertEqual((g['v0'], g['v']), (S[0][ext], S[k][ext]), 'canPlayType %s → %s for slide 1 and the others' % (name, S[0][ext][-4:]))
+            self.assertFalse(any(g['html']), 'one src, no <source> list')
 
     def test_pauses(self):
         p = self.got['pause']
@@ -429,14 +589,14 @@ class TestSlideshowBehaviour(unittest.TestCase):
         for name in ('saveData', '2g', 'slow2g'):
             g = self.got[name]
             self.assertEqual(g['plays'], 0, '%s: no video plays' % name)
-            self.assertEqual(g['tags'], ['video'] + ['img'] * (len(S) - 1), '%s: no video element is made (slide 1 — its poster)' % name)
+            self.assertEqual(g['tags'], ['div'] + ['img'] * (len(S) - 1), '%s: no video element is made (slide 1 — its poster box)' % name)
+            self.assertEqual((g['src'], g['hidden']), ('', [0]), '%s: slide 1\'s video gets no file and stays hidden' % name)
             self.assertEqual(g['pics'], [s[0] for s in S], '%s: posters and photos' % name)
             self.assertEqual(g['auto'], 0, '%s: nothing preloads video' % name)
-            self.assertEqual(g['durs'], [s[1] for s in S], '%s: they still change' % name)
+            self.assertEqual(g['durs'], [seo.hero_photo_ms()] * len(S), '%s: they still change, each as a photo (photo_ms)' % name)
         g = self.got['3g']
-        self.assertEqual(g['tags'], ['video' if len(s) > 2 else 'img' for s in S], '3g — videos')
+        self.assertEqual(g['tags'], ['div' if len(s) > 2 else 'img' for s in S], '3g — videos (boxes)')
         self.assertGreater(g['plays'], 0)
-        self.assertEqual(self.got['reject'], {'state': 'running'}, 'autoplay refused — the poster stays, the slides go on')
 
     def test_waits_for_load(self):
         self.assertEqual(self.got['loading'], {'anims': 0, 'bars': True, 'load': 1, 'after': 1})
@@ -450,6 +610,15 @@ class TestSlideshowBehaviour(unittest.TestCase):
         self.assertLess(code.index('prefers-reduced-motion: reduce'), code.index('.animate('))
         self.assertIn("/2g/.test(c.effectiveType || '')", code)
         self.assertIn('c.saveData', code)
+        self.assertIn("canPlayType('video/webm; codecs=\"vp9\"') == 'probably' ? 2 : 3", code, 'one file: webm only when sure, else mp4')
+        self.assertNotIn('<source', code, 'one src, not a <source> list (an error goes to the <source>, a decode error has no fallback)')
+        self.assertIn("addEventListener('transitionend'", code, 'play() when the slide is in place')
+        self.assertIn("addEventListener('timeupdate'", code, 'the video covers its picture when its time moves')
+        self.assertNotIn("addEventListener('playing'", code, 'playing alone is not frames on the screen')
+        self.assertIn('/NotAllowed|NotSupported/', code, 'a refused play() — photos for the rest of the visit')
+        self.assertIn("a.effect.updateTiming({ duration: P })", code)
+        self.assertEqual(code.count('__PHOTO_MS__'), 1)
+        self.assertIn('P = %d,' % seo.hero_photo_ms(), seo.hero_js()[1], 'photo_ms of the list in the built file')
         self.assertIn("window.dcHold&&dcHold(off)", read('tools/home.js'), 'the menu over the page holds the slides')
         self.assertNotIn(".hero-video,.grill-video", read('tools/home.js'), 'bg() does not touch slide elements (img has no pause)')
 

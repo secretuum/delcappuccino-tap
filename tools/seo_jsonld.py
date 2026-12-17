@@ -1929,13 +1929,21 @@ def hero_data():
     return [['/' + s['poster'], s['ms'], '/' + s['webm'], '/' + s['mp4']] if s['video'] else ['/' + s['img'], s['ms']] for s in hero_slides()]
 
 
+def hero_photo_ms():
+    """photo_ms of tools/hero_slides.json: how long a photo stays — and a video slide that shows only its picture"""
+    with open(HERO_SLIDES, encoding='utf-8') as f:
+        return int(json.load(f)['photo_ms'])
+
+
 def hero_js():
-    """(путь, текст) of assets/hero.<hash>.js: tools/hero.js without whole-line comments, the slide list in place of __SLIDES__"""
+    """(путь, текст) of assets/hero.<hash>.js: tools/hero.js without whole-line comments, the slide list in place of
+    __SLIDES__, photo_ms in place of __PHOTO_MS__"""
     code = strip_line_comments(read(HERO_SRC) or '', 'tools/hero.js')
-    if code.count('__SLIDES__') != 1:
-        sys.exit('seo_jsonld: в коде tools/hero.js нужно одно место для слайдов __SLIDES__')
+    for k in ('__SLIDES__', '__PHOTO_MS__'):
+        if code.count(k) != 1:
+            sys.exit('seo_jsonld: в коде tools/hero.js нужно одно место для %s' % k)
     return js_asset('hero', '/* Hero slideshow. Built by tools/seo_jsonld.py from tools/hero.js and tools/hero_slides.json, do not edit */\n'
-                    + code.replace('__SLIDES__', dumps(hero_data())))
+                    + code.replace('__SLIDES__', dumps(hero_data())).replace('__PHOTO_MS__', str(hero_photo_ms())))
 
 
 def hero_tag():
