@@ -11,6 +11,12 @@ PINS = {'Крок Мадам с копчёной индейкой': 'кухня/
 KASHA = 'kaspi/Завтраки/{0}/{0} - 1.jpg'
 KASPI_PINS = {'Каша овсяная с гранолой и персиком': KASHA.format('Каша рисовая с гранолой и бананом'),
               'Каша рисовая с гранолой и бананом': KASHA.format('Каша овсяная с гранолой и персиком')}
+# owner 17.12.2026: menu photos from the app — the cards of these dishes take the app photo now (menu/app_photo_map.json,
+# img/app/); the Drive / Kaspi pins above stay in the maps as the fallback. The porridges — the app's «-2» files, where the
+# 16.12 swap is already fixed; «Крок Мадам» — the app photo instead of the owner's own (decision 19.11), on the owner's 17.12 word
+APP_PINS = {'Крок Мадам с копчёной индейкой': 'v13/krok-madam-s-kopchenoj-indejkoj.jpg',
+            'Каша овсяная с гранолой и персиком': 'v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg',
+            'Каша рисовая с гранолой и бананом': 'v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg'}
 
 
 def load(*parts):
@@ -33,17 +39,28 @@ class TestPhotoPins(unittest.TestCase):
             return sources[os.path.basename(cards[name]['img'])[:-5]]
         # банка колы: файла с Диска нет (null) — в карточке остаётся своё фото из iiko, а не бутылка «SALAM Cola 0,45»
         self.assertTrue(source('Salam Premium Cola can').startswith('iiko:'), source('Salam Premium Cola can')[:40])
-        krok = source('Крок Мадам с копчёной индейкой')
+        # the old webp of «Крок Мадам» is still the owner's Drive photo (kept, unused since 17.12 — the app photo is on the card)
+        krok = sources['krok-madam-s-kopchenoj-indejkoj']
         self.assertTrue(krok.startswith('drive:' + PINS['Крок Мадам с копчёной индейкой'] + ':'), krok)
 
     def test_porridge_swap(self):
         over, name_map = load('menu', 'kaspi_overrides.json'), load('menu', 'name_map.json')
-        cards, sources = load('menu', 'cards.json'), load('img', 'menu', 'sources.json')
+        sources = load('img', 'menu', 'sources.json')
         for name, path in KASPI_PINS.items():
             self.assertEqual(over.get(name), path, '%s: cross pair removed from kaspi_overrides.json' % name)
             self.assertEqual(name_map[name]['drive_file'], path, '%s: name_map.json differs from kaspi_overrides.json' % name)
+        for sl, path in (('kasha-ovsyanaya-s-granoloj-i-persikom', KASPI_PINS['Каша овсяная с гранолой и персиком']),
+                         ('kasha-risovaya-s-granoloj-i-bananom', KASPI_PINS['Каша рисовая с гранолой и бананом'])):
+            self.assertTrue(sources[sl].startswith('drive:' + path + ':'), 'old webp %s built from %s' % (sl, sources[sl][:80]))
+
+    def test_app_photos_on_pinned_cards(self):
+        """owner 17.12: menu photos from the app — on purpose instead of the pins above"""
+        cards, sources, app_map = load('menu', 'cards.json'), load('img', 'app', 'sources.json'), load('menu', 'app_photo_map.json')
+        for name, photo in APP_PINS.items():
+            self.assertEqual(app_map[name]['photo'], photo, name)
+            self.assertTrue(cards[name]['img'].startswith('img/app/'), name)
             src = sources[os.path.basename(cards[name]['img'])[:-5]]
-            self.assertTrue(src.startswith('drive:' + path + ':'), '%s: webp built from %s' % (name, src[:80]))
+            self.assertTrue(src.startswith('app:' + photo + ':'), '%s: webp built from %s' % (name, src[:80]))
 
 
 if __name__ == '__main__':

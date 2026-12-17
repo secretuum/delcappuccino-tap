@@ -618,7 +618,12 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-i
 .sheet .x::before,.sheet .x::after,.mm-x::before,.mm-x::after,.mm-card-x::before,.mm-card-x::after{content:'';position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-0.75px 0 0 -7px;background:currentColor;border-radius:1px}
 .sheet .x::before,.mm-x::before,.mm-card-x::before{transform:rotate(45deg)}
 .sheet .x::after,.mm-x::after,.mm-card-x::after{transform:rotate(-45deg)}
-.mm-card-pic{position:relative;flex:none;margin:10px var(--s-16) 0;aspect-ratio:1;max-height:48vh;max-height:48dvh;overflow:hidden;border-radius:var(--r-lg);background:var(--c-surface)}
+/* owner 17.12: «крестик на фото маленький аккуратный» — a 36 px circle (fill only in the content box) in a 44 px touch area;
+   on the phone it sits on the photo, 16 px from its top and right edges (handle 13 + gap 10 + 35 + 4 − 23; 28 + 4 − 16) */
+.mm-card-x{padding:4px;background-clip:content-box}
+/* owner 17.12: the photo fills the sheet width (radius 28). A fixed height, not aspect-ratio + max-height: with those the
+   browser narrowed the width to the clamped height and left an empty strip right of the photo */
+.mm-card-pic{position:relative;flex:none;margin:10px var(--s-16) 0;height:min(calc(100vw - 32px),528px,48vh);height:min(calc(100vw - 32px),528px,48dvh);overflow:hidden;border-radius:var(--r-lg);background:var(--c-surface)}
 .mm-card-img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .mm-card-pic .mm-st{left:var(--s-16);top:var(--s-16)}
 .mm-card-info{padding:var(--s-16) 20px var(--s-24)}
@@ -643,6 +648,10 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-i
 .mm-card-p:empty{display:none}
 .mm-card-p s{font-size:15px;font-weight:400;color:var(--c-muted)}
 .mm-buy{flex:1;min-width:0}
+/* owner 17.12: inactive order — the label on one line, «скоро» small under it, both centred (the bar is narrow: price + button) */
+.mm-buy:disabled{flex-direction:column;gap:0;padding:var(--s-4) var(--s-12);overflow:hidden;white-space:nowrap;font-size:14px;line-height:18px;letter-spacing:-.2px}
+.mm-buy small{font-size:12px;line-height:14px;font-weight:400;letter-spacing:0}
+@media(max-width:374px){.mm-buy:disabled{font-size:13px}}
 .mk{font-style:normal;font-size:12px;color:var(--c-accent)}
 /* NEW — a small lemon pill with ink text (highlight) */
 .mk-new{display:inline-block;padding:2px 6px;border-radius:var(--r-pill);background:var(--c-highlight);color:var(--c-on-highlight);font-weight:600;font-size:10px;line-height:1.2;letter-spacing:.02em;vertical-align:2px}
@@ -673,10 +682,11 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-i
   .mm-card-box::before{display:none}
   .mm-card-box.pic{display:grid;grid-template-columns:46% minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;max-width:1040px;height:min(88vh,640px)}
   .mm-card-box.pic .mm-card-sc{display:contents}
-  .mm-card-box.pic .mm-card-pic{grid-row:1/3;aspect-ratio:auto;max-height:none;margin:var(--s-16)}
+  .mm-card-box.pic .mm-card-pic{grid-row:1/3;height:auto;margin:var(--s-16)}
   .mm-card-box.pic .mm-card-info{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:var(--s-32) var(--s-32) var(--s-24)}
   .mm-card-box.pic .mm-card-bar{grid-column:2;padding:var(--s-12) var(--s-32) var(--s-24)}
   .mm-card-x,.mm-card-box:not(.pic) .mm-card-x{top:var(--s-16);right:var(--s-16)}
+  .mm-card-box.pic .mm-card-x{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}
   .mm-card-t{margin-right:52px}
 }
 @media(max-width:680px){
@@ -1075,16 +1085,16 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-i
 <section class="hits sec" id="hits" aria-labelledby="hits-h">
   <div class="row-head shell"><h2 id="hits-h">хиты меню</h2><a class="more" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hits'});openMenu()">всё меню ›</a></div>
   <div class="hit-row">
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Капучино','Классический кофе',this)"><span class="ph"><img src="img/menu/kapuchino-480.webp" srcset="img/menu/kapuchino.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">от 1 400 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Деревенский завтрак','Завтраки',this)"><span class="ph"><img src="img/menu/derevenskij-zavtrak-480.webp" srcset="img/menu/derevenskij-zavtrak.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Деревенский завтрак</span><b class="t-price">2 900 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Чай по-казахски (нават, иримшик)','Авторские чаи',this)"><span class="ph"><img src="img/menu/chaj-po-kazahski-navat-irimshik-480.webp" srcset="img/menu/chaj-po-kazahski-navat-irimshik.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Чай по-казахски (нават, иримшик)</span><b class="t-price">от 1 500 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Мини-панкейки','Сладкие завтраки',this)"><span class="ph"><img src="img/menu/mini-pankejki-480.webp" srcset="img/menu/mini-pankejki.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Мини-панкейки</span><b class="t-price">2 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Капучино','Классический кофе',this)"><span class="ph"><img src="img/app/kapuchino-480.webp" srcset="img/app/kapuchino.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Капучино</span><b class="t-price">от 1 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Деревенский завтрак','Завтраки',this)"><span class="ph"><img src="img/app/derevenskij-zavtrak-480.webp" srcset="img/app/derevenskij-zavtrak.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Деревенский завтрак</span><b class="t-price">2 900 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Чай по-казахски (нават, иримшик)','Авторские чаи',this)"><span class="ph"><img src="img/app/chaj-po-kazahski-navat-irimshik-480.webp" srcset="img/app/chaj-po-kazahski-navat-irimshik.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Чай по-казахски (нават, иримшик)</span><b class="t-price">от 1 500 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Мини-панкейки','Сладкие завтраки',this)"><span class="ph"><img src="img/app/mini-pankejki-480.webp" srcset="img/app/mini-pankejki.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Мини-панкейки</span><b class="t-price">2 200 ₸</b></a>
     <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Манго-маракуйя','Лимонады',this)"><span class="ph"><img src="img/menu/mango-marakujya-480.webp" srcset="img/menu/mango-marakujya.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Манго-маракуйя</span><b class="t-price">от 1 400 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Салат с запечённой сёмгой в соусе терияки','Салаты',this)"><span class="ph"><img src="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" srcset="img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Салат с запечённой сёмгой в соусе терияки</span><b class="t-price">3 200 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Боул с сёмгой','Боулы',this)"><span class="ph"><img src="img/menu/boul-s-semgoj-480.webp" srcset="img/menu/boul-s-semgoj.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Боул с сёмгой</span><b class="t-price">3 700 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Кесадилья с курицей','Сэндвичи / Закуски',this)"><span class="ph"><img src="img/menu/kesadilya-s-kuricej-480.webp" srcset="img/menu/kesadilya-s-kuricej.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Кесадилья с курицей</span><b class="t-price">3 000 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Пепперони','Пицца',this)"><span class="ph"><img src="img/menu/pepperoni-480.webp" srcset="img/menu/pepperoni.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
-    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Жареный рис с хрустящей курочкой','Паназия',this)"><span class="ph"><img src="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp" srcset="img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj.webp 2x" width="480" height="480" loading="lazy" decoding="async" alt=""></span><span class="t-name">Жареный рис с хрустящей курочкой</span><b class="t-price">3 000 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Салат с запечённой сёмгой в соусе терияки','Салаты',this)"><span class="ph"><img src="img/app/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp" srcset="img/app/salat-s-zapechennoj-semgoj-v-souse-teriyaki.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Салат с запечённой сёмгой в соусе терияки</span><b class="t-price">3 200 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Ice матча малина тоник','Спешл напитки',this)"><span class="ph"><img src="img/app/ice-matcha-malina-tonik-480.webp" srcset="img/app/ice-matcha-malina-tonik.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Ice матча малина тоник</span><b class="t-price">2 400 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Боул с сёмгой','Боулы',this)"><span class="ph"><img src="img/app/boul-s-semgoj-480.webp" srcset="img/app/boul-s-semgoj.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Боул с сёмгой</span><b class="t-price">3 700 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Кесадилья с курицей','Сэндвичи / Закуски',this)"><span class="ph"><img src="img/app/kesadilya-s-kuricej-480.webp" srcset="img/app/kesadilya-s-kuricej.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Кесадилья с курицей</span><b class="t-price">3 000 ₸</b></a>
+    <a class="hit" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'hit'});openDish('Пепперони','Пицца',this)"><span class="ph"><img src="img/app/pepperoni-480.webp" srcset="img/app/pepperoni.webp 2x" width="480" height="600" loading="lazy" decoding="async" alt=""></span><span class="t-name">Пепперони</span><b class="t-price">3 600 ₸</b></a>
   </div>
 </section>
 <!-- /хиты -->
