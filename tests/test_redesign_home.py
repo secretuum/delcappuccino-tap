@@ -52,8 +52,8 @@ class TestNoSubscription(Base):
             self.assertNotIn('sub', self.i18n[l], '%s: строк подписки в tools/pages_i18n.json нет' % l)
         self.assertFalse(hasattr(seo, 'SUB_JS') or hasattr(seo, 'SUB_VIDEO') or hasattr(seo, 'APP_LINKS'))
         self.assertTrue(os.path.isfile(os.path.join(ROOT, 'tools', 'build_sub_video.py')))
-        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4', 'latte-pour-poster.eace987c.webp'):
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, 'assets', f)), f)
+        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4', 'latte-pour-poster.eace987c.webp'):   # owner 17.12: deleted
+            self.assertFalse(os.path.exists(os.path.join(ROOT, 'assets', f)), f)
         self.assertNotIn('`sub.', read('menu/kk_review.md'))
 
 

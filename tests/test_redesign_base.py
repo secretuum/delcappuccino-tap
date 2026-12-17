@@ -222,10 +222,11 @@ class TestOneFont(unittest.TestCase):
         for f in fonts:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, f)), f)
 
-    def test_old_font_files_kept(self):
-        # not loaded any more, but kept on disk: deleting files needs the owner's yes
-        self.assertTrue(glob.glob(os.path.join(ROOT, 'assets/fonts/geologica-*.woff2')))
-        self.assertTrue(glob.glob(os.path.join(ROOT, 'assets/fonts/montserrat-*.woff2')))
+    def test_old_font_files_removed(self):
+        # owner 17.12 («старое да убери»): the old families are deleted; only Onest is left in assets/fonts/
+        woff = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROOT, 'assets/fonts/*.woff2')))
+        self.assertTrue(woff)
+        self.assertEqual([f for f in woff if not f.startswith('onest-')], [], 'only Onest font files')
 
 
 class TestColourUse(unittest.TestCase):
