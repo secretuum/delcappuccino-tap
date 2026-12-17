@@ -262,8 +262,10 @@ class TestHeroContrast(Base):
     then grows to the bottom of the photo — so it follows the text in every language, width and font size; the photo stays
     clear above it. Measured on the real poster and every video frame (PIL, 320–1280 px, ru/kk/en, with the parallax of
     ≥ 901 px): caption ≥ 4.86:1, h1 ≥ 5.27:1 (before: 1.36 and 1.60 at the worst frame). The bound below needs no photo:
-    white text over a WHITE pixel under the shade at the first line is already ≥ 4.5:1 (caption, small text), so h1
-    (large text, 3:1) is too. On the computer the caption is ink on white; the photo's bottom shade (::after, same token) is under the menu chips"""
+    white text over a WHITE pixel under the shade at the first line is already ≥ 4.5:1 (small-text level), so h1
+    (large text, 3:1) is too. On the computer the caption is ink on white; the photo's bottom shade (::after, same token) is under the menu chips.
+    owner 17.12: hero caption removed — the small line above the h1 is gone; the h1 is now the first line, the shade (anchored
+    to the caption block, 96 px above its first line) moves with it and the bound below still holds for the h1"""
     SHADE = 'linear-gradient(180deg,rgba(10,12,10,0),rgba(10,12,10,.58) 96px,rgba(10,12,10,.72))'
     TEXT = '0 1px 10px rgba(0,0,0,.4)'
     DESK = '@media(min-width:1024px)'
@@ -279,7 +281,12 @@ class TestHeroContrast(Base):
             self.assertEqual(css_rule(html, '.hero-cap::before'), "content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;"
                              "bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none", l)
             self.assertIn('border-radius:0 0 var(--r-lg) var(--r-lg)', css_rule(html, '.hero-zone'), '%s: the shade has the photo radius' % l)
-            self.assertNotIn('opacity', css_rule(html, '.tag'), '%s: the caption is solid white on the photo' % l)
+            # owner 17.12: hero caption removed — no small line above the h1 on /, /kk/, /en/ (and no .tag rule left); the h1 is
+            # the first line, so the shade starts 96 px above the h1 and is full at its first line
+            cap_html = re.search(r'<div class="hero-cap">(.*?)</div>', html, re.S).group(1)
+            self.assertRegex(cap_html, r'^\s*<h1>', '%s: the h1 is the first line of the caption block' % l)
+            self.assertNotIn('<p', cap_html, l)
+            self.assertNotRegex(re.sub(r'/\*.*?\*/', '', html, flags=re.S), r'[\n ,]\.tag[{,]', '%s: the caption style is gone' % l)
             self.assertEqual(css_rule(html, '.hero-zone::after'), 'bottom:0;height:200px;background:var(--shade-hero);display:none', l)
             desk = re.sub(r'/\*.*?\*/', '', html).split(self.DESK + '{', 1)[1]
             for r in ('.hero-cap::before{display:none}', '.hero-zone::after{display:block}', '.hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}'):
@@ -302,8 +309,8 @@ class TestFabAfterHero(Base):
     the KMDB badge. With JS it now waits until the whole hero — photo, KMDB badge, actions — has left the screen: one
     IntersectionObserver on .hero (no scroll handler), class on = shown; fade + slide, at once with reduced motion. The hidden
     state needs class fio on <html>, set in <head> only when IntersectionObserver exists, so nothing flashes on load; without JS
-    (or without IntersectionObserver) the button is there as before. The 88 px reserve under the footer stays
-    (test_redesign.test_fab_menu_right_corner)."""
+    (or without IntersectionObserver) the button is there as before. The room under the footer for it —
+    TestFooterClearsFab (owner 17.12: 176 px + safe area)."""
 
     def test_css_and_head_class(self):
         for l, html in self.pages.items():
@@ -369,6 +376,340 @@ console.log(JSON.stringify(out));
         self.assertEqual(got['noIo']['states'], [False], 'no IntersectionObserver — no class fio either, the button shows')
         self.assertEqual(got['noHero']['states'], [True], 'no hero — shown at once')
 
+
+
+TN_HARNESS = r"""
+const vm = require('vm'); const js = process.argv[2] ? require('fs').readFileSync(process.argv[2], 'utf8') : '';
+function make(opt) {
+  const log = [], cls = new Set(), hs = {}, timers = []; let tid = 0, anim = null, fontsDone = null;
+  const W = () => opt.set;
+  const tx = () => anim && anim.playing !== undefined ? -37.5 : 0;     // the track may stand anywhere — only the difference counts
+  const c = { getBoundingClientRect: () => ({ left: 16 + W() + tx() }) };
+  const t = { offsetLeft: 16, getBoundingClientRect: () => ({ left: 16 + tx() }), querySelector: s => s === 'span' ? c : null };
+  if (opt.animate !== false) t.animate = (kf, o) => {
+    if (anim) log.push('second');
+    anim = { kf, o, ct: 0, playing: true, cancelled: false,
+             get currentTime() { return this.ct; }, set currentTime(v) { this.ct = v; },
+             play() { this.playing = true; }, pause() { this.playing = false; }, cancel() { this.cancelled = true; this.playing = false; } };
+    log.push(['animate', kf, o]); return anim;
+  };
+  const n = { clientWidth: opt.cw || 390, scrollLeft: 0, querySelector: s => s === '.tn' ? t : null,
+              classList: { add: x => cls.add(x), toggle: (x, on) => on ? cls.add(x) : cls.delete(x) },
+              addEventListener: (e, f, o) => { (hs[e] = hs[e] || []).push({ f, o }); } };
+  const ctx = {
+    document: { querySelector: s => s === '.top-nav' ? n : null,
+                fonts: { ready: { then: f => { fontsDone = f; } } } },
+    matchMedia: q => ({ matches: /reduce/.test(q) && !!opt.reduce }),
+    getComputedStyle: el => ({ overflowX: el === n ? (opt.overflow || 'auto') : 'visible' }),
+    setTimeout: (f, ms) => { timers.push({ id: ++tid, f, ms }); return tid; },
+    clearTimeout: id => { const i = timers.findIndex(x => x.id === id); if (i >= 0) timers.splice(i, 1); },
+    addEventListener: (e, f) => { (hs['win:' + e] = hs['win:' + e] || []).push({ f }); },
+  };
+  ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
+  const fire = (e, ev) => (hs[e] || []).forEach(h => h.f(ev || {}));
+  const flush = () => { const ts = timers.splice(0); ts.forEach(x => x.f()); return ts.map(x => x.ms); };
+  return { ctx, n, t, c, cls, hs, log, timers, fire, flush, get anim() { return anim; }, fonts: () => fontsDone && fontsDone(), opt };
+}
+const out = {};
+let m = make({ set: 438, reduce: true });
+out.reduce = { calls: m.log.length, mq: m.cls.has('mq'), hook: typeof m.ctx.dcTn, listeners: Object.keys(m.hs).length };
+m = make({ set: 438, animate: false });
+out.noWaapi = { mq: m.cls.has('mq'), hook: typeof m.ctx.dcTn };
+m = make({ set: 438, overflow: 'visible' });
+out.desktop = { calls: m.log.length, mq: m.cls.has('mq') };
+m = make({ set: 300 });
+out.fits = { calls: m.log.length, mq: m.cls.has('mq') };
+m = make({ set: 437.6 });
+const a = m.anim;
+out.run = { kf: a.kf, dur: a.o.duration, it: a.o.iterations === Infinity, mq: m.cls.has('mq'), playing: a.playing,
+            passive: m.hs.touchstart[0].o && m.hs.touchstart[0].o.passive === true,
+            scrollPassive: m.hs.scroll[0].o && m.hs.scroll[0].o.passive === true };
+const steps = [];
+const st = () => steps.push([a.playing, m.timers.length]);
+m.fire('touchstart'); st();                         // finger down — stops at once
+a.ct = 1000; m.n.scrollLeft = 100;                  // the finger moved the row by 100 px
+m.fire('touchend'); st();                           // let go — still stopped, resume is waiting
+m.fire('scroll'); st();                             // momentum scroll — the wait starts again (one timer)
+const waits = m.flush(); st();                      // quiet — goes on
+out.touch = { steps: steps.slice(), waits, ct: a.ct, scrollLeft: m.n.scrollLeft };
+steps.length = 0;
+m.fire('pointerenter', { pointerType: 'touch' }); st();
+m.fire('pointerenter', { pointerType: 'mouse' }); st();
+m.fire('pointerleave', { pointerType: 'mouse' }); st(); m.flush(); st();
+out.hover = steps.slice();
+steps.length = 0;
+a.ct = 2000; m.n.scrollLeft = 0;
+m.fire('focusin', { target: { matches: s => false } }); st();
+m.fire('focusin', { target: { matches: s => s === ':focus-visible' } }); st();
+out.focus = { steps: steps.slice(), ct: a.ct, scrollLeft: m.n.scrollLeft };
+m.fire('focusout'); m.n.scrollLeft = 0; m.flush();
+steps.length = 0;
+m.ctx.dcTn(false); st(); m.ctx.dcTn(true); st();
+out.hero = steps.slice();
+a.ct = 0; m.n.scrollLeft = 50; m.fire('scroll');      // a scroll while playing (no resume pending) — folded 0.8 s later
+out.stray = { waiting: m.timers.length, playing: a.playing }; m.flush();
+out.stray.ct = a.ct; out.stray.scrollLeft = m.n.scrollLeft;
+m.fire('scroll'); out.stray.quiet = m.timers.length;       // the scroll event of scrollLeft = 0 — nothing to do
+m.opt.set = 500; m.fonts();
+out.fonts = { cancelled: a.cancelled, kf: m.anim.kf, dur: m.anim.o.duration, second: m.log.includes('second') };
+m.opt.set = 500; (m.hs['win:resize'] || []).forEach(h => h.f());
+out.resizeSame = m.log.filter(x => Array.isArray(x)).length;
+console.log(JSON.stringify(out));
+"""
+
+
+class TestHeroPillsScroll(Base):
+    """owner 17.12: hero pills scroll — on a 390 px phone the last section pill at the bottom of the hero (меню · акции ·
+    адреса · о нас · вопросы) was cut off and a swipe did not move the row (owner's iPhone screenshot 17.12).
+    Why: <header> lies over the photo with pointer-events:none (taps go through to the photo); only its a, button and
+    details had pointer-events:auto — the scroller .top-nav did not, and iOS WebKit does not pan a scroller with
+    pointer-events:none even from a child with auto (WebKit bug 183870). Now the scroller takes touches, and the row also
+    scrolls by itself: one Web Animations transform on the track .tn (35 px/s, endless) over the pills and their copy
+    (aria-hidden, links tabindex -1 — screen readers and the keyboard meet each section once). Pause: finger on the row,
+    mouse over it, keyboard focus, hero off screen; resume 0.8 s after the last touch or scroll, from where the finger left
+    it. Reduced motion, no JS, no Web Animations — no copy, no movement: a normal row to swipe. Computer (≥ 1024): chips in
+    the header row as before (.tn{display:contents})."""
+    DESK = '@media(min-width:1024px)'
+
+    def css(self, html):
+        return re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+
+    def test_copy_is_hidden_from_screen_readers_and_keyboard(self):
+        for l, html in self.pages.items():
+            m = re.search(r'<nav class="top-nav"[^>]*><span class="tn">(.*?)<span aria-hidden="true">(.*?)</span></span></nav>', html, re.S)
+            self.assertIsNotNone(m, '%s: track = the links, then the copy as the last child' % l)
+            first = re.findall(r'<a [^>]*>[^<]*</a>', m.group(1))
+            copy = re.findall(r'<a [^>]*>[^<]*</a>', m.group(2))
+            self.assertEqual(len(first), 5, l)
+            self.assertEqual(re.sub(r'<a [^>]*>[^<]*</a>|\s', '', m.group(1)), '', '%s: only links before the copy' % l)
+            self.assertEqual(''.join(copy), m.group(2), '%s: only links in the copy' % l)
+            for a in first:
+                self.assertNotRegex(a, r'tabindex|aria-hidden', '%s: the first set is the real one' % l)
+            self.assertEqual(copy, ['<a tabindex="-1" ' + a[3:] for a in first], '%s: the copy = the same links (href, onclick, text) with tabindex -1' % l)
+            self.assertEqual(seo.with_tn(html), html, '%s: the copy is as the generator builds it' % l)
+            self.assertEqual(html.count('<span class="tn">'), 1, l)
+        # the generator rebuilds the copy from the links in front of it
+        ru = self.pages['ru']
+        changed = seo.with_tn(ru.replace('<a href="#faq">Вопросы</a>\n', '<a href="#faq">Вопросы?</a>\n', 1))
+        self.assertIn('<a tabindex="-1" href="#faq">Вопросы?</a></span></span></nav>', changed)
+
+    def test_row_is_swipeable_and_nothing_blocks_touches(self):
+        for l, html in self.pages.items():
+            css = self.css(html)
+            self.assertRegex(css, r'\nheader\{[^}]*pointer-events:none', '%s: the header lets taps through to the photo' % l)
+            on = re.search(r'\nheader :is\(([^)]*)\)\{pointer-events:auto\}', css)
+            self.assertIsNotNone(on, l)
+            self.assertIn('.top-nav', on.group(1).split(','), '%s: the scroller itself takes touches (WebKit bug 183870)' % l)
+            nav = css_rule(html, '.top-nav')
+            self.assertIn('overflow-x:auto', nav, l)
+            self.assertNotIn('pointer-events:none', nav, l)
+            self.assertNotRegex(css, r'touch-action:\s*(?:none|pan-y|pinch-zoom)', '%s: no touch-action that stops a sideways pan' % l)
+            # layers over the bottom of the hero: the shades take no touches; the header (with the row) is above the caption
+            self.assertIn('pointer-events:none', css_rule(html, '.hero-cap::before'), l)
+            self.assertIn('pointer-events:none', css_rule(html, '.hero-zone::before,.hero-zone::after'), l)
+            z = lambda sel: int(re.search(r'z-index:(-?\d+)', css_rule(html, sel)).group(1))
+            for sel in ('.hero-cap', '.hero-zone::before,.hero-zone::after'):
+                self.assertGreater(z('header'), z(sel), '%s: %s is under the header' % (l, sel))
+            self.assertRegex(css, r'\n\.tn,\.mq \.tn>span\{flex:none;display:flex;gap:var\(--s-8\)\}\n\.tn>span\{display:none\}\n',
+                             '%s: the copy shows only with class mq (set by the script)' % l)
+            self.assertNotRegex(css, r'\.tn[^{]*\{[^}]*(?:animation|transition|transform)', '%s: the movement is only in the script' % l)
+            desk = css.split(self.DESK + '{', 1)[1]
+            self.assertRegex(desk[:desk.index('\n}\n')], r'\n *\.tn\{display:contents\}\n', '%s: computer — chips as before' % l)
+
+    def test_script_in_shared_code(self):
+        js = seo.script_body(seo.TN_JS)
+        self.assertIn(js, seo.site_js()[1], 'in assets/site.<hash>.js (/, /kk/, /en/)')
+        self.assertIn('window.dcTn&&dcTn(v)', seo.script_body(seo.FAB_JS), 'the observer on .hero also stops the row')
+        self.assertNotIn('IntersectionObserver', js, 'no second observer — the one on .hero is reused')
+        self.assertNotRegex(js, r'requestAnimationFrame|setInterval', 'no per-frame code — the browser moves the row')
+        self.assertLess(js.index('prefers-reduced-motion: reduce'), js.index('.animate('), 'reduced motion is checked first')
+
+    def test_behaviour_in_node(self):
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        with tempfile.TemporaryDirectory() as d:
+            h, f = os.path.join(d, 'tn.js'), os.path.join(d, 'code.js')
+            with open(h, 'w', encoding='utf-8') as fh:
+                fh.write(TN_HARNESS)
+            with open(f, 'w', encoding='utf-8') as fh:
+                fh.write(seo.script_body(seo.TN_JS))
+            r = subprocess.run([node, h, f], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+        got = json.loads(r.stdout.strip().splitlines()[-1])
+        # reduced motion: nothing at all — no copy (no class mq), no animation, no listeners
+        self.assertEqual(got['reduce'], {'calls': 0, 'mq': False, 'hook': 'undefined', 'listeners': 0})
+        self.assertEqual(got['noWaapi'], {'mq': False, 'hook': 'undefined'}, 'no Web Animations — a normal row')
+        self.assertEqual(got['desktop'], {'calls': 0, 'mq': False}, 'computer: the row is not a scroller — nothing moves')
+        self.assertEqual(got['fits'], {'calls': 0, 'mq': False}, 'a set narrower than the row — no loop (it would show a hole)')
+        run = got['run']
+        self.assertEqual(run['kf'], [{'transform': 'none'}, {'transform': 'translateX(-437.6px)'}], 'one set to the left, unrounded: the copy takes its place')
+        speed = 437.6 / (run['dur'] / 1000)
+        self.assertTrue(30 <= speed <= 40, 'about 30–40 px/s: %.1f' % speed)
+        self.assertTrue(run['it'] and run['mq'] and run['playing'] and run['passive'] and run['scrollPassive'], run)
+        # finger: stops at once; after the last touch or scroll — waits 0.8 s, then goes on from where the finger left it
+        d = run['dur']
+        self.assertEqual(got['touch']['steps'], [[False, 0], [False, 1], [False, 1], [True, 0]])
+        self.assertEqual(got['touch']['waits'], [800])
+        self.assertAlmostEqual(got['touch']['ct'], (1000 + 100 / 437.6 * d) % d, places=6)
+        self.assertEqual(got['touch']['scrollLeft'], 0, 'the hand scroll is folded into the animation')
+        # mouse over the row stops it; a touch "pointerenter" does not (iOS taps)
+        self.assertEqual(got['hover'], [[True, 0], [False, 0], [False, 1], [True, 0]])
+        # keyboard focus (focus-visible) stops it and puts the track back to 0, the offset moves into scrollLeft
+        self.assertEqual(got['focus']['steps'], [[True, 0], [False, 0]])
+        self.assertEqual(got['focus']['ct'], 0)
+        self.assertAlmostEqual(got['focus']['scrollLeft'], 2000 / d * 437.6, places=6)
+        self.assertEqual(got['hero'], [[False, 0], [True, 0]], 'hero off screen — stopped; back — goes on')
+        self.assertEqual(got['stray']['waiting'], 1)
+        self.assertAlmostEqual(got['stray']['ct'], 50 / 437.6 * d, places=6)
+        self.assertEqual((got['stray']['scrollLeft'], got['stray']['quiet']), (0, 0))
+        self.assertEqual(got['fonts'], {'cancelled': True, 'kf': [{'transform': 'none'}, {'transform': 'translateX(-500px)'}],
+                                        'dur': 500 / .035, 'second': True}, 'fonts ready — measured again')
+        self.assertEqual(got['resizeSame'], 2, 'resize with the same width — the loop is not restarted')
+
+    def test_kk_en_css_only_loses_whitespace(self):
+        """/kk/ and /en/ (owner 17.12: hero pills scroll — room under the 80 KB limit): their inline CSS is the home page CSS
+        subset with only meaningless whitespace removed (css_min) — compared token by token, a space inside a value or a
+        selector (0 var(…), header :is(…), calc(a - b)) may not go"""
+        src = seo.css_subset(self.pages['ru'])
+        toks = lambda css: [re.sub(r'\s+', ' ', x) for x in re.findall(r'[{};,]|[^\s{};,]+(?:\s+[^\s{};,]+)*', css)]
+        for l in ('kk', 'en'):
+            html = self.pages[l]
+            css = html[html.index('<style>') + 7:html.index('</style>')]
+            got = css[css.index(':root{'):].strip()
+            self.assertEqual(got, seo.css_min(src).strip(), l)
+            self.assertEqual(toks(got), toks(src), '%s: only whitespace next to { } ; , differs' % l)
+            self.assertNotIn('/*', got, l)
+            self.assertLess(len(got.encode()), len(src.encode()), l)
+        self.assertEqual(seo.css_min("a{content:'x ;  y'}\n  b {c: 0 var(--d) ,e}"), "a{content:'x ;  y'}\nb{c: 0 var(--d) ,e}")
+
+
+WOFF2_TAGS = ('cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea '
+              'vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar '
+              'hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill')
+
+
+def woff2_metrics(path):
+    """vertical metrics of a WOFF2 font (head, hhea, OS/2 are stored untransformed in the one brotli stream); the same
+    numbers as fontTools 4.69 gives for assets/fonts/onest-*.woff2 (checked 17.12)"""
+    import brotli, struct
+    tags = [WOFF2_TAGS[i:i + 4] for i in range(0, len(WOFF2_TAGS), 5)]
+    with open(path, 'rb') as f:
+        b = f.read()
+    assert b[:4] == b'wOF2', path
+    pos, tables = 48, []
+
+    def u128(p):
+        v = 0
+        for i in range(5):
+            v = v << 7 | b[p + i] & 127
+            if not b[p + i] & 128:
+                return v, p + i + 1
+    for _ in range(struct.unpack('>H', b[12:14])[0]):
+        flags = b[pos]
+        pos += 1
+        tag = tags[flags & 63] if flags & 63 != 63 else b[pos:pos + 4].decode()
+        pos += 4 if flags & 63 == 63 else 0
+        size, pos = u128(pos)
+        if (tag in ('glyf', 'loca')) == (flags >> 6 == 0):         # transformed: glyf/loca with version 0, others with 1–3
+            size, pos = u128(pos)
+        tables.append((tag, size))
+    data, off, t = brotli.decompress(b[pos:pos + struct.unpack('>I', b[20:24])[0]]), 0, {}
+    for tag, size in tables:
+        t[tag], off = data[off:off + size], off + size
+    o = t['OS/2']
+    asc, desc, gap = struct.unpack('>hhh', t['hhea'][4:10])
+    ta, td, tg = struct.unpack('>hhh', o[68:74])
+    return {'upm': struct.unpack('>H', t['head'][18:20])[0], 'hhea': (asc, -desc, gap), 'typo': (ta, -td, tg),
+            'use_typo': bool(struct.unpack('>H', o[62:64])[0] & 128), 'xh': struct.unpack('>h', o[86:88])[0]}
+
+
+class TestFabOptical(Base):
+    """owner 17.12 (screenshot 09.27.07): the label of the floating «меню» «сидит криво, не ровно» — it sat lower than the ≡
+    icon. Lower-case labels (меню, мәзір, menu) have no ascenders: the eye centres the x-height band, while a 16 px line box
+    centres the whole em of Onest. Onest (all four woff2 subsets, read from the files below): unitsPerEm 1000, ascent 970,
+    descent 305 (hhea = OS/2 typo, USE_TYPO_METRICS on, lineGap 0), x-height 527, cap height 707. At 16 px with line-height 1
+    the content area is 20.4 px, the baseline 13.32 px below the line top, the x-height 8.43 px: the middle of the x-height
+    is 9.10 px below the line top — 1.10 px under the middle of the line (on the screenshot: 4 device px = 1.3 px at 3x).
+    Fix: bottom padding 2.2 px (the pair goes up 1.1 px) and icon margin-top 2.2 px (the icon goes back down) — the icon
+    centre, the x-height centre and the centre of the 44 px pill are the same line (±0.25 px)."""
+    ONEST = {'upm': 1000, 'hhea': (970, 305, 0), 'typo': (970, 305, 0), 'use_typo': True, 'xh': 527}
+
+    def test_metrics_from_the_font_files(self):
+        try:
+            import brotli  # noqa: F401
+        except ImportError:
+            self.skipTest('нет brotli — WOFF2 не прочитать')
+        import glob
+        files = glob.glob(os.path.join(ROOT, 'assets', 'fonts', 'onest-*.woff2'))
+        self.assertEqual(len(files), 4)
+        for f in files:
+            self.assertEqual(woff2_metrics(f), self.ONEST, os.path.basename(f))
+
+    def test_icon_and_x_height_on_one_line(self):
+        m = self.ONEST
+        for l, html in self.pages.items():
+            css = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+            fab = re.search(r'(?:^|\})\s*\.fab-menu\{([^}]*)\}', css).group(1)
+            ic = re.search(r'(?:^|\})\s*\.fab-menu \.ic\{([^}]*)\}', css).group(1)
+            px = lambda body, prop: float(re.search(r'(?:^|;)%s:([\d.]+)px' % prop, body).group(1))
+            self.assertIn('height:var(--h-btn-sm)', fab, l)
+            self.assertIn('align-items:center', fab, l)
+            self.assertIn('line-height:1;', fab, l)
+            fs, H, pill = px(fab, 'font-size'), 44.0, re.search(r'(?:^|;)padding:0 var\(--s-24\) ([\d.]+)px(?:;|$)', fab)
+            self.assertIsNotNone(pill, '%s: bottom padding lifts the label' % l)
+            pb, size, mt = float(pill.group(1)), px(ic, 'width'), px(ic, 'margin-top')
+            self.assertEqual(px(ic, 'height'), size, l)
+            box = H - pb                                              # content box (border-box, no border)
+            icon_c = (box - (size + mt)) / 2 + mt + size / 2          # flex centre of the icon's margin box
+            line_top = (box - fs) / 2                                 # the label's line box: 1 × font-size
+            k = fs / m['upm']
+            asc, desc = m['typo'][0] * k, m['typo'][1] * k
+            base = line_top + (fs - asc - desc) / 2 + asc             # half-leading + ascent
+            x_c = base - m['xh'] * k / 2
+            self.assertAlmostEqual(icon_c, x_c, delta=.25, msg='%s: icon %.2f vs x-height %.2f' % (l, icon_c, x_c))
+            self.assertAlmostEqual(x_c, H / 2, delta=.25, msg='%s: the pair is centred in the pill (%.2f)' % (l, x_c))
+        # ≡ is symmetric in its box: lines at 7, 12, 17 of 24 — its centre is the box centre
+        self.assertIn('<symbol id="i-menu" viewBox="0 0 24 24"', self.pages['ru'])
+        self.assertIn('<path d="M4 7h16M4 12h16M4 17h16"/>', self.pages['ru'])
+
+
+class TestFooterClearsFab(Base):
+    """owner 17.12 (screenshot 09.27.07): at the very bottom of the page the floating «меню» covered the footer's last line
+    («© 2026 Del Cappuccino · Приложение … (DISI TREID, TOO)»). On that phone the browser's floating bottom bar covers the
+    end of the page (~97 px: the button stood 113 px above the end of the page instead of 16) and does not report it in
+    env(safe-area-inset-bottom). The last line must end above the button at the bottom of the page: footer room under it ≥
+    button offset + button height + a gap + such a bar; the safe area is added to both (the button rises by it too). The
+    page ends with the footer: after it only fixed layers (the button, the branch sheet, the menu)."""
+    BAR, GAP = 97, 16
+
+    def test_last_line_above_the_button(self):
+        for l, html in self.pages.items():
+            css = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+            root = dict(re.findall(r'(--[\w-]+):\s*([^;]+?)\s*;', re.search(r':root\{(.*?)\}', css, re.S).group(1)))
+            fab = re.search(r'(?:^|\})\s*\.fab-menu\{([^}]*)\}', css).group(1)
+            self.assertIn('bottom:calc(var(--s-16) + env(safe-area-inset-bottom))', fab, l)
+            self.assertIn('height:var(--h-btn-sm)', fab, l)
+            lift, height = int(root['--s-16'][:-2]), int(root['--h-btn-sm'][:-2])
+            foot = css_rule(html, 'footer')
+            room = re.search(r'padding:var\(--s-24\) 0 calc\((\d+)px \+ env\(safe-area-inset-bottom\)\);', foot)
+            self.assertIsNotNone(room, '%s: phone footer room counts the safe area' % l)
+            self.assertGreaterEqual(int(room.group(1)), lift + height + self.GAP + self.BAR,
+                                    '%s: the last footer line ends above «меню» even under a floating browser bar' % l)
+            mob = ''.join(re.findall(r'@media\(max-width:(?:1023|680)px\)\{(.*?\})\s*\}', css, re.S))
+            self.assertNotRegex(mob, r'(?:^|\})\s*footer\{', '%s: no phone rule takes the room back' % l)
+            self.assertRegex(html, r'<p class="f-co">[^<]*</p>\s*</div>\s*</footer>', '%s: «© …» is the last line of the footer' % l)
+            # top-level elements after the footer (they start a line): each one is a fixed layer
+            tail = re.sub(r'<script\b.*?</script>', '', html[html.index('</footer>') + 9:], flags=re.S)
+            top = re.findall(r'\n<(\w+)([^>]*)>', tail)
+            self.assertTrue(top, l)
+            for tag, attrs in top:
+                if tag in ('body', 'html'):
+                    continue
+                cls = re.search(r'class="([\w-]+)', attrs)
+                self.assertIsNotNone(cls, '%s: <%s%s> after the footer' % (l, tag, attrs[:40]))
+                rule = re.search(r'(?:^|\})\s*\.%s\{([^}]*)\}' % cls.group(1), css)
+                self.assertIn('position:fixed', rule.group(1), '%s: .%s after the footer is a fixed layer' % (l, cls.group(1)))
 
 class TestBranchCards(Base):
     def test_card_structure(self):

@@ -658,7 +658,8 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
         want = {   # страница: (классы подвала, {ширина: ожидаемые стороны})
             # owner 16.12: app style — подвал главных — полоса surface во всю ширину, поля — у .shell внутри (<footer id="contacts">)
             'index.html': ([], {1200: {'padding-top': '40px', 'padding-bottom': '40px', 'padding-left': '0', 'padding-right': '0'},
-                                375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(120px + env(safe-area-inset-bottom))',
+                                # owner 17.12: footer clears the button — 120 → 176 px (a floating browser bar; TestFooterClearsFab)
+                                375: {'padding-top': 'var(--s-24)', 'padding-bottom': 'calc(176px + env(safe-area-inset-bottom))',
                                       'padding-left': '0', 'padding-right': '0'}}),
             # owner 16.12: app style — /ugolok and /otzyv: a full-width surface footer, the row inside is the container (.f-row.shell)
             'ugolok/index.html': ([], {w: {'padding-top': 'var(--s-24)', 'padding-bottom': 'var(--s-32)', 'margin-top': 'var(--s-32)',

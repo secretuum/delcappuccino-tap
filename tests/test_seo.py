@@ -168,12 +168,15 @@ class TestPage(unittest.TestCase):
         self.assertEqual(btns[2], '<button type="button" class="btn secondary" disabled>Заказать в приложении <small>скоро</small></button>')
 
     def test_city_in_titles_and_tag(self):
-        # согласовано владельцем 22.10: «в Алматы» в title/og/twitter и в p.tag над H1; H1 и lead не меняются
+        # согласовано владельцем 22.10: «в Алматы» в title/og/twitter; H1 и lead не меняются.
+        # owner 17.12: hero caption removed — the small line «кофейни в Алматы · coffee & food» above the h1 is gone (the city
+        # stays in title/og/twitter); the h1 is the first line of the hero caption block
         title = 'Del Cappuccino — кофейни 24/7 в Алматы и bakery to go'
         self.assertIn('<title>%s</title>' % title, self.html)
         self.assertIn('<meta property="og:title" content="%s">' % title, self.html)
         self.assertIn('<meta name="twitter:title" content="%s">' % title, self.html)
-        self.assertIn('<p class="tag">кофейни в Алматы · coffee &amp; food</p>\n      <h1>', self.html)
+        self.assertNotIn('class="tag"', self.html)
+        self.assertIn('<div class="hero-cap">\n      <h1>', self.html)
 
     def test_menu_deep_link(self):
         # /#menu, /#menu-togo, /#menu-grill и с языком в конце (/#menu-kk, /#menu-togo-en, /#menu-grill-kk) — при загрузке и по hashchange

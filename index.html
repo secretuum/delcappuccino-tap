@@ -150,7 +150,10 @@ h2 span,h1 span{color:var(--c-accent)}
    Компьютер (≥ 1024): строка на белом — логотип, пилюля, разделы, язык .seg, «заказать в приложении» ── */
 body{--hero-h:540px}
 header{position:absolute;top:0;left:0;right:0;z-index:20;height:var(--hero-h);pointer-events:none}
-header :is(a,button,details){pointer-events:auto}
+/* the header lets taps through to the photo (pointer-events:none); links, buttons, the language list — and the section row
+   itself take them: with pointer-events:none on the scroller iOS did not scroll the row by swipe, even from a pill (WebKit
+   bug 183870; owner 17.12: hero pills scroll) */
+header :is(a,button,details,.top-nav){pointer-events:auto}
 .hbar{display:flex;align-items:center;gap:var(--s-8);padding:var(--s-16)}
 .brand,.hbar>.btn,.lang-sw .seg{display:none}
 .logo-d{height:40px;width:auto;display:block;border-radius:10px}
@@ -166,6 +169,12 @@ header :is(a,button,details){pointer-events:auto}
 .top-nav{position:absolute;left:0;right:0;top:calc(var(--hero-h) - 56px);display:flex;gap:var(--s-8);padding:0 var(--s-16);overflow-x:auto}
 .top-nav a{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 var(--s-16);border:1px solid var(--c-glass-dark-line);border-radius:var(--r-pill);background:var(--c-glass-dark);color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;text-transform:lowercase;transition:background-color .15s}
 .top-nav a:hover,.top-nav a:active{background:var(--c-glass-dark-p)}
+/* owner 17.12: hero pills scroll — the row moves by itself, slowly (35 px/s), as an endless loop: .tn is the track, its last
+   span is a copy of the pills (aria-hidden, links tabindex -1; tools/seo_jsonld.py builds it). The copy shows only while the
+   loop runs — class mq from TN_JS (assets/site.<hash>.js): JS on, no reduced motion, the row does not fit. Without it the row
+   is a normal row to swipe. Pause: finger on the row, mouse over it, keyboard focus, hero off screen */
+.tn,.mq .tn>span{flex:none;display:flex;gap:var(--s-8)}
+.tn>span{display:none}
 /* язык сайта: РУС — главная, ҚАЗ — /kk/, ENG — /en/ (их собирает tools/seo_jsonld.py); на фото — стеклянная пилюля со списком
    (без JS), на компьютере — сегменты .seg */
 .lang-sw{position:relative;flex:none;margin-left:auto}
@@ -202,8 +211,12 @@ header :is(a,button,details){pointer-events:auto}
 .btn:disabled{--tone-bg:var(--c-disabled);--tone-p:var(--c-disabled);color:var(--c-muted);cursor:default}
 .btn,.fab-menu{color:var(--c-on-accent);font-family:var(--btn-font)}
 /* меню — плавающая таблетка справа внизу, только телефон (подвал оставляет под ней 88 px); floating — the one place with --shadow-floating */
-.fab-menu{display:none;position:fixed;right:calc(var(--s-16) + env(safe-area-inset-right));bottom:calc(var(--s-16) + env(safe-area-inset-bottom));z-index:90;align-items:center;justify-content:center;gap:var(--s-8);min-width:176px;height:var(--h-btn-sm);padding:0 var(--s-24);border-radius:var(--r-pill);font-size:16px;font-weight:500;line-height:1;text-transform:lowercase;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-floating)}
-.fab-menu .ic{width:18px;height:18px}
+.fab-menu{display:none;position:fixed;right:calc(var(--s-16) + env(safe-area-inset-right));bottom:calc(var(--s-16) + env(safe-area-inset-bottom));z-index:90;align-items:center;justify-content:center;gap:var(--s-8);min-width:176px;height:var(--h-btn-sm);padding:0 var(--s-24) 2.2px;border-radius:var(--r-pill);font-size:16px;font-weight:500;line-height:1;text-transform:lowercase;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-floating)}
+/* owner 17.12: «меню» sat low next to ≡ — the lower-case label has no ascenders, and the 16 px line box centres the whole
+   Onest em (typo ascent 970, descent 305, x-height 527 of 1000): the middle of the x-height lies (970 − 305 − 527) / 2000 × 16
+   = 1.1 px below the middle of the line. Optical centring: 2.2 px bottom padding lifts the pair by 1.1 px, the icon goes
+   back down by the same 2.2 px margin — icon centre = x-height centre = centre of the pill (guard: TestFabOptical) */
+.fab-menu .ic{width:18px;height:18px;margin-top:2.2px}
 /* ── APP PIECES (owner 16.12: app style) — base classes for every section; tones come from the button layer above ──
    glass over a photo or video: light — ink text (.glass, density for a photo), dark — white text and a thin light line
    (.glass-dark, only over a dark photo). With .pill, .ib or .btn */
@@ -226,9 +239,10 @@ header :is(a,button,details){pointer-events:auto}
 .t-big{font-size:22px;line-height:26px;font-weight:600;letter-spacing:-.3px}
 
 /* ── HERO (owner 16.12: app style): видео налива латте (постер без JS и при reduced-motion). Телефон — во всю ширину,
-   скруглён низ; подпись и h1 — белым над затемнением --shade-hero (on the caption itself: it follows the text in every language
-   and width); сверху — --shade-top; ниже — текст со значком КМДБ и кнопки.
-   Компьютер — две колонки: подпись, текст и кнопки слева, фото справа (скругление со всех сторон, стеклянные чипы меню) ── */
+   скруглён низ; h1 — белым над затемнением --shade-hero (on the caption block itself: it follows the text in every language
+   and width; owner 17.12: the small caption above the h1 is gone, the h1 is the first line); сверху — --shade-top; ниже —
+   текст со значком КМДБ и кнопки.
+   Компьютер — две колонки: h1, текст и кнопки слева, фото справа (скругление со всех сторон, стеклянные чипы меню) ── */
 .hero{display:grid;grid-template-areas:"m" "t"}
 .hero-zone{grid-area:m;position:relative;height:var(--hero-h);overflow:hidden;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-raised)}
 .hero-zone::before,.hero-zone::after{content:'';position:absolute;left:0;right:0;z-index:1;pointer-events:none}
@@ -240,7 +254,6 @@ header :is(a,button,details){pointer-events:auto}
    from 96 px above the first line to the bottom of the photo (radius as the photo); the section pills sit on it too */
 .hero-cap{grid-area:m;align-self:end;z-index:2;position:relative;padding:0 var(--s-16) 76px;color:#FFFFFF;text-shadow:var(--shadow-text)}
 .hero-cap::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none}
-.tag{margin-bottom:var(--s-8);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:500}
 h1{font-size:34px;line-height:38px;letter-spacing:-.4px}
 .hero-cap h1 span{color:inherit}
 .hero-text{grid-area:t;padding:var(--s-24) var(--s-16) 0}
@@ -335,8 +348,13 @@ main,.locations,.faq,footer{line-height:var(--lh-body)}
 .faq-more{margin-top:var(--s-12);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
 
 /* ── ПОДВАЛ: surface, скруглён верх; язык — сегменты (один выбор языка на весь сайт, LANG_JS), «жалобы и предложения», «уголок
-   потребителя», соцсети, документы приложения, юрлицо ── */
-footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--c-surface);color:var(--c-muted)}
+   потребителя», соцсети, документы приложения, юрлицо.
+   owner 17.12: at the very bottom the floating «меню» covered the last line («© 2026 …»). On the owner's iPhone the
+   browser's floating bottom bar covers ~97 px of the page end and does not count it in env(safe-area-inset-bottom)
+   (screenshot 17.12 09.27: the button stood 113 px above the end of the page instead of 16). Room under the last line on
+   phones: 16 (button offset) + 44 (button) + 16 (gap) + 100 (such a bar) = 176 px, plus the safe area that also lifts the
+   button (guard: TestFooterClearsFab) ── */
+footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--c-surface);color:var(--c-muted)}
 .f-in{display:flex;flex-direction:column;gap:var(--s-8)}
 .f-lang{display:flex}
 .f-btns{display:grid;gap:var(--s-8);margin-top:var(--s-8)}
@@ -400,6 +418,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   .lang-sw{margin-left:0}
   .lang-sw .seg-btn{padding:0 14px;font-size:var(--fs-small)}
   .top-nav{position:static;flex:1;justify-content:center;flex-wrap:wrap;padding:0;overflow:visible}
+  .tn{display:contents}
   .top-nav a{border:0;background:var(--c-surface);color:var(--c-text)}
   .top-nav a:hover,.top-nav a:active{background:var(--c-raised)}
   .hero{max-width:1160px;margin:var(--s-8) auto 0;padding:0 var(--s-24);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"c m" "t m";column-gap:40px}
@@ -409,7 +428,6 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   .hero-nav{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--s-8)}
   .hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}
   .hero-cap::before{display:none}
-  .tag{font-size:15px;color:var(--c-muted)}
   h1{font-size:60px;line-height:64px;letter-spacing:-1.2px}
   .hero-cap h1 span{color:var(--c-accent)}
   .hero-text{align-self:start;padding:var(--s-16) 0 0}
@@ -1001,13 +1019,14 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
     </a>
     <!-- пилюля точки (как в приложении): открывает окно выбора филиала; выбранную или ближайшую точку и её часы подставляет скрипт внизу -->
     <button class="pill-point" id="pill-point" type="button" onclick="track('cta_route',{src:'pill'});openModal('route')"><span class="pp-pin"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><span class="pp-t"><b>del Cappuccino</b><small>5 точек · кофейни 24/7</small></span><i aria-hidden="true">›</i></button>
-    <nav class="top-nav" aria-label="Разделы">
+    <!-- разделы: .tn — лента; её последний <span> — копия ссылок для бесконечной прокрутки, собирает tools/seo_jsonld.py (with_tn) -->
+    <nav class="top-nav" aria-label="Разделы"><span class="tn">
       <a href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'nav'});openMenu()">Меню</a>
       <a href="#promo">Акции</a>
       <a href="#locations">Адреса</a>
       <a href="#about">О нас</a>
       <a href="#faq">Вопросы</a>
-    </nav>
+      <span aria-hidden="true"><a tabindex="-1" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'nav'});openMenu()">Меню</a><a tabindex="-1" href="#promo">Акции</a><a tabindex="-1" href="#locations">Адреса</a><a tabindex="-1" href="#about">О нас</a><a tabindex="-1" href="#faq">Вопросы</a></span></span></nav>
     <nav class="lang-sw" aria-label="Язык сайта">
       <details class="lang-dd"><summary aria-label="Язык сайта: русский">РУС</summary><div class="lang-list">
       <a href="/" lang="ru" aria-current="page">РУС</a>
@@ -1035,7 +1054,6 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
       </nav>
     </div>
     <div class="hero-cap">
-      <p class="tag">кофейни в Алматы · coffee &amp; food</p>
       <h1>Вкус,<br>который<br>собирает <span>близких</span></h1>
     </div>
     <div class="hero-text">
@@ -2194,6 +2212,6 @@ const MENU_TR = {
 /* Service worker: повторные заходы из кэша (правила — в sw.js); загрузка Google Analytics после load — в общем файле assets/site.<хэш>.js */
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script src="/assets/site.5094a09b.js" defer></script>
+<script src="/assets/site.4fb3ac8c.js" defer></script>
 </body>
 </html>
