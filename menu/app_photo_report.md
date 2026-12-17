@@ -1,0 +1,307 @@
+# App photos ↔ site menu
+
+Built by `menu/match_app_photos.py` from the app list `menu-media.json` and `menu/app_photo_overrides.json` (owner 17.12.2026: the photos made for the app become the site menu photos). `menu/build_cards.py` crops each app photo to 4:5 around the dish and writes `img/app/<slug>.webp` (960×1200) and `-480.webp` (480×600); items without an app photo keep their current photo.
+
+Site card keys: 256 — with an app photo 144 (exact 107, by a rule or by hand 37), without 112. App items: 151 — used 144, not used 7.
+
+## Matched not literally (37) — check by eye: site key ← app item (rule)
+- Блины с бананом и с шоколадом [Сладкие завтраки] ← блины с бананом и шоколадом (words: the same words)
+- Маргарита [Пицца] ← пицца маргарита (rule: section word «пицца» before)
+- Пепперони [Пицца] ← пицца пепперони (rule: section word «пицца» before)
+- С курицей и грибами [Пицца] ← пицца с курицей и грибами (rule: section word «пицца» before)
+- Болоньезе [Пицца] ← пицца болоньезе (rule: section word «пицца» before)
+- Четыре сезона [Пицца] ← пицца 4 сезона (manual)
+- Дзадзики [Соусы] ← соус дзадзики (rule: section word «соус» before)
+- Цезарь [Соусы] ← соус цезарь (rule: section word «соус» before)
+- Сырный [Соусы] ← сырный соус (rule: section word «соус» after)
+- Горчичный [Соусы] ← горчичный соус (rule: section word «соус» after)
+- Шрирача [Соусы] ← соус шрирача (rule: section word «соус» before)
+- Эспрессо / Доппио [Классический кофе] ← эспрессо двойной (manual)
+- Ice Американо [Холодные кофейные напитки] ← айс американо (rule: Ice = айс)
+- Ice Латте [Холодные кофейные напитки] ← айс латте (rule: Ice = айс)
+- Ice Капучино [Холодные кофейные напитки] ← айс капучино (rule: Ice = айс)
+- Колд-брю: цитрус, вишня-лайм [Холодные кофейные напитки] ← колд-брю (rule: the part before the colon)
+- Бамбл кофе на соке / на фреше [Холодные кофейные напитки] ← бамбл кофе (manual)
+- Фраппучино: карамель, шоколад [Холодные кофейные напитки] ← фраппучино (rule: the part before the colon)
+- Ассам [Листовые чаи] ← чай ассам (rule: section word «чай» before)
+- Жасмин [Листовые чаи] ← чай жасмин (rule: section word «чай» before)
+- Молочный улун [Листовые чаи] ← чай молочный улун (rule: section word «чай» before)
+- Чай по-казахски (нават, иримшик) [Авторские чаи] ← чай по-казахски (rule: without the bracket part)
+- Ташкентский [Авторские чаи] ← чай ташкентский (rule: section word «чай» before)
+- Марокканский [Авторские чаи] ← чай марокканский (rule: section word «чай» before)
+- Груша-мята [Авторские чаи] ← чай груша-мята (rule: section word «чай» before)
+- Имбирь-цитрус-мёд [Авторские чаи] ← чай имбирь-цитрус-мёд (rule: section word «чай» before)
+- Облепиха-мёд-апельсин [Авторские чаи] ← чай облепиха-мёд-апельсин (rule: section word «чай» before)
+- Малина-розмарин-лимон [Авторские чаи] ← чай малина-розмарин-лимон (rule: section word «чай» before)
+- Маракуйя-ананас-апельсин [Авторские чаи] ← чай ананас-маракуйя-апельсин (words: the same words)
+- Классический @ Раф [Раф] ← раф классический (rule: section word «раф» before)
+- Медовый [Раф] ← раф медовый (rule: section word «раф» before)
+- С солёной карамелью [Раф] ← раф солёная карамель (manual)
+- Ice матча малина тоник [Спешл напитки] ← айс матча малина тоник (rule: Ice = айс)
+- Ice клубничный капучино [Спешл напитки] ← айс клубничный капучино (rule: Ice = айс)
+- Яблочный @ Глинтвейн б/а [Глинтвейн б/а] ← глинтвейн яблочный (rule: section word «глинтвейн» before)
+- Вишнёвый [Глинтвейн б/а] ← глинтвейн вишнёвый (rule: section word «глинтвейн» before)
+- Апельсин-облепиха [Глинтвейн б/а] ← глинтвейн апельсин-облепиха (rule: section word «глинтвейн» before)
+
+## Overrides with problems (0)
+- —
+
+## Ambiguous — more than one app item fits, not applied (0)
+- —
+
+## Doubtful pairs — not applied, for the owner (12)
+
+A similar app item exists, but it is not clearly the same product. Add a pair to `menu/app_photo_overrides.json` to use it.
+
+- Капучино 0.3 + синнабон [Классический кофе] ~ капучино (used by another item)
+- Слойка с курицей и грибами [Выпечка] ~ пицца с курицей и грибами (used by another item) / альфредо с курицей и грибами (used by another item)
+- Малина-лимон [Авторские чаи] ~ чай малина-розмарин-лимон (used by another item)
+- Маракуйя-апельсин-мёд [Авторские чаи] ~ чай ананас-маракуйя-апельсин (used by another item) / чай облепиха-мёд-апельсин (used by another item)
+
+Sections the rules leave alone (Торты (целиком), Полуфабрикаты, Мясо): the app photo shows a plated portion, not the product sold there.
+
+- Меренговый рулет @ Торты (целиком) [Торты (целиком)] ~ app «меренговый рулет» (a portion, not the whole product)
+- Медовик @ Торты (целиком) [Торты (целиком)] ~ app «медовик» (a portion, not the whole product)
+- Молочная девочка @ Торты (целиком) [Торты (целиком)] ~ app «молочная девочка» (a portion, not the whole product)
+- Наполеон @ Торты (целиком) [Торты (целиком)] ~ app «наполеон» (a portion, not the whole product)
+- Чизкейк по-казахски @ Торты (целиком) [Торты (целиком)] ~ app «чизкейк по-казахски» (a portion, not the whole product)
+- Чизкейк испанский [Торты (целиком)] ~ app «испанский чизкейк» (a portion, not the whole product)
+- Сникерс @ Торты (целиком) [Торты (целиком)] ~ app «сникерс» (a portion, not the whole product)
+- Фисташка-малина @ Торты (целиком) [Торты (целиком)] ~ app «фисташка-малина» (a portion, not the whole product)
+
+Other items there, without a similar app item (16): Вупи-пай @ Торты (целиком), Фисташковый рулет @ Торты (целиком), Дубайский @ Торты (целиком), Вареники @ Полуфабрикаты, Самса с курицей @ Полуфабрикаты, Самса с говядиной @ Полуфабрикаты, Сырники классические @ Полуфабрикаты, Котлеты куриные, Котлеты говяжьи, Пельмени с говядиной, Манты с говядиной, Мякоть, Фарш, Рибай, Ти-бон, Сырники с иримшиком.
+
+## Site items without an app photo — keep their current photo (112)
+- Сырники классические @ Сладкие завтраки [Сладкие завтраки] — img/menu/syrniki-klassicheskie-sladkie-zavtraki.webp
+- Самса с курицей @ Домашние блюда [Домашние блюда] — img/menu/samsa-s-kuricej-domashnie-blyuda.webp
+- Самса с говядиной @ Домашние блюда [Домашние блюда] — img/menu/samsa-s-govyadinoj-domashnie-blyuda.webp
+- Вареники @ Домашние блюда [Домашние блюда] — img/menu/vareniki-domashnie-blyuda.webp
+- Запечённые вареники [Домашние блюда] — no photo
+- Мини-самса из пельменей [Домашние блюда] — img/menu/mini-samsa-iz-pelmenej.webp
+- Курица гриль [Блюда на гриле] — no photo
+- Ассорти колбасок на 4–5 персон [На компанию] — no photo
+- Рыбный микс на 5–6 персон [На компанию] — no photo
+- Бешбармак на 4–5 персон (только по предзаказу) [На компанию] — no photo
+- Куырдак на 4–5 персон (только по предзаказу) [На компанию] — no photo
+- Капучино 0.3 + синнабон [Классический кофе] — img/menu/kapuchino-0-3-sinnabon.webp
+- Классический @ Ice tea [Ice tea] — img/menu/klassicheskij-ice-tea.webp
+- Персиковый [Ice tea] — img/menu/persikovyj.webp
+- Жасмин-яблоко [Ice tea] — img/menu/zhasmin-yabloko.webp
+- Клубничный улун [Ice tea] — img/menu/klubnichnyj-ulun.webp
+- Щавель-лайм [Лимонады] — img/menu/schavel-lajm.webp
+- Манго-маракуйя [Лимонады] — img/menu/mango-marakujya.webp
+- Мохито [Лимонады] — img/menu/mohito.webp
+- Клубничный мохито [Лимонады] — img/menu/klubnichnyj-mohito.webp
+- Киви-яблоко [Лимонады] — img/menu/kivi-yabloko.webp
+- Ананас-черника [Лимонады] — img/menu/ananas-chernika.webp
+- Ванильный [Милкшейки] — img/menu/vanilnyj.webp
+- Oreo [Милкшейки] — img/menu/oreo.webp
+- Клубничный [Милкшейки] — img/menu/klubnichnyj.webp
+- Яблочный @ Фреши [Фреши] — img/menu/yablochnyj-freshi.webp
+- Грейпфрутовый [Фреши] — img/menu/grejpfrutovyj.webp
+- Апельсиновый [Фреши] — img/menu/apelsinovyj.webp
+- Зелёный [Смузи] — img/menu/zelenyj.webp
+- Манго-чиа [Смузи] — img/menu/mango-chia.webp
+- Малина-банан [Смузи] — img/menu/malina-banan.webp
+- Черника-банан [Смузи] — img/menu/chernika-banan.webp
+- Морс клюквенный [Напитки] — img/menu/mors-klyukvennyj.webp
+- Морс ягодный [Напитки] — no photo
+- Вода Del Cappuccino без газа [Напитки] — img/menu/voda-del-cappuccino-bez-gaza.webp
+- A’SU glass [Напитки] — img/menu/a-su-glass.webp
+- Borjomi glass [Напитки] — img/menu/borjomi-glass.webp
+- Coca-Cola [Напитки] — img/menu/coca-cola.webp
+- Coca-Cola Zero [Напитки] — img/menu/coca-cola-zero.webp
+- Fanta [Напитки] — img/menu/fanta.webp
+- Sprite [Напитки] — img/menu/sprite.webp
+- Piko mini [Напитки] — img/menu/piko-mini.webp
+- Schweppes [Напитки] — img/menu/schweppes.webp
+- Лимон [Дополнения] — img/menu/limon.webp
+- Мёд [Дополнения] — img/menu/med.webp
+- Нават [Дополнения] — img/menu/navat.webp
+- Молоко [Дополнения] — img/menu/moloko.webp
+- Сироп в ассортименте [Дополнения] — img/menu/sirop-v-assortimente.webp
+- Декаф [Дополнения] — no photo
+- Альтернативное молоко [Дополнения] — no photo
+- Безлактозное молоко [Дополнения] — no photo
+- Кукис [Десерты] — img/menu/kukis.webp
+- Тарталетка Банофи пай [Десерты] — img/menu/tartaletka-banofi-paj.webp
+- Шу ягодный [Десерты] — img/menu/shu-yagodnyj.webp
+- Шу абрикосовый [Десерты] — img/menu/shu-abrikosovyj.webp
+- Вупи-пай @ Десерты [Десерты] — img/menu/vupi-paj-deserty.webp
+- Фисташковый рулет @ Десерты [Десерты] — img/menu/fistashkovyj-rulet-deserty.webp
+- Дубайский @ Десерты [Десерты] — img/menu/dubajskij-deserty.webp
+- Орешки классические [Выпечка] — img/menu/oreshki-klassicheskie.webp
+- Мини круассан с соленой карамелью [Выпечка] — img/menu/mini-kruassan-s-solenoj-karamelyu.webp
+- Мини круассан с клубникой [Выпечка] — img/menu/mini-kruassan-s-klubnikoj.webp
+- Слойка вишня [Выпечка] — img/menu/slojka-vishnya.webp
+- Слойка с творогом [Выпечка] — img/menu/slojka-s-tvorogom.webp
+- Слойка со сгущенкой [Выпечка] — img/menu/slojka-so-sguschenkoj.webp
+- Слойка черничная [Выпечка] — img/menu/slojka-chernichnaya.webp
+- Слойка с малиной [Выпечка] — img/menu/slojka-s-malinoj.webp
+- Мини вишневый пирог [Выпечка] — img/menu/mini-vishnevyj-pirog.webp
+- Мини пирог фисташка-яблоко [Выпечка] — img/menu/mini-pirog-fistashka-yabloko.webp
+- Творожный пирог мини [Выпечка] — img/menu/tvorozhnyj-pirog-mini.webp
+- Слойка с индейкой [Выпечка] — img/menu/slojka-s-indejkoj.webp
+- Слойка с курицей и грибами [Выпечка] — img/menu/slojka-s-kuricej-i-gribami.webp
+- Сытный пирог три сыра [Выпечка] — img/menu/sytnyj-pirog-tri-syra.webp
+- Сытный пирог куриный мини [Выпечка] — img/menu/sytnyj-pirog-kurinyj-mini.webp
+- Сытный пирог семга мини [Выпечка] — img/menu/sytnyj-pirog-semga-mini.webp
+- Мини киш с индейкой [Выпечка] — img/menu/mini-kish-s-indejkoj.webp
+- Мини киш куриный [Выпечка] — img/menu/mini-kish-kurinyj.webp
+- Мини киш с семгой [Выпечка] — img/menu/mini-kish-s-semgoj.webp
+- Киш с индейкой [Выпечка] — img/menu/kish-s-indejkoj.webp
+- Киш куриный [Выпечка] — img/menu/kish-kurinyj.webp
+- Киш с семгой [Выпечка] — img/menu/kish-s-semgoj.webp
+- Меренговый рулет @ Торты (целиком) [Торты (целиком)] — img/menu/merengovyj-rulet-torty-celikom.webp
+- Медовик @ Торты (целиком) [Торты (целиком)] — img/menu/medovik-torty-celikom.webp
+- Молочная девочка @ Торты (целиком) [Торты (целиком)] — img/menu/molochnaya-devochka-torty-celikom.webp
+- Наполеон @ Торты (целиком) [Торты (целиком)] — img/menu/napoleon-torty-celikom.webp
+- Чизкейк по-казахски @ Торты (целиком) [Торты (целиком)] — img/menu/chizkejk-po-kazahski-torty-celikom.webp
+- Чизкейк испанский [Торты (целиком)] — img/menu/chizkejk-ispanskij.webp
+- Сникерс @ Торты (целиком) [Торты (целиком)] — img/menu/snikers-torty-celikom.webp
+- Фисташка-малина @ Торты (целиком) [Торты (целиком)] — img/menu/fistashka-malina-torty-celikom.webp
+- Вупи-пай @ Торты (целиком) [Торты (целиком)] — img/menu/vupi-paj-torty-celikom.webp
+- Фисташковый рулет @ Торты (целиком) [Торты (целиком)] — img/menu/fistashkovyj-rulet-torty-celikom.webp
+- Дубайский @ Торты (целиком) [Торты (целиком)] — img/menu/dubajskij-torty-celikom.webp
+- Вареники @ Полуфабрикаты [Полуфабрикаты] — img/menu/vareniki-polufabrikaty.webp
+- Самса с курицей @ Полуфабрикаты [Полуфабрикаты] — img/menu/samsa-s-kuricej-polufabrikaty.webp
+- Самса с говядиной @ Полуфабрикаты [Полуфабрикаты] — img/menu/samsa-s-govyadinoj-polufabrikaty.webp
+- Сырники классические @ Полуфабрикаты [Полуфабрикаты] — img/menu/syrniki-klassicheskie-polufabrikaty.webp
+- Котлеты куриные [Полуфабрикаты] — img/menu/kotlety-kurinye.webp
+- Котлеты говяжьи [Полуфабрикаты] — img/menu/kotlety-govyazhi.webp
+- Пельмени с говядиной [Полуфабрикаты] — img/menu/pelmeni-s-govyadinoj.webp
+- Манты с говядиной [Полуфабрикаты] — img/menu/manty-s-govyadinoj.webp
+- Мякоть [Мясо] — img/menu/myakot.webp
+- Фарш [Мясо] — img/menu/farsh.webp
+- Рибай [Мясо] — img/menu/ribaj.webp
+- Ти-бон [Мясо] — img/menu/ti-bon.webp
+- Сэндвичи в ассортименте [Сэндвичи] — no photo
+- Сырники с иримшиком [Полуфабрикаты] — img/menu/syrniki-s-irimshikom.webp
+- Малина-лимон [Авторские чаи] — img/menu/malina-limon.webp
+- Маракуйя-апельсин-мёд [Авторские чаи] — img/menu/marakujya-apelsin-med.webp
+- Гуава-гуарана [Лимонады] — img/menu/guava-guarana.webp
+- Salam Premium Cola glass [Напитки] — img/menu/salam-premium-cola-glass.webp
+- Salam Premium Cola can [Напитки] — img/menu/salam-premium-cola-can.webp
+- AVA lemonade citrus [Напитки] — img/menu/ava-lemonade-citrus.webp
+- Gracio: вишня, яблоко, апельсин [Напитки] — no photo
+
+## App items not used on the site (7)
+- эспрессо — v11/espresso-poster.jpg
+- ходзича банан — v11/neizvestnyi-poster.jpg
+- тыквенная матча — v11/speshl-poster.jpg
+- кофейный глинтвейн — v11/kofeinyi-glintvein-poster.jpg
+- marshmallow flame — v11/marshmallow-flame-poster.jpg
+- matcha s'mores — v11/matcha-smores-poster.jpg
+- ходзича ваниль кардамон — v11/hodzicha-vanil-kardamon-poster.jpg
+
+<details><summary>Matched exactly (107)</summary>
+
+- Каша овсяная с гранолой и персиком ← каша овсяная с гранолой и персиком
+- Каша рисовая с гранолой и бананом ← каша рисовая с гранолой и бананом
+- Датский завтрак ← датский завтрак
+- Деревенский завтрак ← деревенский завтрак
+- Яичница-глазунья с сосисками и соусом релиш ← яичница-глазунья с сосисками и соусом релиш
+- Крок Мадам с копчёной индейкой ← крок мадам с копчёной индейкой
+- Алматинский завтрак ← алматинский завтрак
+- Английский завтрак ← английский завтрак
+- Бургер бриошь с куриной котлетой и омлетом ← бургер бриошь с куриной котлетой и омлетом
+- Картофельные драники с лососем и соусом голландез ← картофельные драники с лососем и соусом голландез
+- Шакшука с тартином ← шакшука с тартином
+- Вафли из цукини с малосольным лососем ← вафли из цукини с малосольным лососем
+- Круассан спайси с креветками и скрэмблом ← круассан спайси с креветками и скрэмблом
+- Стейк-омлет ← стейк-омлет
+- Завтрак с лососем ← завтрак с лососем
+- Блины со сметаной и мёдом ← блины со сметаной и мёдом
+- Мини-панкейки ← мини-панкейки
+- Бельгийские вафли ← бельгийские вафли
+- Греческий салат ← греческий салат
+- Салат с цыплёнком гриль ← салат с цыплёнком гриль
+- Тёплый салат из баклажана с соусом Ассай ← тёплый салат из баклажана с соусом ассай
+- Салат с запечённой сёмгой в соусе терияки ← салат с запечённой сёмгой в соусе терияки
+- Салат со стейком ← салат со стейком
+- Боул с курицей ← боул с курицей
+- Боул с креветками ← боул с креветками
+- Боул с сёмгой ← боул с сёмгой
+- Суп лапша куриная ← суп лапша куриная
+- Чечевичный крем-суп ← чечевичный крем-суп
+- Тыквенный крем-суп ← тыквенный крем-суп
+- Суп с фрикадельками ← суп с фрикадельками
+- Борщ с говядиной и бородинским хлебом ← борщ с говядиной и бородинским хлебом
+- Чучвара (пельмени с говядиной) ← чучвара (пельмени с говядиной)
+- Лепёшка с пюре и сыром ← лепёшка с пюре и сыром
+- Наггетсы ← наггетсы
+- Чебуреки с фаршем ← чебуреки с фаршем
+- Сэндвич с куриным шницелем ← сэндвич с куриным шницелем
+- Кесадилья с курицей ← кесадилья с курицей
+- Бургер с томлёной говядиной ← бургер с томлёной говядиной
+- Клаб сэндвич с курицей и картофелем фри ← клаб сэндвич с курицей и картофелем фри
+- Бургер классический с картофелем фри ← бургер классический с картофелем фри
+- Курица по-тайски с рисом ← курица по-тайски с рисом
+- Жареный рис с хрустящей курочкой ← жареный рис с хрустящей курочкой
+- Курица терияки с рисом ← курица терияки с рисом
+- Рамен сливочный ← рамен сливочный
+- Говядина с овощами ← говядина с овощами
+- Том Ям с курицей ← том ям с курицей
+- Том Ям с креветками ← том ям с креветками
+- Альфредо с курицей и грибами ← альфредо с курицей и грибами
+- Спагетти болоньезе ← спагетти болоньезе
+- Паста с креветками ← паста с креветками
+- Фарфалле с томлёной говядиной ← фарфалле с томлёной говядиной
+- Фарфалле с лососем ← фарфалле с лососем
+- Курочка в сливочном соусе с грибами и рисом ← курочка в сливочном соусе с грибами и рисом
+- Цезарь с куриным шницелем ← цезарь с куриным шницелем
+- Курица карри с рисом и лепёшкой ← курица карри с рисом и лепёшкой
+- Котлеты пожарские ← котлеты пожарские
+- Котлеты говяжьи по-домашнему с пюре ← котлеты говяжьи по-домашнему с пюре
+- Куриный рулет с моцареллой и рисом в соусе терияки ← куриный рулет с моцареллой и рисом в соусе терияки
+- Куриное филе со шпинатом в сливочном соусе ← куриное филе со шпинатом в сливочном соусе
+- Томлёная говядина с картофельным пюре ← томлёная говядина с картофельным пюре
+- Говяжий шницель ← говяжий шницель
+- Томлёные рёбра ← томлёные рёбра
+- Манты с рубленой говядиной и тыквой ← манты с рубленой говядиной и тыквой
+- Мясной сет ← мясной сет
+- Люля из говядины с салатом и питой ← люля из говядины с салатом и питой
+- Шашлычки из говядины с питой ← шашлычки из говядины с питой
+- Рибай на кости ← рибай на кости
+- Ти-бон стейк с молодым картофелем ← ти-бон стейк с молодым картофелем
+- Стейк лосося с молодым картофелем ← стейк лосося с молодым картофелем
+- Багет ← багет
+- Чесночный хлеб ← чесночный хлеб
+- Хлебная корзина ← хлебная корзина
+- Рис ← рис
+- Картофельное пюре ← картофельное пюре
+- Картофель фри ← картофель фри
+- Картофельные дольки ← картофельные дольки
+- Хашбраун со сметаной ← хашбраун со сметаной
+- Овощи на гриле ← овощи на гриле
+- Кетчуп ← кетчуп
+- Sweet chili ← sweet chili
+- Микс гриль на 5–6 персон ← микс гриль на 5–6 персон
+- Капучино ← капучино
+- Американо ← американо
+- Латте ← латте
+- Флэт уайт ← флэт уайт
+- Пуровер V60 ← пуровер v60
+- Батч Брю ← батч брю
+- Эспрессо-тоник ← эспрессо-тоник
+- Латте печенье ← латте печенье
+- Матча-пломбир ← матча пломбир
+- Матча-латте ← матча латте
+- Моккачино ← моккачино
+- Киви-тоник ← киви тоник
+- Ginger-тоник ← ginger тоник
+- Ice cream-Cola ← ice cream cola
+- Горячий шоколад ← горячий шоколад
+- Картошка ← картошка
+- Маффин ← маффин
+- Медовик @ Десерты ← медовик
+- Молочная девочка @ Десерты ← молочная девочка
+- Синнабон классический ← синнабон классический
+- Испанский чизкейк ← испанский чизкейк
+- Чизкейк по-казахски @ Десерты ← чизкейк по-казахски
+- Сникерс @ Десерты ← сникерс
+- Наполеон @ Десерты ← наполеон
+- Меренговый рулет @ Десерты ← меренговый рулет
+- Фисташка-малина @ Десерты ← фисташка-малина
+
+</details>

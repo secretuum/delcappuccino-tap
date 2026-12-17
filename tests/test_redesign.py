@@ -806,7 +806,7 @@ console.log(JSON.stringify(out));
         self.assertNotRegex(got['noCards'], r'<img|mm-grid"><div|#i-photo', 'до загрузки cards.json — только строки')
         self.assertGreater(got['noCards'].count('<div class="mm-it'), 150)
         cafe = got['cafe']
-        tiles = re.findall(r'<div class="mm-(pc|hit)" data-n="([^"]+)" data-sec="[^"]*"><div class="ph"><img src="img/menu/[^"]+-480\.webp"', cafe)
+        tiles = re.findall(r'<div class="mm-(pc|hit)" data-n="([^"]+)" data-sec="[^"]*"><div class="ph"><img src="img/(?:menu|app)/[^"]+-480\.webp"', cafe)
         self.assertGreater(len(tiles), 150, 'плитки с фото')
         self.assertGreater(len([t for t in tiles if t[0] == 'hit']), 5, 'хиты разделов — большие карточки')
         self.assertTrue(all(cards.get(n, {}).get('img') or any(k.startswith(n + ' @ ') and cards[k].get('img') for k in cards) for _, n in tiles),
@@ -849,7 +849,7 @@ console.log(JSON.stringify(out));
             self.assertNotRegex(c_, r'<details|<summary|mm-card-more', 'ничего не сворачивается')
             self.assertNotRegex(c_, r'<a [^>]*mm-buy|cta_order|href=', 'заказ в приложении неактивен (owner 16.12): не ссылка, без цели')
         # фото: 480 и полное с настоящей шириной; на компьютере показ до 640 px — берётся полное, а не 480 (было «440px» — пиксели)
-        self.assertRegex(card, r'srcset="img/menu/[^" ]+-480\.webp 480w, img/menu/[^" ]+\.webp (\d+)w" sizes="\(max-width:680px\) 100vw, 640px"')
+        self.assertRegex(card, r'srcset="img/(?:menu|app)/[^" ]+-480\.webp 480w, img/(?:menu|app)/[^" ]+\.webp (\d+)w" sizes="\(max-width:680px\) 100vw, 640px"')
         from test_perf import pick_candidate
         img = dict(re.findall(r'(srcset|sizes)="([^"]+)"', card))
         full = re.search(r' src="([^"]+)"', card).group(1)

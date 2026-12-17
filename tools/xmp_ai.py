@@ -5,6 +5,8 @@ exiftool на машине нет — пишем сами, только stdlib, 
   JPEG — сегмент APP1 «http://ns.adobe.com/xap/1.0/» сразу после SOI (и APP0/JFIF, если есть);
   MP4  — верхний блок uuid BE7ACFCB-97A9-42E8-9C71-999491E3AFAC (место XMP в MP4 по спецификации XMP, часть 3) в конец
          файла: смещения moov/mdat не сдвигаются, +faststart (moov до mdat) остаётся.
+  WebP — chunk «XMP » of the extended format (VP8X); the site menu photos from the app (menu/build_cards.py, 17.12.2026) get
+         it when they are encoded (Pillow, xmp=PACKET); here — only reading it (--check, source_type), stamp() refuses WebP.
 Файл под тем же именем не меняем (правило медиа приложения: новая версия — новое имя или папка): пишем копию рядом.
 
 Запуск:  python3 -I tools/xmp_ai.py ИСХОДНЫЙ_ФАЙЛ НОВЫЙ_ФАЙЛ   — копия с меткой (новый файл не должен существовать)
@@ -63,8 +65,27 @@ def mp4_boxes(data):
     return out
 
 
+def webp_chunks(data):
+    """chunks of a RIFF WEBP file: [(fourcc, payload start, payload end)]; not WebP — ValueError"""
+    if data[:4] != b'RIFF' or data[8:12] != b'WEBP':
+        raise ValueError('не WebP')
+    out, i = [], 12
+    while i + 8 <= len(data):
+        kind, size = data[i:i + 4], struct.unpack('<I', data[i + 4:i + 8])[0]
+        if i + 8 + size > len(data):
+            raise ValueError('WebP: кривой размер блока')
+        out.append((kind.decode('latin-1'), i + 8, i + 8 + size))
+        i += 8 + size + (size & 1)
+    return out
+
+
 def xmp_of(data):
     """XMP-пакет файла (bytes) или None"""
+    if data[:4] == b'RIFF':
+        for kind, a, b in webp_chunks(data):
+            if kind == 'XMP ':
+                return data[a:b]
+        return None
     if data.startswith(b'\xff\xd8'):
         for marker, a, b in jpeg_segments(data):
             if marker == 0xE1 and data[a + 4:a + 4 + len(XMP_JPEG)] == XMP_JPEG:
@@ -87,6 +108,8 @@ def stamp(data):
     """те же байты с XMP-меткой; метка уже есть — ValueError (второй раз не пишем)"""
     if xmp_of(data) is not None:
         raise ValueError('XMP уже есть')
+    if data[:4] == b'RIFF':
+        raise ValueError('WebP: метку пишем при кодировании (Pillow, xmp=PACKET), не дописываем')
     if data.startswith(b'\xff\xd8'):
         segs = jpeg_segments(data)
         at = segs[0][2] if segs and segs[0][0] == 0xE0 else 2       # после APP0/JFIF — он должен идти первым

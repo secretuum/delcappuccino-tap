@@ -1,10 +1,10 @@
 {
   "Каша овсяная с гранолой и персиком": {
-    "img": "img/menu/kasha-ovsyanaya-s-granoloj-i-persikom.webp",
-    "img480": "img/menu/kasha-ovsyanaya-s-granoloj-i-persikom-480.webp",
+    "img": "img/app/kasha-ovsyanaya-s-granoloj-i-persikom.webp",
+    "img480": "img/app/kasha-ovsyanaya-s-granoloj-i-persikom-480.webp",
     "ar": [
-      899,
-      899
+      960,
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -25,11 +25,11 @@
     }
   },
   "Каша рисовая с гранолой и бананом": {
-    "img": "img/menu/kasha-risovaya-s-granoloj-i-bananom.webp",
-    "img480": "img/menu/kasha-risovaya-s-granoloj-i-bananom-480.webp",
+    "img": "img/app/kasha-risovaya-s-granoloj-i-bananom.webp",
+    "img480": "img/app/kasha-risovaya-s-granoloj-i-bananom-480.webp",
     "ar": [
-      899,
-      899
+      960,
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -50,11 +50,11 @@
     }
   },
   "Датский завтрак": {
-    "img": "img/menu/datskij-zavtrak.webp",
-    "img480": "img/menu/datskij-zavtrak-480.webp",
+    "img": "img/app/datskij-zavtrak.webp",
+    "img480": "img/app/datskij-zavtrak-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -75,11 +75,11 @@
     }
   },
   "Деревенский завтрак": {
-    "img": "img/menu/derevenskij-zavtrak.webp",
-    "img480": "img/menu/derevenskij-zavtrak-480.webp",
+    "img": "img/app/derevenskij-zavtrak.webp",
+    "img480": "img/app/derevenskij-zavtrak-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "312 г",
     "kbju": {
@@ -100,11 +100,11 @@
     }
   },
   "Яичница-глазунья с сосисками и соусом релиш": {
-    "img": "img/menu/yaichnica-glazunya-s-sosiskami-i-sousom-relish.webp",
-    "img480": "img/menu/yaichnica-glazunya-s-sosiskami-i-sousom-relish-480.webp",
+    "img": "img/app/yaichnica-glazunya-s-sosiskami-i-sousom-relish.webp",
+    "img480": "img/app/yaichnica-glazunya-s-sosiskami-i-sousom-relish-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "335 г",
     "kbju": {
@@ -125,11 +125,11 @@
     }
   },
   "Крок Мадам с копчёной индейкой": {
-    "img": "img/menu/krok-madam-s-kopchenoj-indejkoj.webp",
-    "img480": "img/menu/krok-madam-s-kopchenoj-indejkoj-480.webp",
+    "img": "img/app/krok-madam-s-kopchenoj-indejkoj.webp",
+    "img480": "img/app/krok-madam-s-kopchenoj-indejkoj-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -150,11 +150,11 @@
     }
   },
   "Алматинский завтрак": {
-    "img": "img/menu/almatinskij-zavtrak.webp",
-    "img480": "img/menu/almatinskij-zavtrak-480.webp",
+    "img": "img/app/almatinskij-zavtrak.webp",
+    "img480": "img/app/almatinskij-zavtrak-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "435 г",
     "kbju": {
@@ -175,11 +175,11 @@
     }
   },
   "Английский завтрак": {
-    "img": "img/menu/anglijskij-zavtrak.webp",
-    "img480": "img/menu/anglijskij-zavtrak-480.webp",
+    "img": "img/app/anglijskij-zavtrak.webp",
+    "img480": "img/app/anglijskij-zavtrak-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "439 г",
     "kbju": {
@@ -200,11 +200,11 @@
     }
   },
   "Бургер бриошь с куриной котлетой и омлетом": {
-    "img": "img/menu/burger-briosh-s-kurinoj-kotletoj-i-omletom.webp",
-    "img480": "img/menu/burger-briosh-s-kurinoj-kotletoj-i-omletom-480.webp",
+    "img": "img/app/burger-briosh-s-kurinoj-kotletoj-i-omletom.webp",
+    "img480": "img/app/burger-briosh-s-kurinoj-kotletoj-i-omletom-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "435 г",
     "kbju": {
@@ -225,11 +225,11 @@
     }
   },
   "Картофельные драники с лососем и соусом голландез": {
-    "img": "img/menu/kartofelnye-draniki-s-lososem-i-sousom-gollandez.webp",
-    "img480": "img/menu/kartofelnye-draniki-s-lososem-i-sousom-gollandez-480.webp",
+    "img": "img/app/kartofelnye-draniki-s-lososem-i-sousom-gollandez.webp",
+    "img480": "img/app/kartofelnye-draniki-s-lososem-i-sousom-gollandez-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "350 г",
     "kbju": {
@@ -250,11 +250,11 @@
     }
   },
   "Шакшука с тартином": {
-    "img": "img/menu/shakshuka-s-tartinom.webp",
-    "img480": "img/menu/shakshuka-s-tartinom-480.webp",
+    "img": "img/app/shakshuka-s-tartinom.webp",
+    "img480": "img/app/shakshuka-s-tartinom-480.webp",
     "ar": [
-      881,
-      881
+      960,
+      1200
     ],
     "w": "466 г",
     "kbju": {
@@ -275,11 +275,11 @@
     }
   },
   "Вафли из цукини с малосольным лососем": {
-    "img": "img/menu/vafli-iz-cukini-s-malosolnym-lososem.webp",
-    "img480": "img/menu/vafli-iz-cukini-s-malosolnym-lososem-480.webp",
+    "img": "img/app/vafli-iz-cukini-s-malosolnym-lososem.webp",
+    "img480": "img/app/vafli-iz-cukini-s-malosolnym-lososem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -300,11 +300,11 @@
     }
   },
   "Круассан спайси с креветками и скрэмблом": {
-    "img": "img/menu/kruassan-spajsi-s-krevetkami-i-skremblom.webp",
-    "img480": "img/menu/kruassan-spajsi-s-krevetkami-i-skremblom-480.webp",
+    "img": "img/app/kruassan-spajsi-s-krevetkami-i-skremblom.webp",
+    "img480": "img/app/kruassan-spajsi-s-krevetkami-i-skremblom-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "435 г",
     "kbju": {
@@ -325,11 +325,11 @@
     }
   },
   "Стейк-омлет": {
-    "img": "img/menu/stejk-omlet.webp",
-    "img480": "img/menu/stejk-omlet-480.webp",
+    "img": "img/app/stejk-omlet.webp",
+    "img480": "img/app/stejk-omlet-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "422 г",
     "kbju": {
@@ -350,11 +350,11 @@
     }
   },
   "Завтрак с лососем": {
-    "img": "img/menu/zavtrak-s-lososem.webp",
-    "img480": "img/menu/zavtrak-s-lososem-480.webp",
+    "img": "img/app/zavtrak-s-lososem.webp",
+    "img480": "img/app/zavtrak-s-lososem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "306 г",
     "kbju": {
@@ -376,11 +376,11 @@
     }
   },
   "Блины со сметаной и мёдом": {
-    "img": "img/menu/bliny-so-smetanoj-i-medom.webp",
-    "img480": "img/menu/bliny-so-smetanoj-i-medom-480.webp",
+    "img": "img/app/bliny-so-smetanoj-i-medom.webp",
+    "img480": "img/app/bliny-so-smetanoj-i-medom-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "185 г",
     "kbju": {
@@ -401,11 +401,11 @@
     }
   },
   "Блины с бананом и с шоколадом": {
-    "img": "img/menu/bliny-s-bananom-i-s-shokoladom.webp",
-    "img480": "img/menu/bliny-s-bananom-i-s-shokoladom-480.webp",
+    "img": "img/app/bliny-s-bananom-i-s-shokoladom.webp",
+    "img480": "img/app/bliny-s-bananom-i-s-shokoladom-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "260 г",
     "kbju": {
@@ -426,11 +426,11 @@
     }
   },
   "Мини-панкейки": {
-    "img": "img/menu/mini-pankejki.webp",
-    "img480": "img/menu/mini-pankejki-480.webp",
+    "img": "img/app/mini-pankejki.webp",
+    "img480": "img/app/mini-pankejki-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "220 г",
     "kbju": {
@@ -451,11 +451,11 @@
     }
   },
   "Бельгийские вафли": {
-    "img": "img/menu/belgijskie-vafli.webp",
-    "img480": "img/menu/belgijskie-vafli-480.webp",
+    "img": "img/app/belgijskie-vafli.webp",
+    "img480": "img/app/belgijskie-vafli-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "335 г",
     "kbju": {
@@ -501,11 +501,11 @@
     }
   },
   "Греческий салат": {
-    "img": "img/menu/grecheskij-salat.webp",
-    "img480": "img/menu/grecheskij-salat-480.webp",
+    "img": "img/app/grecheskij-salat.webp",
+    "img480": "img/app/grecheskij-salat-480.webp",
     "ar": [
-      881,
-      881
+      960,
+      1200
     ],
     "w": "272 г",
     "kbju": {
@@ -526,11 +526,11 @@
     }
   },
   "Салат с цыплёнком гриль": {
-    "img": "img/menu/salat-s-cyplenkom-gril.webp",
-    "img480": "img/menu/salat-s-cyplenkom-gril-480.webp",
+    "img": "img/app/salat-s-cyplenkom-gril.webp",
+    "img480": "img/app/salat-s-cyplenkom-gril-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "267 г",
     "kbju": {
@@ -551,11 +551,11 @@
     }
   },
   "Тёплый салат из баклажана с соусом Ассай": {
-    "img": "img/menu/teplyj-salat-iz-baklazhana-s-sousom-assaj.webp",
-    "img480": "img/menu/teplyj-salat-iz-baklazhana-s-sousom-assaj-480.webp",
+    "img": "img/app/teplyj-salat-iz-baklazhana-s-sousom-assaj.webp",
+    "img480": "img/app/teplyj-salat-iz-baklazhana-s-sousom-assaj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "335 г",
     "kbju": {
@@ -576,11 +576,11 @@
     }
   },
   "Салат с запечённой сёмгой в соусе терияки": {
-    "img": "img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki.webp",
-    "img480": "img/menu/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp",
+    "img": "img/app/salat-s-zapechennoj-semgoj-v-souse-teriyaki.webp",
+    "img480": "img/app/salat-s-zapechennoj-semgoj-v-souse-teriyaki-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -601,11 +601,11 @@
     }
   },
   "Салат со стейком": {
-    "img": "img/menu/salat-so-stejkom.webp",
-    "img480": "img/menu/salat-so-stejkom-480.webp",
+    "img": "img/app/salat-so-stejkom.webp",
+    "img480": "img/app/salat-so-stejkom-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -626,11 +626,11 @@
     }
   },
   "Боул с курицей": {
-    "img": "img/menu/boul-s-kuricej.webp",
-    "img480": "img/menu/boul-s-kuricej-480.webp",
+    "img": "img/app/boul-s-kuricej.webp",
+    "img480": "img/app/boul-s-kuricej-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "425 г",
     "kbju": {
@@ -651,11 +651,11 @@
     }
   },
   "Боул с креветками": {
-    "img": "img/menu/boul-s-krevetkami.webp",
-    "img480": "img/menu/boul-s-krevetkami-480.webp",
+    "img": "img/app/boul-s-krevetkami.webp",
+    "img480": "img/app/boul-s-krevetkami-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "368 г",
     "kbju": {
@@ -676,11 +676,11 @@
     }
   },
   "Боул с сёмгой": {
-    "img": "img/menu/boul-s-semgoj.webp",
-    "img480": "img/menu/boul-s-semgoj-480.webp",
+    "img": "img/app/boul-s-semgoj.webp",
+    "img480": "img/app/boul-s-semgoj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "450 г",
     "kbju": {
@@ -701,11 +701,11 @@
     }
   },
   "Суп лапша куриная": {
-    "img": "img/menu/sup-lapsha-kurinaya.webp",
-    "img480": "img/menu/sup-lapsha-kurinaya-480.webp",
+    "img": "img/app/sup-lapsha-kurinaya.webp",
+    "img480": "img/app/sup-lapsha-kurinaya-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "402 г",
     "kbju": {
@@ -726,11 +726,11 @@
     }
   },
   "Чечевичный крем-суп": {
-    "img": "img/menu/chechevichnyj-krem-sup.webp",
-    "img480": "img/menu/chechevichnyj-krem-sup-480.webp",
+    "img": "img/app/chechevichnyj-krem-sup.webp",
+    "img480": "img/app/chechevichnyj-krem-sup-480.webp",
     "ar": [
-      795,
-      795
+      960,
+      1200
     ],
     "w": "403 г",
     "kbju": {
@@ -751,11 +751,11 @@
     }
   },
   "Тыквенный крем-суп": {
-    "img": "img/menu/tykvennyj-krem-sup.webp",
-    "img480": "img/menu/tykvennyj-krem-sup-480.webp",
+    "img": "img/app/tykvennyj-krem-sup.webp",
+    "img480": "img/app/tykvennyj-krem-sup-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "372 г",
     "kbju": {
@@ -776,11 +776,11 @@
     }
   },
   "Суп с фрикадельками": {
-    "img": "img/menu/sup-s-frikadelkami.webp",
-    "img480": "img/menu/sup-s-frikadelkami-480.webp",
+    "img": "img/app/sup-s-frikadelkami.webp",
+    "img480": "img/app/sup-s-frikadelkami-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "341 г",
     "kbju": {
@@ -801,11 +801,11 @@
     }
   },
   "Борщ с говядиной и бородинским хлебом": {
-    "img": "img/menu/borsch-s-govyadinoj-i-borodinskim-hlebom.webp",
-    "img480": "img/menu/borsch-s-govyadinoj-i-borodinskim-hlebom-480.webp",
+    "img": "img/app/borsch-s-govyadinoj-i-borodinskim-hlebom.webp",
+    "img480": "img/app/borsch-s-govyadinoj-i-borodinskim-hlebom-480.webp",
     "ar": [
-      864,
-      864
+      960,
+      1200
     ],
     "w": "402 г",
     "kbju": {
@@ -826,11 +826,11 @@
     }
   },
   "Чучвара (пельмени с говядиной)": {
-    "img": "img/menu/chuchvara-pelmeni-s-govyadinoj.webp",
-    "img480": "img/menu/chuchvara-pelmeni-s-govyadinoj-480.webp",
+    "img": "img/app/chuchvara-pelmeni-s-govyadinoj.webp",
+    "img480": "img/app/chuchvara-pelmeni-s-govyadinoj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "477 г",
     "kbju": {
@@ -851,11 +851,11 @@
     }
   },
   "Лепёшка с пюре и сыром": {
-    "img": "img/menu/lepeshka-s-pyure-i-syrom.webp",
-    "img480": "img/menu/lepeshka-s-pyure-i-syrom-480.webp",
+    "img": "img/app/lepeshka-s-pyure-i-syrom.webp",
+    "img480": "img/app/lepeshka-s-pyure-i-syrom-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "379 г",
     "kbju": {
@@ -876,11 +876,11 @@
     }
   },
   "Наггетсы": {
-    "img": "img/menu/naggetsy.webp",
-    "img480": "img/menu/naggetsy-480.webp",
+    "img": "img/app/naggetsy.webp",
+    "img480": "img/app/naggetsy-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "189 г",
     "kbju": {
@@ -901,11 +901,11 @@
     }
   },
   "Чебуреки с фаршем": {
-    "img": "img/menu/chebureki-s-farshem.webp",
-    "img480": "img/menu/chebureki-s-farshem-480.webp",
+    "img": "img/app/chebureki-s-farshem.webp",
+    "img480": "img/app/chebureki-s-farshem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "500 г",
     "kbju": {
@@ -926,11 +926,11 @@
     }
   },
   "Сэндвич с куриным шницелем": {
-    "img": "img/menu/sendvich-s-kurinym-shnicelem.webp",
-    "img480": "img/menu/sendvich-s-kurinym-shnicelem-480.webp",
+    "img": "img/app/sendvich-s-kurinym-shnicelem.webp",
+    "img480": "img/app/sendvich-s-kurinym-shnicelem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "400 г",
     "kbju": {
@@ -951,11 +951,11 @@
     }
   },
   "Кесадилья с курицей": {
-    "img": "img/menu/kesadilya-s-kuricej.webp",
-    "img480": "img/menu/kesadilya-s-kuricej-480.webp",
+    "img": "img/app/kesadilya-s-kuricej.webp",
+    "img480": "img/app/kesadilya-s-kuricej-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "424 г",
     "kbju": {
@@ -976,11 +976,11 @@
     }
   },
   "Бургер с томлёной говядиной": {
-    "img": "img/menu/burger-s-tomlenoj-govyadinoj.webp",
-    "img480": "img/menu/burger-s-tomlenoj-govyadinoj-480.webp",
+    "img": "img/app/burger-s-tomlenoj-govyadinoj.webp",
+    "img480": "img/app/burger-s-tomlenoj-govyadinoj-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -1001,11 +1001,11 @@
     }
   },
   "Клаб сэндвич с курицей и картофелем фри": {
-    "img": "img/menu/klab-sendvich-s-kuricej-i-kartofelem-fri.webp",
-    "img480": "img/menu/klab-sendvich-s-kuricej-i-kartofelem-fri-480.webp",
+    "img": "img/app/klab-sendvich-s-kuricej-i-kartofelem-fri.webp",
+    "img480": "img/app/klab-sendvich-s-kuricej-i-kartofelem-fri-480.webp",
     "ar": [
-      881,
-      881
+      960,
+      1200
     ],
     "w": "492 г",
     "kbju": {
@@ -1026,11 +1026,11 @@
     }
   },
   "Бургер классический с картофелем фри": {
-    "img": "img/menu/burger-klassicheskij-s-kartofelem-fri.webp",
-    "img480": "img/menu/burger-klassicheskij-s-kartofelem-fri-480.webp",
+    "img": "img/app/burger-klassicheskij-s-kartofelem-fri.webp",
+    "img480": "img/app/burger-klassicheskij-s-kartofelem-fri-480.webp",
     "ar": [
-      942,
-      942
+      960,
+      1200
     ],
     "w": "379 г",
     "kbju": {
@@ -1051,11 +1051,11 @@
     }
   },
   "Маргарита": {
-    "img": "img/menu/margarita.webp",
-    "img480": "img/menu/margarita-480.webp",
+    "img": "img/app/margarita.webp",
+    "img480": "img/app/margarita-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "479 г",
     "kbju": {
@@ -1076,11 +1076,11 @@
     }
   },
   "Пепперони": {
-    "img": "img/menu/pepperoni.webp",
-    "img480": "img/menu/pepperoni-480.webp",
+    "img": "img/app/pepperoni.webp",
+    "img480": "img/app/pepperoni-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "453 г",
     "kbju": {
@@ -1101,11 +1101,11 @@
     }
   },
   "С курицей и грибами": {
-    "img": "img/menu/s-kuricej-i-gribami.webp",
-    "img480": "img/menu/s-kuricej-i-gribami-480.webp",
+    "img": "img/app/s-kuricej-i-gribami.webp",
+    "img480": "img/app/s-kuricej-i-gribami-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "570 г",
     "kbju": {
@@ -1126,11 +1126,11 @@
     }
   },
   "Болоньезе": {
-    "img": "img/menu/boloneze.webp",
-    "img480": "img/menu/boloneze-480.webp",
+    "img": "img/app/boloneze.webp",
+    "img480": "img/app/boloneze-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "566 г",
     "kbju": {
@@ -1151,11 +1151,11 @@
     }
   },
   "Четыре сезона": {
-    "img": "img/menu/chetyre-sezona.webp",
-    "img480": "img/menu/chetyre-sezona-480.webp",
+    "img": "img/app/chetyre-sezona.webp",
+    "img480": "img/app/chetyre-sezona-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "584 г",
     "kbju": {
@@ -1176,11 +1176,11 @@
     }
   },
   "Курица по-тайски с рисом": {
-    "img": "img/menu/kurica-po-tajski-s-risom.webp",
-    "img480": "img/menu/kurica-po-tajski-s-risom-480.webp",
+    "img": "img/app/kurica-po-tajski-s-risom.webp",
+    "img480": "img/app/kurica-po-tajski-s-risom-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "409 г",
     "kbju": {
@@ -1201,11 +1201,11 @@
     }
   },
   "Жареный рис с хрустящей курочкой": {
-    "img": "img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj.webp",
-    "img480": "img/menu/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp",
+    "img": "img/app/zharenyj-ris-s-hrustyaschej-kurochkoj.webp",
+    "img480": "img/app/zharenyj-ris-s-hrustyaschej-kurochkoj-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "302 г",
     "kbju": {
@@ -1226,11 +1226,11 @@
     }
   },
   "Курица терияки с рисом": {
-    "img": "img/menu/kurica-teriyaki-s-risom.webp",
-    "img480": "img/menu/kurica-teriyaki-s-risom-480.webp",
+    "img": "img/app/kurica-teriyaki-s-risom.webp",
+    "img480": "img/app/kurica-teriyaki-s-risom-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -1251,11 +1251,11 @@
     }
   },
   "Рамен сливочный": {
-    "img": "img/menu/ramen-slivochnyj.webp",
-    "img480": "img/menu/ramen-slivochnyj-480.webp",
+    "img": "img/app/ramen-slivochnyj.webp",
+    "img480": "img/app/ramen-slivochnyj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "571 г",
     "kbju": {
@@ -1276,11 +1276,11 @@
     }
   },
   "Говядина с овощами": {
-    "img": "img/menu/govyadina-s-ovoschami.webp",
-    "img480": "img/menu/govyadina-s-ovoschami-480.webp",
+    "img": "img/app/govyadina-s-ovoschami.webp",
+    "img480": "img/app/govyadina-s-ovoschami-480.webp",
     "ar": [
-      864,
-      864
+      960,
+      1200
     ],
     "w": "332 г",
     "kbju": {
@@ -1301,11 +1301,11 @@
     }
   },
   "Том Ям с курицей": {
-    "img": "img/menu/tom-yam-s-kuricej.webp",
-    "img480": "img/menu/tom-yam-s-kuricej-480.webp",
+    "img": "img/app/tom-yam-s-kuricej.webp",
+    "img480": "img/app/tom-yam-s-kuricej-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "659 г",
     "kbju": {
@@ -1326,11 +1326,11 @@
     }
   },
   "Том Ям с креветками": {
-    "img": "img/menu/tom-yam-s-krevetkami.webp",
-    "img480": "img/menu/tom-yam-s-krevetkami-480.webp",
+    "img": "img/app/tom-yam-s-krevetkami.webp",
+    "img480": "img/app/tom-yam-s-krevetkami-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "634 г",
     "kbju": {
@@ -1351,11 +1351,11 @@
     }
   },
   "Альфредо с курицей и грибами": {
-    "img": "img/menu/alfredo-s-kuricej-i-gribami.webp",
-    "img480": "img/menu/alfredo-s-kuricej-i-gribami-480.webp",
+    "img": "img/app/alfredo-s-kuricej-i-gribami.webp",
+    "img480": "img/app/alfredo-s-kuricej-i-gribami-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "252 г",
     "kbju": {
@@ -1376,11 +1376,11 @@
     }
   },
   "Спагетти болоньезе": {
-    "img": "img/menu/spagetti-boloneze.webp",
-    "img480": "img/menu/spagetti-boloneze-480.webp",
+    "img": "img/app/spagetti-boloneze.webp",
+    "img480": "img/app/spagetti-boloneze-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 г",
     "kbju": {
@@ -1401,11 +1401,11 @@
     }
   },
   "Паста с креветками": {
-    "img": "img/menu/pasta-s-krevetkami.webp",
-    "img480": "img/menu/pasta-s-krevetkami-480.webp",
+    "img": "img/app/pasta-s-krevetkami.webp",
+    "img480": "img/app/pasta-s-krevetkami-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "242 г",
     "kbju": {
@@ -1426,11 +1426,11 @@
     }
   },
   "Фарфалле с томлёной говядиной": {
-    "img": "img/menu/farfalle-s-tomlenoj-govyadinoj.webp",
-    "img480": "img/menu/farfalle-s-tomlenoj-govyadinoj-480.webp",
+    "img": "img/app/farfalle-s-tomlenoj-govyadinoj.webp",
+    "img480": "img/app/farfalle-s-tomlenoj-govyadinoj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "338 г",
     "kbju": {
@@ -1451,11 +1451,11 @@
     }
   },
   "Фарфалле с лососем": {
-    "img": "img/menu/farfalle-s-lososem.webp",
-    "img480": "img/menu/farfalle-s-lososem-480.webp",
+    "img": "img/app/farfalle-s-lososem.webp",
+    "img480": "img/app/farfalle-s-lososem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "270 г",
     "kbju": {
@@ -1476,11 +1476,11 @@
     }
   },
   "Курочка в сливочном соусе с грибами и рисом": {
-    "img": "img/menu/kurochka-v-slivochnom-souse-s-gribami-i-risom.webp",
-    "img480": "img/menu/kurochka-v-slivochnom-souse-s-gribami-i-risom-480.webp",
+    "img": "img/app/kurochka-v-slivochnom-souse-s-gribami-i-risom.webp",
+    "img480": "img/app/kurochka-v-slivochnom-souse-s-gribami-i-risom-480.webp",
     "ar": [
-      786,
-      786
+      960,
+      1200
     ],
     "w": "324 г",
     "kbju": {
@@ -1501,11 +1501,11 @@
     }
   },
   "Цезарь с куриным шницелем": {
-    "img": "img/menu/cezar-s-kurinym-shnicelem.webp",
-    "img480": "img/menu/cezar-s-kurinym-shnicelem-480.webp",
+    "img": "img/app/cezar-s-kurinym-shnicelem.webp",
+    "img480": "img/app/cezar-s-kurinym-shnicelem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 г",
     "kbju": {
@@ -1526,11 +1526,11 @@
     }
   },
   "Курица карри с рисом и лепёшкой": {
-    "img": "img/menu/kurica-karri-s-risom-i-lepeshkoj.webp",
-    "img480": "img/menu/kurica-karri-s-risom-i-lepeshkoj-480.webp",
+    "img": "img/app/kurica-karri-s-risom-i-lepeshkoj.webp",
+    "img480": "img/app/kurica-karri-s-risom-i-lepeshkoj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "420 г",
     "kbju": {
@@ -1551,11 +1551,11 @@
     }
   },
   "Котлеты пожарские": {
-    "img": "img/menu/kotlety-pozharskie.webp",
-    "img480": "img/menu/kotlety-pozharskie-480.webp",
+    "img": "img/app/kotlety-pozharskie.webp",
+    "img480": "img/app/kotlety-pozharskie-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -1576,11 +1576,11 @@
     }
   },
   "Котлеты говяжьи по-домашнему с пюре": {
-    "img": "img/menu/kotlety-govyazhi-po-domashnemu-s-pyure.webp",
-    "img480": "img/menu/kotlety-govyazhi-po-domashnemu-s-pyure-480.webp",
+    "img": "img/app/kotlety-govyazhi-po-domashnemu-s-pyure.webp",
+    "img480": "img/app/kotlety-govyazhi-po-domashnemu-s-pyure-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "490 г",
     "kbju": {
@@ -1601,11 +1601,11 @@
     }
   },
   "Куриный рулет с моцареллой и рисом в соусе терияки": {
-    "img": "img/menu/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki.webp",
-    "img480": "img/menu/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki-480.webp",
+    "img": "img/app/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki.webp",
+    "img480": "img/app/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki-480.webp",
     "ar": [
-      804,
-      804
+      960,
+      1200
     ],
     "w": "354 г",
     "kbju": {
@@ -1626,11 +1626,11 @@
     }
   },
   "Куриное филе со шпинатом в сливочном соусе": {
-    "img": "img/menu/kurinoe-file-so-shpinatom-v-slivochnom-souse.webp",
-    "img480": "img/menu/kurinoe-file-so-shpinatom-v-slivochnom-souse-480.webp",
+    "img": "img/app/kurinoe-file-so-shpinatom-v-slivochnom-souse.webp",
+    "img480": "img/app/kurinoe-file-so-shpinatom-v-slivochnom-souse-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "324 г",
     "kbju": {
@@ -1651,11 +1651,11 @@
     }
   },
   "Томлёная говядина с картофельным пюре": {
-    "img": "img/menu/tomlenaya-govyadina-s-kartofelnym-pyure.webp",
-    "img480": "img/menu/tomlenaya-govyadina-s-kartofelnym-pyure-480.webp",
+    "img": "img/app/tomlenaya-govyadina-s-kartofelnym-pyure.webp",
+    "img480": "img/app/tomlenaya-govyadina-s-kartofelnym-pyure-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "450 г",
     "kbju": {
@@ -1676,11 +1676,11 @@
     }
   },
   "Говяжий шницель": {
-    "img": "img/menu/govyazhij-shnicel.webp",
-    "img480": "img/menu/govyazhij-shnicel-480.webp",
+    "img": "img/app/govyazhij-shnicel.webp",
+    "img480": "img/app/govyazhij-shnicel-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 г",
     "kbju": {
@@ -1701,11 +1701,11 @@
     }
   },
   "Томлёные рёбра": {
-    "img": "img/menu/tomlenye-rebra.webp",
-    "img480": "img/menu/tomlenye-rebra-480.webp",
+    "img": "img/app/tomlenye-rebra.webp",
+    "img480": "img/app/tomlenye-rebra-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "324 г",
     "kbju": {
@@ -1846,11 +1846,11 @@
     }
   },
   "Манты с рубленой говядиной и тыквой": {
-    "img": "img/menu/manty-s-rublenoj-govyadinoj-i-tykvoj.webp",
-    "img480": "img/menu/manty-s-rublenoj-govyadinoj-i-tykvoj-480.webp",
+    "img": "img/app/manty-s-rublenoj-govyadinoj-i-tykvoj.webp",
+    "img480": "img/app/manty-s-rublenoj-govyadinoj-i-tykvoj-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "262 г",
     "kbju": {
@@ -1871,11 +1871,11 @@
     }
   },
   "Мясной сет": {
-    "img": "img/menu/myasnoj-set.webp",
-    "img480": "img/menu/myasnoj-set-480.webp",
+    "img": "img/app/myasnoj-set.webp",
+    "img480": "img/app/myasnoj-set-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "1000 г",
     "kbju": {
@@ -1896,11 +1896,11 @@
     }
   },
   "Люля из говядины с салатом и питой": {
-    "img": "img/menu/lyulya-iz-govyadiny-s-salatom-i-pitoj.webp",
-    "img480": "img/menu/lyulya-iz-govyadiny-s-salatom-i-pitoj-480.webp",
+    "img": "img/app/lyulya-iz-govyadiny-s-salatom-i-pitoj.webp",
+    "img480": "img/app/lyulya-iz-govyadiny-s-salatom-i-pitoj-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "514 г",
     "kbju": {
@@ -1921,11 +1921,11 @@
     }
   },
   "Шашлычки из говядины с питой": {
-    "img": "img/menu/shashlychki-iz-govyadiny-s-pitoj.webp",
-    "img480": "img/menu/shashlychki-iz-govyadiny-s-pitoj-480.webp",
+    "img": "img/app/shashlychki-iz-govyadiny-s-pitoj.webp",
+    "img480": "img/app/shashlychki-iz-govyadiny-s-pitoj-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "320 г",
     "kbju": {
@@ -1958,11 +1958,11 @@
     }
   },
   "Рибай на кости": {
-    "img": "img/menu/ribaj-na-kosti.webp",
-    "img480": "img/menu/ribaj-na-kosti-480.webp",
+    "img": "img/app/ribaj-na-kosti.webp",
+    "img480": "img/app/ribaj-na-kosti-480.webp",
     "ar": [
-      900,
-      900
+      960,
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -1983,11 +1983,11 @@
     }
   },
   "Ти-бон стейк с молодым картофелем": {
-    "img": "img/menu/ti-bon-stejk-s-molodym-kartofelem.webp",
-    "img480": "img/menu/ti-bon-stejk-s-molodym-kartofelem-480.webp",
+    "img": "img/app/ti-bon-stejk-s-molodym-kartofelem.webp",
+    "img480": "img/app/ti-bon-stejk-s-molodym-kartofelem-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "300 г",
     "kbju": {
@@ -2008,11 +2008,11 @@
     }
   },
   "Стейк лосося с молодым картофелем": {
-    "img": "img/menu/stejk-lososya-s-molodym-kartofelem.webp",
-    "img480": "img/menu/stejk-lososya-s-molodym-kartofelem-480.webp",
+    "img": "img/app/stejk-lososya-s-molodym-kartofelem.webp",
+    "img480": "img/app/stejk-lososya-s-molodym-kartofelem-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "250 г",
     "kbju": {
@@ -2033,11 +2033,11 @@
     }
   },
   "Багет": {
-    "img": "img/menu/baget.webp",
-    "img480": "img/menu/baget-480.webp",
+    "img": "img/app/baget.webp",
+    "img480": "img/app/baget-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "260 г",
     "kbju": {
@@ -2058,11 +2058,11 @@
     }
   },
   "Чесночный хлеб": {
-    "img": "img/menu/chesnochnyj-hleb.webp",
-    "img480": "img/menu/chesnochnyj-hleb-480.webp",
+    "img": "img/app/chesnochnyj-hleb.webp",
+    "img480": "img/app/chesnochnyj-hleb-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "127 г",
     "kbju": {
@@ -2083,11 +2083,11 @@
     }
   },
   "Хлебная корзина": {
-    "img": "img/menu/hlebnaya-korzina.webp",
-    "img480": "img/menu/hlebnaya-korzina-480.webp",
+    "img": "img/app/hlebnaya-korzina.webp",
+    "img480": "img/app/hlebnaya-korzina-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "316 г",
     "kbju": {
@@ -2108,11 +2108,11 @@
     }
   },
   "Рис": {
-    "img": "img/menu/ris.webp",
-    "img480": "img/menu/ris-480.webp",
+    "img": "img/app/ris.webp",
+    "img480": "img/app/ris-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "150 г",
     "kbju": {
@@ -2133,11 +2133,11 @@
     }
   },
   "Картофельное пюре": {
-    "img": "img/menu/kartofelnoe-pyure.webp",
-    "img480": "img/menu/kartofelnoe-pyure-480.webp",
+    "img": "img/app/kartofelnoe-pyure.webp",
+    "img480": "img/app/kartofelnoe-pyure-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "150 г",
     "kbju": {
@@ -2158,11 +2158,11 @@
     }
   },
   "Картофель фри": {
-    "img": "img/menu/kartofel-fri.webp",
-    "img480": "img/menu/kartofel-fri-480.webp",
+    "img": "img/app/kartofel-fri.webp",
+    "img480": "img/app/kartofel-fri-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "160 г",
     "kbju": {
@@ -2183,11 +2183,11 @@
     }
   },
   "Картофельные дольки": {
-    "img": "img/menu/kartofelnye-dolki.webp",
-    "img480": "img/menu/kartofelnye-dolki-480.webp",
+    "img": "img/app/kartofelnye-dolki.webp",
+    "img480": "img/app/kartofelnye-dolki-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "170 г",
     "kbju": {
@@ -2208,11 +2208,11 @@
     }
   },
   "Хашбраун со сметаной": {
-    "img": "img/menu/hashbraun-so-smetanoj.webp",
-    "img480": "img/menu/hashbraun-so-smetanoj-480.webp",
+    "img": "img/app/hashbraun-so-smetanoj.webp",
+    "img480": "img/app/hashbraun-so-smetanoj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 г",
     "kbju": {
@@ -2233,11 +2233,11 @@
     }
   },
   "Овощи на гриле": {
-    "img": "img/menu/ovoschi-na-grile.webp",
-    "img480": "img/menu/ovoschi-na-grile-480.webp",
+    "img": "img/app/ovoschi-na-grile.webp",
+    "img480": "img/app/ovoschi-na-grile-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "274 г",
     "kbju": {
@@ -2258,11 +2258,11 @@
     }
   },
   "Кетчуп": {
-    "img": "img/menu/ketchup.webp",
-    "img480": "img/menu/ketchup-480.webp",
+    "img": "img/app/ketchup.webp",
+    "img480": "img/app/ketchup-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "50 г",
     "kbju": {
@@ -2283,11 +2283,11 @@
     }
   },
   "Дзадзики": {
-    "img": "img/menu/dzadziki.webp",
-    "img480": "img/menu/dzadziki-480.webp",
+    "img": "img/app/dzadziki.webp",
+    "img480": "img/app/dzadziki-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "40 г",
     "kbju": {
@@ -2308,11 +2308,11 @@
     }
   },
   "Цезарь": {
-    "img": "img/menu/cezar.webp",
-    "img480": "img/menu/cezar-480.webp",
+    "img": "img/app/cezar.webp",
+    "img480": "img/app/cezar-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "40 г",
     "kbju": {
@@ -2333,11 +2333,11 @@
     }
   },
   "Сырный": {
-    "img": "img/menu/syrnyj.webp",
-    "img480": "img/menu/syrnyj-480.webp",
+    "img": "img/app/syrnyj.webp",
+    "img480": "img/app/syrnyj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "25 г",
     "kbju": {
@@ -2358,11 +2358,11 @@
     }
   },
   "Горчичный": {
-    "img": "img/menu/gorchichnyj.webp",
-    "img480": "img/menu/gorchichnyj-480.webp",
+    "img": "img/app/gorchichnyj.webp",
+    "img480": "img/app/gorchichnyj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "40 г",
     "kbju": {
@@ -2383,11 +2383,11 @@
     }
   },
   "Шрирача": {
-    "img": "img/menu/shriracha.webp",
-    "img480": "img/menu/shriracha-480.webp",
+    "img": "img/app/shriracha.webp",
+    "img480": "img/app/shriracha-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "40 г",
     "kbju": {
@@ -2408,11 +2408,11 @@
     }
   },
   "Sweet chili": {
-    "img": "img/menu/sweet-chili.webp",
-    "img480": "img/menu/sweet-chili-480.webp",
+    "img": "img/app/sweet-chili.webp",
+    "img480": "img/app/sweet-chili-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "40 г",
     "kbju": {
@@ -2452,11 +2452,11 @@
     }
   },
   "Микс гриль на 5–6 персон": {
-    "img": "img/menu/miks-gril-na-5-6-person.webp",
-    "img480": "img/menu/miks-gril-na-5-6-person-480.webp",
+    "img": "img/app/miks-gril-na-5-6-person.webp",
+    "img480": "img/app/miks-gril-na-5-6-person-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "3030 г",
     "kbju": {
@@ -2534,11 +2534,11 @@
     }
   },
   "Эспрессо / Доппио": {
-    "img": "img/menu/espresso-doppio.webp",
-    "img480": "img/menu/espresso-doppio-480.webp",
+    "img": "img/app/espresso-doppio.webp",
+    "img480": "img/app/espresso-doppio-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "25 мл",
     "kbju": {
@@ -2559,11 +2559,11 @@
     }
   },
   "Капучино": {
-    "img": "img/menu/kapuchino.webp",
-    "img480": "img/menu/kapuchino-480.webp",
+    "img": "img/app/kapuchino.webp",
+    "img480": "img/app/kapuchino-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "200 мл",
     "kbju": {
@@ -2585,11 +2585,11 @@
     }
   },
   "Американо": {
-    "img": "img/menu/amerikano.webp",
-    "img480": "img/menu/amerikano-480.webp",
+    "img": "img/app/amerikano.webp",
+    "img480": "img/app/amerikano-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "200 мл",
     "kbju": {
@@ -2611,11 +2611,11 @@
     }
   },
   "Латте": {
-    "img": "img/menu/latte.webp",
-    "img480": "img/menu/latte-480.webp",
+    "img": "img/app/latte.webp",
+    "img480": "img/app/latte-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "300 мл",
     "kbju": {
@@ -2637,11 +2637,11 @@
     }
   },
   "Флэт уайт": {
-    "img": "img/menu/flet-uajt.webp",
-    "img480": "img/menu/flet-uajt-480.webp",
+    "img": "img/app/flet-uajt.webp",
+    "img480": "img/app/flet-uajt-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "200 мл",
     "kbju": {
@@ -2662,11 +2662,11 @@
     }
   },
   "Пуровер V60": {
-    "img": "img/menu/purover-v60.webp",
-    "img480": "img/menu/purover-v60-480.webp",
+    "img": "img/app/purover-v60.webp",
+    "img480": "img/app/purover-v60-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "300 мл",
     "kbju": {
@@ -2687,11 +2687,11 @@
     }
   },
   "Батч Брю": {
-    "img": "img/menu/batch-bryu.webp",
-    "img480": "img/menu/batch-bryu-480.webp",
+    "img": "img/app/batch-bryu.webp",
+    "img480": "img/app/batch-bryu-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "200 мл",
     "kbju": {
@@ -2738,11 +2738,11 @@
     }
   },
   "Ice Американо": {
-    "img": "img/menu/ice-amerikano.webp",
-    "img480": "img/menu/ice-amerikano-480.webp",
+    "img": "img/app/ice-amerikano.webp",
+    "img480": "img/app/ice-amerikano-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2763,11 +2763,11 @@
     }
   },
   "Ice Латте": {
-    "img": "img/menu/ice-latte.webp",
-    "img480": "img/menu/ice-latte-480.webp",
+    "img": "img/app/ice-latte.webp",
+    "img480": "img/app/ice-latte-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2788,11 +2788,11 @@
     }
   },
   "Ice Капучино": {
-    "img": "img/menu/ice-kapuchino.webp",
-    "img480": "img/menu/ice-kapuchino-480.webp",
+    "img": "img/app/ice-kapuchino.webp",
+    "img480": "img/app/ice-kapuchino-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2814,11 +2814,11 @@
     }
   },
   "Колд-брю: цитрус, вишня-лайм": {
-    "img": "img/menu/kold-bryu-citrus-vishnya-lajm.webp",
-    "img480": "img/menu/kold-bryu-citrus-vishnya-lajm-480.webp",
+    "img": "img/app/kold-bryu-citrus-vishnya-lajm.webp",
+    "img480": "img/app/kold-bryu-citrus-vishnya-lajm-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "250 мл",
     "kbju": {
@@ -2839,11 +2839,11 @@
     }
   },
   "Эспрессо-тоник": {
-    "img": "img/menu/espresso-tonik.webp",
-    "img480": "img/menu/espresso-tonik-480.webp",
+    "img": "img/app/espresso-tonik.webp",
+    "img480": "img/app/espresso-tonik-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2864,11 +2864,11 @@
     }
   },
   "Бамбл кофе на соке / на фреше": {
-    "img": "img/menu/bambl-kofe-na-soke-na-freshe.webp",
-    "img480": "img/menu/bambl-kofe-na-soke-na-freshe-480.webp",
+    "img": "img/app/bambl-kofe-na-soke-na-freshe.webp",
+    "img480": "img/app/bambl-kofe-na-soke-na-freshe-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2889,11 +2889,11 @@
     }
   },
   "Фраппучино: карамель, шоколад": {
-    "img": "img/menu/frappuchino-karamel-shokolad.webp",
-    "img480": "img/menu/frappuchino-karamel-shokolad-480.webp",
+    "img": "img/app/frappuchino-karamel-shokolad.webp",
+    "img480": "img/app/frappuchino-karamel-shokolad-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "330 мл",
     "kbju": {
@@ -2914,11 +2914,11 @@
     }
   },
   "Ассам": {
-    "img": "img/menu/assam.webp",
-    "img480": "img/menu/assam-480.webp",
+    "img": "img/app/assam.webp",
+    "img480": "img/app/assam-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "400 мл",
     "kbju": {
@@ -2939,11 +2939,11 @@
     }
   },
   "Жасмин": {
-    "img": "img/menu/zhasmin.webp",
-    "img480": "img/menu/zhasmin-480.webp",
+    "img": "img/app/zhasmin.webp",
+    "img480": "img/app/zhasmin-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "400 мл",
     "kbju": {
@@ -2964,11 +2964,11 @@
     }
   },
   "Молочный улун": {
-    "img": "img/menu/molochnyj-ulun.webp",
-    "img480": "img/menu/molochnyj-ulun-480.webp",
+    "img": "img/app/molochnyj-ulun.webp",
+    "img480": "img/app/molochnyj-ulun-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "353 мл",
     "kbju": {
@@ -2989,11 +2989,11 @@
     }
   },
   "Чай по-казахски (нават, иримшик)": {
-    "img": "img/menu/chaj-po-kazahski-navat-irimshik.webp",
-    "img480": "img/menu/chaj-po-kazahski-navat-irimshik-480.webp",
+    "img": "img/app/chaj-po-kazahski-navat-irimshik.webp",
+    "img480": "img/app/chaj-po-kazahski-navat-irimshik-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "460 мл",
     "kbju": {
@@ -3014,11 +3014,11 @@
     }
   },
   "Ташкентский": {
-    "img": "img/menu/tashkentskij.webp",
-    "img480": "img/menu/tashkentskij-480.webp",
+    "img": "img/app/tashkentskij.webp",
+    "img480": "img/app/tashkentskij-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "427 мл",
     "kbju": {
@@ -3040,11 +3040,11 @@
     }
   },
   "Марокканский": {
-    "img": "img/menu/marokkanskij.webp",
-    "img480": "img/menu/marokkanskij-480.webp",
+    "img": "img/app/marokkanskij.webp",
+    "img480": "img/app/marokkanskij-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "362 мл",
     "kbju": {
@@ -3065,11 +3065,11 @@
     }
   },
   "Груша-мята": {
-    "img": "img/menu/grusha-myata.webp",
-    "img480": "img/menu/grusha-myata-480.webp",
+    "img": "img/app/grusha-myata.webp",
+    "img480": "img/app/grusha-myata-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "424 мл",
     "kbju": {
@@ -3090,11 +3090,11 @@
     }
   },
   "Имбирь-цитрус-мёд": {
-    "img": "img/menu/imbir-citrus-med.webp",
-    "img480": "img/menu/imbir-citrus-med-480.webp",
+    "img": "img/app/imbir-citrus-med.webp",
+    "img480": "img/app/imbir-citrus-med-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "460 мл",
     "kbju": {
@@ -3116,11 +3116,11 @@
     }
   },
   "Облепиха-мёд-апельсин": {
-    "img": "img/menu/oblepiha-med-apelsin.webp",
-    "img480": "img/menu/oblepiha-med-apelsin-480.webp",
+    "img": "img/app/oblepiha-med-apelsin.webp",
+    "img480": "img/app/oblepiha-med-apelsin-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "504 мл",
     "kbju": {
@@ -3142,11 +3142,11 @@
     }
   },
   "Малина-розмарин-лимон": {
-    "img": "img/menu/malina-rozmarin-limon.webp",
-    "img480": "img/menu/malina-rozmarin-limon-480.webp",
+    "img": "img/app/malina-rozmarin-limon.webp",
+    "img480": "img/app/malina-rozmarin-limon-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "400 мл",
     "kbju": {
@@ -3168,11 +3168,11 @@
     }
   },
   "Маракуйя-ананас-апельсин": {
-    "img": "img/menu/marakujya-ananas-apelsin.webp",
-    "img480": "img/menu/marakujya-ananas-apelsin-480.webp",
+    "img": "img/app/marakujya-ananas-apelsin.webp",
+    "img480": "img/app/marakujya-ananas-apelsin-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "400 мл",
     "kbju": {
@@ -3594,11 +3594,11 @@
     }
   },
   "Классический @ Раф": {
-    "img": "img/menu/klassicheskij-raf.webp",
-    "img480": "img/menu/klassicheskij-raf-480.webp",
+    "img": "img/app/klassicheskij-raf.webp",
+    "img480": "img/app/klassicheskij-raf-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3619,11 +3619,11 @@
     }
   },
   "Медовый": {
-    "img": "img/menu/medovyj.webp",
-    "img480": "img/menu/medovyj-480.webp",
+    "img": "img/app/medovyj.webp",
+    "img480": "img/app/medovyj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3644,11 +3644,11 @@
     }
   },
   "С солёной карамелью": {
-    "img": "img/menu/s-solenoj-karamelyu.webp",
-    "img480": "img/menu/s-solenoj-karamelyu-480.webp",
+    "img": "img/app/s-solenoj-karamelyu.webp",
+    "img480": "img/app/s-solenoj-karamelyu-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3669,11 +3669,11 @@
     }
   },
   "Латте печенье": {
-    "img": "img/menu/latte-pechene.webp",
-    "img480": "img/menu/latte-pechene-480.webp",
+    "img": "img/app/latte-pechene.webp",
+    "img480": "img/app/latte-pechene-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "300 мл",
     "kbju": {
@@ -3694,11 +3694,11 @@
     }
   },
   "Матча-пломбир": {
-    "img": "img/menu/matcha-plombir.webp",
-    "img480": "img/menu/matcha-plombir-480.webp",
+    "img": "img/app/matcha-plombir.webp",
+    "img480": "img/app/matcha-plombir-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "300 мл",
     "kbju": {
@@ -3719,11 +3719,11 @@
     }
   },
   "Матча-латте": {
-    "img": "img/menu/matcha-latte.webp",
-    "img480": "img/menu/matcha-latte-480.webp",
+    "img": "img/app/matcha-latte.webp",
+    "img480": "img/app/matcha-latte-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3744,11 +3744,11 @@
     }
   },
   "Моккачино": {
-    "img": "img/menu/mokkachino.webp",
-    "img480": "img/menu/mokkachino-480.webp",
+    "img": "img/app/mokkachino.webp",
+    "img480": "img/app/mokkachino-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3769,11 +3769,11 @@
     }
   },
   "Киви-тоник": {
-    "img": "img/menu/kivi-tonik.webp",
-    "img480": "img/menu/kivi-tonik-480.webp",
+    "img": "img/app/kivi-tonik.webp",
+    "img480": "img/app/kivi-tonik-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "310 мл",
     "kbju": {
@@ -3794,11 +3794,11 @@
     }
   },
   "Ginger-тоник": {
-    "img": "img/menu/ginger-tonik.webp",
-    "img480": "img/menu/ginger-tonik-480.webp",
+    "img": "img/app/ginger-tonik.webp",
+    "img480": "img/app/ginger-tonik-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "282 мл",
     "kbju": {
@@ -3819,6 +3819,12 @@
     }
   },
   "Ice матча малина тоник": {
+    "img": "img/app/ice-matcha-malina-tonik.webp",
+    "img480": "img/app/ice-matcha-malina-tonik-480.webp",
+    "ar": [
+      960,
+      1200
+    ],
     "w": "286 мл",
     "kbju": {
       "kcal": 176,
@@ -3838,11 +3844,11 @@
     }
   },
   "Ice клубничный капучино": {
-    "img": "img/menu/ice-klubnichnyj-kapuchino.webp",
-    "img480": "img/menu/ice-klubnichnyj-kapuchino-480.webp",
+    "img": "img/app/ice-klubnichnyj-kapuchino.webp",
+    "img480": "img/app/ice-klubnichnyj-kapuchino-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "373 мл",
     "kbju": {
@@ -3864,11 +3870,11 @@
     }
   },
   "Ice cream-Cola": {
-    "img": "img/menu/ice-cream-cola.webp",
-    "img480": "img/menu/ice-cream-cola-480.webp",
+    "img": "img/app/ice-cream-cola.webp",
+    "img480": "img/app/ice-cream-cola-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3889,11 +3895,11 @@
     }
   },
   "Горячий шоколад": {
-    "img": "img/menu/goryachij-shokolad.webp",
-    "img480": "img/menu/goryachij-shokolad-480.webp",
+    "img": "img/app/goryachij-shokolad.webp",
+    "img480": "img/app/goryachij-shokolad-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "200 мл",
     "kbju": {
@@ -3914,11 +3920,11 @@
     }
   },
   "Яблочный @ Глинтвейн б/а": {
-    "img": "img/menu/yablochnyj-glintvejn-b-a.webp",
-    "img480": "img/menu/yablochnyj-glintvejn-b-a-480.webp",
+    "img": "img/app/yablochnyj-glintvejn-b-a.webp",
+    "img480": "img/app/yablochnyj-glintvejn-b-a-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3939,11 +3945,11 @@
     }
   },
   "Вишнёвый": {
-    "img": "img/menu/vishnevyj.webp",
-    "img480": "img/menu/vishnevyj-480.webp",
+    "img": "img/app/vishnevyj.webp",
+    "img480": "img/app/vishnevyj-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -3964,11 +3970,11 @@
     }
   },
   "Апельсин-облепиха": {
-    "img": "img/menu/apelsin-oblepiha.webp",
-    "img480": "img/menu/apelsin-oblepiha-480.webp",
+    "img": "img/app/apelsin-oblepiha.webp",
+    "img480": "img/app/apelsin-oblepiha-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "375 мл",
     "kbju": {
@@ -4483,11 +4489,11 @@
     }
   },
   "Картошка": {
-    "img": "img/menu/kartoshka.webp",
-    "img480": "img/menu/kartoshka-480.webp",
+    "img": "img/app/kartoshka.webp",
+    "img480": "img/app/kartoshka-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "104 г",
     "kbju": {
@@ -4508,11 +4514,11 @@
     }
   },
   "Маффин": {
-    "img": "img/menu/maffin.webp",
-    "img480": "img/menu/maffin-480.webp",
+    "img": "img/app/maffin.webp",
+    "img480": "img/app/maffin-480.webp",
     "ar": [
-      907,
-      907
+      960,
+      1200
     ],
     "w": "74 г",
     "kbju": {
@@ -4558,11 +4564,11 @@
     }
   },
   "Медовик @ Десерты": {
-    "img": "img/menu/medovik-deserty.webp",
-    "img480": "img/menu/medovik-deserty-480.webp",
+    "img": "img/app/medovik-deserty.webp",
+    "img480": "img/app/medovik-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "104 г",
     "kbju": {
@@ -4583,11 +4589,11 @@
     }
   },
   "Молочная девочка @ Десерты": {
-    "img": "img/menu/molochnaya-devochka-deserty.webp",
-    "img480": "img/menu/molochnaya-devochka-deserty-480.webp",
+    "img": "img/app/molochnaya-devochka-deserty.webp",
+    "img480": "img/app/molochnaya-devochka-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "101 г",
     "kbju": {
@@ -4658,11 +4664,11 @@
     }
   },
   "Синнабон классический": {
-    "img": "img/menu/sinnabon-klassicheskij.webp",
-    "img480": "img/menu/sinnabon-klassicheskij-480.webp",
+    "img": "img/app/sinnabon-klassicheskij.webp",
+    "img480": "img/app/sinnabon-klassicheskij-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "150 г",
     "kbju": {
@@ -4683,11 +4689,11 @@
     }
   },
   "Испанский чизкейк": {
-    "img": "img/menu/ispanskij-chizkejk.webp",
-    "img480": "img/menu/ispanskij-chizkejk-480.webp",
+    "img": "img/app/ispanskij-chizkejk.webp",
+    "img480": "img/app/ispanskij-chizkejk-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "150 г",
     "kbju": {
@@ -4708,11 +4714,11 @@
     }
   },
   "Чизкейк по-казахски @ Десерты": {
-    "img": "img/menu/chizkejk-po-kazahski-deserty.webp",
-    "img480": "img/menu/chizkejk-po-kazahski-deserty-480.webp",
+    "img": "img/app/chizkejk-po-kazahski-deserty.webp",
+    "img480": "img/app/chizkejk-po-kazahski-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "138 г",
     "kbju": {
@@ -4758,11 +4764,11 @@
     }
   },
   "Сникерс @ Десерты": {
-    "img": "img/menu/snikers-deserty.webp",
-    "img480": "img/menu/snikers-deserty-480.webp",
+    "img": "img/app/snikers-deserty.webp",
+    "img480": "img/app/snikers-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "125 г",
     "kbju": {
@@ -4783,11 +4789,11 @@
     }
   },
   "Наполеон @ Десерты": {
-    "img": "img/menu/napoleon-deserty.webp",
-    "img480": "img/menu/napoleon-deserty-480.webp",
+    "img": "img/app/napoleon-deserty.webp",
+    "img480": "img/app/napoleon-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "125 г",
     "kbju": {
@@ -4808,11 +4814,11 @@
     }
   },
   "Меренговый рулет @ Десерты": {
-    "img": "img/menu/merengovyj-rulet-deserty.webp",
-    "img480": "img/menu/merengovyj-rulet-deserty-480.webp",
+    "img": "img/app/merengovyj-rulet-deserty.webp",
+    "img480": "img/app/merengovyj-rulet-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "124 г",
     "kbju": {
@@ -4858,11 +4864,11 @@
     }
   },
   "Фисташка-малина @ Десерты": {
-    "img": "img/menu/fistashka-malina-deserty.webp",
-    "img480": "img/menu/fistashka-malina-deserty-480.webp",
+    "img": "img/app/fistashka-malina-deserty.webp",
+    "img480": "img/app/fistashka-malina-deserty-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "125 г",
     "kbju": {
