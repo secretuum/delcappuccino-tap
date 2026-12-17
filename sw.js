@@ -24,7 +24,7 @@
  * tests/test_perf.py предупреждает, если забыли). Новый SW ставится сразу (skipWaiting), при активации
  * удаляет старые dc-shell-* и dc-rt-*; кэш картинок между версиями страницы переживает.
  */
-var VERSION = 'a8db9d105a';
+var VERSION = 'df423d886f';
 var SHELL = 'dc-shell-' + VERSION;
 var RT = 'dc-rt-v1';
 var PRECACHE = [
@@ -40,7 +40,7 @@ var PRECACHE = [
   'assets/halal-104.webp',
   // код главной и общий код /, /kk/, /en/ (вынесены из страниц 11.11.2026): в оболочке, чтобы меню офлайн работало, как
   // когда код был встроен в index.html; имена вписывает tools/sw_version.py по тегам index.html
-  'assets/home.d4dfe696.js',
+  'assets/home.ea7589c9.js',
   'assets/site.bd302326.js',
   // hero slideshow of /, /kk/, /en/ (17.12.2026, tools/hero.js); offline it shows the slide pictures already in the image cache
   'assets/hero.226e3aeb.js'

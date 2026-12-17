@@ -561,10 +561,12 @@ function setTopH(){
 function openGrill(){ track('cta_grill'); showGrill(); }
 function openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }
 function showGrill(){
-  if(document.getElementById('menu-modal').classList.contains('open')){ applyMenuLang(); setMenuMode('cafe'); renderMenuStart(); setTopH(); syncLangAria(); }
+  var m=document.getElementById('menu-modal');
+  if(m.classList.contains('open')){ applyMenuLang(); setMenuMode('cafe'); renderMenuStart(); setTopH(); syncLangAria(); }
   else openMenu();
   var i=MENU_KITCHEN.findIndex(function(s){return s.t==='Блюда на гриле'});
-  if(i>=0)requestAnimationFrame(function(){goMenuCat(i,true)});
+  requestAnimationFrame(function(){ if(i>=0)goMenuCat(i,true);
+    loadCards().then(function(){ if(m.classList.contains('open'))openCard('Курица гриль',null,'Блюда на гриле') }) });
 }
 menuFromHash(); addEventListener('hashchange',menuFromHash);
 (function(){

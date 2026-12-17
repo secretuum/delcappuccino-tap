@@ -626,12 +626,17 @@ function openGrill(){ track('cta_grill'); showGrill(); }
    o — плитка (фокус вернётся к ней). Нет карточки — просто меню */
 function openDish(n,s,o){ openMenu(); loadCards().then(()=>openCard(n,o,s)); }
 /* раздел — по индексу в данных: и в меню ҚАЗ / ENG. Меню уже открыто (по #menu в адресе, а «Курицу гриль» нажали, пока грузился
-   этот файл) — лента кофеен с начала и к грилю, без повторного входа и второго menu_open */
+   этот файл) — лента кофеен с начала и к грилю, без повторного входа и второго menu_open.
+   owner 17.12 («нажал на рекламную курицу гриль и попадаю в отдел блюда на гриле, надо чтобы сразу на курицу шло»): one tap —
+   the «Курица гриль» card over the menu at «Блюда на гриле» (the tile, the hero pill, /#menu-grill(-kk|-en) — all come here);
+   closing the card leaves the grill section; no cards.json — just the section */
 function showGrill(){
-  if(document.getElementById('menu-modal').classList.contains('open')){ applyMenuLang(); setMenuMode('cafe'); renderMenuStart(); setTopH(); syncLangAria(); }
+  var m=document.getElementById('menu-modal');
+  if(m.classList.contains('open')){ applyMenuLang(); setMenuMode('cafe'); renderMenuStart(); setTopH(); syncLangAria(); }
   else openMenu();
   var i=MENU_KITCHEN.findIndex(function(s){return s.t==='Блюда на гриле'});
-  if(i>=0)requestAnimationFrame(function(){goMenuCat(i,true)});
+  requestAnimationFrame(function(){ if(i>=0)goMenuCat(i,true);
+    loadCards().then(function(){ if(m.classList.contains('open'))openCard('Курица гриль',null,'Блюда на гриле') }) });
 }
 menuFromHash(); addEventListener('hashchange',menuFromHash);
 /* Ранний клик: пока файл грузился, заглушки из index.html складывали вызовы в window.dcQ — повторить последний. Клик —

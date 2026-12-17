@@ -8,7 +8,7 @@ owner 16.12: app style — подписки нет (видео налива ко
 блоков главной — tests/test_redesign_home.py.
 Поведение скриптов (заставка, загрузчик видео, пилюля точки, заметка меню) гоняется в node на заглушке DOM, если node есть.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
-import glob, gzip, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
+import glob, gzip, html as H, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -521,6 +521,82 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertGreaterEqual(got['grill'], 0)
                 self.assertEqual(got['cat'], got['grill'], '%s: меню — на «Блюда на гриле»' % hsh)
                 self.assertNotIn('cta_grill', got['events'], '%s: переход по ссылке — не нажатие на плитку' % hsh)
+
+    def test_grill_opens_the_card_in_node(self):
+        """owner 17.12: «нажал на рекламную курицу гриль и попадаю в отдел блюда на гриле, надо чтобы сразу на курицу шло» —
+        the promo tile and the hero pill on / (their own onclick, run as is), /#menu-grill(-kk|-en) from outside and «Курица
+        гриль» pressed while the menu is already open: the card «Курица гриль» (menu/cards.json) opens over the menu at
+        «Блюда на гриле», in the menu language; one menu_open, cta_grill only on a tap; closing the card leaves the grill
+        section; cards.json not loaded — the menu still stays at the grill section. One place: showGrill() in tools/home.js"""
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import test_polish_main as pm
+        harness = pm.FOCUS_HARNESS.split('ctx.window = ctx;')[0]
+        harness = harness.replace('requestAnimationFrame: () => 0', 'requestAnimationFrame: f => (f(), 0)')
+        harness = harness.replace("location: { hash: '', pathname: '/', search: '' }", "location: { hash: process.argv[3], pathname: '/', search: '' }")
+        # cards.json: the file; 'fail' — not loaded; 'late:<file>' — comes only after the tap (release())
+        harness = harness.replace('fetch: () => new Promise(() => {})', "fetch: () => { const a = process.argv[4], ok = { ok: true, json: () => "
+                                  "Promise.resolve(JSON.parse(fs.readFileSync(a.replace(/^late:/, ''), 'utf8'))) }; return a === 'fail' ? "
+                                  "Promise.reject(new Error('offline')) : /^late:/.test(a) ? new Promise(r => { ctx.release = () => r(ok); }) : Promise.resolve(ok); }")
+        harness += r"""ctx.window = ctx; vm.createContext(ctx); scripts.forEach(s => vm.runInContext(s, ctx));
+const R = c => vm.runInContext(c, ctx), tick = () => new Promise(r => setImmediate(r));
+const st = () => ({ lang: R('menuLang'), open: els['menu-modal'].classList.contains('open'), tab: R('menuTab'), cat: R('menuCat'),
+  card: !els['mm-card'].hidden && R('cardName'), box: els['mm-card-box'].innerHTML, active: active && active.id });
+(async () => {
+  await tick(); await tick();
+  const act = process.argv[5];
+  if (act !== '-') R('(function (event) {' + act + '})({ preventDefault() {} })');
+  if (ctx.release) ctx.release();
+  await tick(); await tick();
+  const out = st();
+  out.events = R('dataLayer').map(a => [...a]).filter(a => a[0] === 'event').map(e => [e[1], (e[2] || {}).name || '']);
+  out.grill = R("MENU_KITCHEN.findIndex(s => s.t === 'Блюда на гриле')");
+  R('closeCard()'); out.closed = st();
+  console.log(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+        html = read('index.html')
+        onclick = lambda rx: H.unescape(re.search(rx, html).group(1))
+        tile = onclick(r'<a class="promo-card grill-promo" href="#menu-grill" onclick="([^"]+)"')
+        pill = onclick(r'<a class="pill glass-dark" href="#menu-grill" onclick="([^"]+)">курица гриль</a>')
+        cards = os.path.join(ROOT, 'menu', 'cards.json')
+        with open(cards, encoding='utf-8') as f:
+            desc = json.load(f)['Курица гриль']['d']
+        runs = [('tile', '', tile, cards, 'ru'), ('pill', '', pill, cards, 'ru'), ('#menu-grill', '#menu-grill', '-', cards, 'ru'),
+                ('#menu-grill-kk', '#menu-grill-kk', '-', cards, 'kk'), ('#menu-grill-en', '#menu-grill-en', '-', cards, 'en'),
+                ('menu already open', '#menu', 'openGrill()', cards, 'ru'), ('no cards.json', '#menu-grill-kk', '-', 'fail', 'kk'),
+                ('menu closed before the cards came', '#menu-grill', 'closeMenu()', 'late:' + cards, 'ru')]
+        with tempfile.TemporaryDirectory() as d:
+            h = os.path.join(d, 'g.js')
+            with open(h, 'w', encoding='utf-8') as f:
+                f.write(harness)
+            page = pm.main_file(d)
+            for name, hsh, act, src, lang in runs:
+                r = subprocess.run([node, h, page, hsh, src, act], capture_output=True, text=True, timeout=60)
+                self.assertEqual(r.returncode, 0, '%s: %s' % (name, r.stderr[-1500:]))
+                got = json.loads(r.stdout.strip().splitlines()[-1])
+                if act == 'closeMenu()':
+                    self.assertEqual((got['open'], got['card']), (False, False), '%s: no card over a closed page' % name)
+                    continue
+                self.assertGreaterEqual(got['grill'], 0)
+                self.assertEqual((got['lang'], got['open'], got['tab'], got['cat']), (lang, True, 'kitchen', got['grill']),
+                                 '%s: the menu at «Блюда на гриле»' % name)
+                ev = [e for e, _ in got['events']]
+                self.assertEqual(ev.count('menu_open'), 1, '%s: one menu_open' % name)
+                self.assertEqual(ev.count('cta_grill'), 0 if act == '-' else 1, '%s: cta_grill only on a tap' % name)
+                if src == 'fail':
+                    self.assertFalse(got['card'], '%s: no card data — no card' % name)
+                    self.assertNotIn('menu_card', ev)
+                else:
+                    self.assertEqual(got['card'], 'Курица гриль', '%s: the card «Курица гриль» at once' % name)
+                    self.assertIn(desc[lang], got['box'], '%s: the card in the menu language' % name)
+                    self.assertIn(['menu_card', 'Курица гриль'], got['events'], name)
+                    self.assertEqual(got['active'], 'mm-card-box', '%s: focus in the card' % name)
+                c = got['closed']
+                self.assertEqual((c['open'], c['card'], c['tab'], c['cat']), (True, False, 'kitchen', got['grill']),
+                                 '%s: closing the card leaves the grill section' % name)
 
     def test_no_247_and_numbers_in_cards_and_modal(self):
         """номера точек — только в данных и событиях (владелец 31.10); owner 16.12: app style — часы пилюлей на каждой
