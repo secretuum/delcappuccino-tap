@@ -576,6 +576,96 @@ class TestHeroPillsScroll(Base):
             self.assertLess(len(got.encode()), len(src.encode()), l)
         self.assertEqual(seo.css_min("a{content:'x ;  y'}\n  b {c: 0 var(--d) ,e}"), "a{content:'x ;  y'}\nb{c: 0 var(--d) ,e}")
 
+
+WOFF2_TAGS = ('cmap head hhea hmtx maxp name OS/2 post cvt  fpgm glyf loca prep CFF  VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea '
+              'vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG  sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar '
+              'hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill')
+
+
+def woff2_metrics(path):
+    """vertical metrics of a WOFF2 font (head, hhea, OS/2 are stored untransformed in the one brotli stream); the same
+    numbers as fontTools 4.69 gives for assets/fonts/onest-*.woff2 (checked 17.12)"""
+    import brotli, struct
+    tags = [WOFF2_TAGS[i:i + 4] for i in range(0, len(WOFF2_TAGS), 5)]
+    with open(path, 'rb') as f:
+        b = f.read()
+    assert b[:4] == b'wOF2', path
+    pos, tables = 48, []
+
+    def u128(p):
+        v = 0
+        for i in range(5):
+            v = v << 7 | b[p + i] & 127
+            if not b[p + i] & 128:
+                return v, p + i + 1
+    for _ in range(struct.unpack('>H', b[12:14])[0]):
+        flags = b[pos]
+        pos += 1
+        tag = tags[flags & 63] if flags & 63 != 63 else b[pos:pos + 4].decode()
+        pos += 4 if flags & 63 == 63 else 0
+        size, pos = u128(pos)
+        if (tag in ('glyf', 'loca')) == (flags >> 6 == 0):         # transformed: glyf/loca with version 0, others with 1–3
+            size, pos = u128(pos)
+        tables.append((tag, size))
+    data, off, t = brotli.decompress(b[pos:pos + struct.unpack('>I', b[20:24])[0]]), 0, {}
+    for tag, size in tables:
+        t[tag], off = data[off:off + size], off + size
+    o = t['OS/2']
+    asc, desc, gap = struct.unpack('>hhh', t['hhea'][4:10])
+    ta, td, tg = struct.unpack('>hhh', o[68:74])
+    return {'upm': struct.unpack('>H', t['head'][18:20])[0], 'hhea': (asc, -desc, gap), 'typo': (ta, -td, tg),
+            'use_typo': bool(struct.unpack('>H', o[62:64])[0] & 128), 'xh': struct.unpack('>h', o[86:88])[0]}
+
+
+class TestFabOptical(Base):
+    """owner 17.12 (screenshot 09.27.07): the label of the floating «меню» «сидит криво, не ровно» — it sat lower than the ≡
+    icon. Lower-case labels (меню, мәзір, menu) have no ascenders: the eye centres the x-height band, while a 16 px line box
+    centres the whole em of Onest. Onest (all four woff2 subsets, read from the files below): unitsPerEm 1000, ascent 970,
+    descent 305 (hhea = OS/2 typo, USE_TYPO_METRICS on, lineGap 0), x-height 527, cap height 707. At 16 px with line-height 1
+    the content area is 20.4 px, the baseline 13.32 px below the line top, the x-height 8.43 px: the middle of the x-height
+    is 9.10 px below the line top — 1.10 px under the middle of the line (on the screenshot: 4 device px = 1.3 px at 3x).
+    Fix: bottom padding 2.2 px (the pair goes up 1.1 px) and icon margin-top 2.2 px (the icon goes back down) — the icon
+    centre, the x-height centre and the centre of the 44 px pill are the same line (±0.25 px)."""
+    ONEST = {'upm': 1000, 'hhea': (970, 305, 0), 'typo': (970, 305, 0), 'use_typo': True, 'xh': 527}
+
+    def test_metrics_from_the_font_files(self):
+        try:
+            import brotli  # noqa: F401
+        except ImportError:
+            self.skipTest('нет brotli — WOFF2 не прочитать')
+        import glob
+        files = glob.glob(os.path.join(ROOT, 'assets', 'fonts', 'onest-*.woff2'))
+        self.assertEqual(len(files), 4)
+        for f in files:
+            self.assertEqual(woff2_metrics(f), self.ONEST, os.path.basename(f))
+
+    def test_icon_and_x_height_on_one_line(self):
+        m = self.ONEST
+        for l, html in self.pages.items():
+            css = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+            fab = re.search(r'(?:^|\})\s*\.fab-menu\{([^}]*)\}', css).group(1)
+            ic = re.search(r'(?:^|\})\s*\.fab-menu \.ic\{([^}]*)\}', css).group(1)
+            px = lambda body, prop: float(re.search(r'(?:^|;)%s:([\d.]+)px' % prop, body).group(1))
+            self.assertIn('height:var(--h-btn-sm)', fab, l)
+            self.assertIn('align-items:center', fab, l)
+            self.assertIn('line-height:1;', fab, l)
+            fs, H, pill = px(fab, 'font-size'), 44.0, re.search(r'(?:^|;)padding:0 var\(--s-24\) ([\d.]+)px(?:;|$)', fab)
+            self.assertIsNotNone(pill, '%s: bottom padding lifts the label' % l)
+            pb, size, mt = float(pill.group(1)), px(ic, 'width'), px(ic, 'margin-top')
+            self.assertEqual(px(ic, 'height'), size, l)
+            box = H - pb                                              # content box (border-box, no border)
+            icon_c = (box - (size + mt)) / 2 + mt + size / 2          # flex centre of the icon's margin box
+            line_top = (box - fs) / 2                                 # the label's line box: 1 × font-size
+            k = fs / m['upm']
+            asc, desc = m['typo'][0] * k, m['typo'][1] * k
+            base = line_top + (fs - asc - desc) / 2 + asc             # half-leading + ascent
+            x_c = base - m['xh'] * k / 2
+            self.assertAlmostEqual(icon_c, x_c, delta=.25, msg='%s: icon %.2f vs x-height %.2f' % (l, icon_c, x_c))
+            self.assertAlmostEqual(x_c, H / 2, delta=.25, msg='%s: the pair is centred in the pill (%.2f)' % (l, x_c))
+        # ≡ is symmetric in its box: lines at 7, 12, 17 of 24 — its centre is the box centre
+        self.assertIn('<symbol id="i-menu" viewBox="0 0 24 24"', self.pages['ru'])
+        self.assertIn('<path d="M4 7h16M4 12h16M4 17h16"/>', self.pages['ru'])
+
 class TestBranchCards(Base):
     def test_card_structure(self):
         """карточка точки: белая (радиус 20, без рамки) на полосе surface; название и часы пилюлей (accent-soft, текст

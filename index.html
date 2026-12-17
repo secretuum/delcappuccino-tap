@@ -211,8 +211,12 @@ header :is(a,button,details,.top-nav){pointer-events:auto}
 .btn:disabled{--tone-bg:var(--c-disabled);--tone-p:var(--c-disabled);color:var(--c-muted);cursor:default}
 .btn,.fab-menu{color:var(--c-on-accent);font-family:var(--btn-font)}
 /* меню — плавающая таблетка справа внизу, только телефон (подвал оставляет под ней 88 px); floating — the one place with --shadow-floating */
-.fab-menu{display:none;position:fixed;right:calc(var(--s-16) + env(safe-area-inset-right));bottom:calc(var(--s-16) + env(safe-area-inset-bottom));z-index:90;align-items:center;justify-content:center;gap:var(--s-8);min-width:176px;height:var(--h-btn-sm);padding:0 var(--s-24);border-radius:var(--r-pill);font-size:16px;font-weight:500;line-height:1;text-transform:lowercase;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-floating)}
-.fab-menu .ic{width:18px;height:18px}
+.fab-menu{display:none;position:fixed;right:calc(var(--s-16) + env(safe-area-inset-right));bottom:calc(var(--s-16) + env(safe-area-inset-bottom));z-index:90;align-items:center;justify-content:center;gap:var(--s-8);min-width:176px;height:var(--h-btn-sm);padding:0 var(--s-24) 2.2px;border-radius:var(--r-pill);font-size:16px;font-weight:500;line-height:1;text-transform:lowercase;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow-floating)}
+/* owner 17.12: «меню» sat low next to ≡ — the lower-case label has no ascenders, and the 16 px line box centres the whole
+   Onest em (typo ascent 970, descent 305, x-height 527 of 1000): the middle of the x-height lies (970 − 305 − 527) / 2000 × 16
+   = 1.1 px below the middle of the line. Optical centring: 2.2 px bottom padding lifts the pair by 1.1 px, the icon goes
+   back down by the same 2.2 px margin — icon centre = x-height centre = centre of the pill (guard: TestFabOptical) */
+.fab-menu .ic{width:18px;height:18px;margin-top:2.2px}
 /* ── APP PIECES (owner 16.12: app style) — base classes for every section; tones come from the button layer above ──
    glass over a photo or video: light — ink text (.glass, density for a photo), dark — white text and a thin light line
    (.glass-dark, only over a dark photo). With .pill, .ib or .btn */
