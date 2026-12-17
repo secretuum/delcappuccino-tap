@@ -309,8 +309,8 @@ class TestFabAfterHero(Base):
     the KMDB badge. With JS it now waits until the whole hero — photo, KMDB badge, actions — has left the screen: one
     IntersectionObserver on .hero (no scroll handler), class on = shown; fade + slide, at once with reduced motion. The hidden
     state needs class fio on <html>, set in <head> only when IntersectionObserver exists, so nothing flashes on load; without JS
-    (or without IntersectionObserver) the button is there as before. The 88 px reserve under the footer stays
-    (test_redesign.test_fab_menu_right_corner)."""
+    (or without IntersectionObserver) the button is there as before. The room under the footer for it —
+    TestFooterClearsFab (owner 17.12: 176 px + safe area)."""
 
     def test_css_and_head_class(self):
         for l, html in self.pages.items():
@@ -665,6 +665,44 @@ class TestFabOptical(Base):
         # ≡ is symmetric in its box: lines at 7, 12, 17 of 24 — its centre is the box centre
         self.assertIn('<symbol id="i-menu" viewBox="0 0 24 24"', self.pages['ru'])
         self.assertIn('<path d="M4 7h16M4 12h16M4 17h16"/>', self.pages['ru'])
+
+
+class TestFooterClearsFab(Base):
+    """owner 17.12 (screenshot 09.27.07): at the very bottom of the page the floating «меню» covered the footer's last line
+    («© 2026 Del Cappuccino · Приложение … (DISI TREID, TOO)»). On that phone the browser's floating bottom bar covers the
+    end of the page (~97 px: the button stood 113 px above the end of the page instead of 16) and does not report it in
+    env(safe-area-inset-bottom). The last line must end above the button at the bottom of the page: footer room under it ≥
+    button offset + button height + a gap + such a bar; the safe area is added to both (the button rises by it too). The
+    page ends with the footer: after it only fixed layers (the button, the branch sheet, the menu)."""
+    BAR, GAP = 97, 16
+
+    def test_last_line_above_the_button(self):
+        for l, html in self.pages.items():
+            css = re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
+            root = dict(re.findall(r'(--[\w-]+):\s*([^;]+?)\s*;', re.search(r':root\{(.*?)\}', css, re.S).group(1)))
+            fab = re.search(r'(?:^|\})\s*\.fab-menu\{([^}]*)\}', css).group(1)
+            self.assertIn('bottom:calc(var(--s-16) + env(safe-area-inset-bottom))', fab, l)
+            self.assertIn('height:var(--h-btn-sm)', fab, l)
+            lift, height = int(root['--s-16'][:-2]), int(root['--h-btn-sm'][:-2])
+            foot = css_rule(html, 'footer')
+            room = re.search(r'padding:var\(--s-24\) 0 calc\((\d+)px \+ env\(safe-area-inset-bottom\)\);', foot)
+            self.assertIsNotNone(room, '%s: phone footer room counts the safe area' % l)
+            self.assertGreaterEqual(int(room.group(1)), lift + height + self.GAP + self.BAR,
+                                    '%s: the last footer line ends above «меню» even under a floating browser bar' % l)
+            mob = ''.join(re.findall(r'@media\(max-width:(?:1023|680)px\)\{(.*?\})\s*\}', css, re.S))
+            self.assertNotRegex(mob, r'(?:^|\})\s*footer\{', '%s: no phone rule takes the room back' % l)
+            self.assertRegex(html, r'<p class="f-co">[^<]*</p>\s*</div>\s*</footer>', '%s: «© …» is the last line of the footer' % l)
+            # top-level elements after the footer (they start a line): each one is a fixed layer
+            tail = re.sub(r'<script\b.*?</script>', '', html[html.index('</footer>') + 9:], flags=re.S)
+            top = re.findall(r'\n<(\w+)([^>]*)>', tail)
+            self.assertTrue(top, l)
+            for tag, attrs in top:
+                if tag in ('body', 'html'):
+                    continue
+                cls = re.search(r'class="([\w-]+)', attrs)
+                self.assertIsNotNone(cls, '%s: <%s%s> after the footer' % (l, tag, attrs[:40]))
+                rule = re.search(r'(?:^|\})\s*\.%s\{([^}]*)\}' % cls.group(1), css)
+                self.assertIn('position:fixed', rule.group(1), '%s: .%s after the footer is a fixed layer' % (l, cls.group(1)))
 
 class TestBranchCards(Base):
     def test_card_structure(self):

@@ -348,8 +348,13 @@ main,.locations,.faq,footer{line-height:var(--lh-body)}
 .faq-more{margin-top:var(--s-12);font-size:var(--fs-small);line-height:var(--lh-small);color:var(--c-muted)}
 
 /* ── ПОДВАЛ: surface, скруглён верх; язык — сегменты (один выбор языка на весь сайт, LANG_JS), «жалобы и предложения», «уголок
-   потребителя», соцсети, документы приложения, юрлицо ── */
-footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--c-surface);color:var(--c-muted)}
+   потребителя», соцсети, документы приложения, юрлицо.
+   owner 17.12: at the very bottom the floating «меню» covered the last line («© 2026 …»). On the owner's iPhone the
+   browser's floating bottom bar covers ~97 px of the page end and does not count it in env(safe-area-inset-bottom)
+   (screenshot 17.12 09.27: the button stood 113 px above the end of the page instead of 16). Room under the last line on
+   phones: 16 (button offset) + 44 (button) + 16 (gap) + 100 (such a bar) = 176 px, plus the safe area that also lifts the
+   button (guard: TestFooterClearsFab) ── */
+footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(176px + env(safe-area-inset-bottom));border-radius:var(--r-lg) var(--r-lg) 0 0;background:var(--c-surface);color:var(--c-muted)}
 .f-in{display:flex;flex-direction:column;gap:var(--s-8)}
 .f-lang{display:flex}
 .f-btns{display:grid;gap:var(--s-8);margin-top:var(--s-8)}
