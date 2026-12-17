@@ -1,0 +1,7 @@
+{
+ "_meta": "Hand pairs site card key → app item (a key of the app list menu-media.json), owner 17.12.2026: the app photos become the site menu photos. Applied on top of the rules of menu/match_app_photos.py; null — no app photo for the key (it keeps its current photo). «Эспрессо / Доппио» takes the «эспрессо двойной» photo: the «эспрессо» one has a stray glass in its top corner.",
+ "Эспрессо / Доппио": "эспрессо двойной",
+ "Бамбл кофе на соке / на фреше": "бамбл кофе",
+ "С солёной карамелью": "раф солёная карамель",
+ "Четыре сезона": "пицца 4 сезона"
+}

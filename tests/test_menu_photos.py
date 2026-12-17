@@ -5,12 +5,19 @@
 «+cr1» последней — фон перекрашен в кремовый как у Kaspi, menu/cream_bg.py, 19.11.2026). Вырезанные без «+cr» — с альфа-каналом
 и прозрачным фоном (углы холста); фолбэк непрозрачен по определению (фон снимка доведён до белого), libwebp сохраняет его
 без альфы; «+cr» — непрозрачные, углы — цвета cream_bg.CREAM.
+Owner 17.12.2026: photos from the app (img/app/, manifest img/app/sources.json, mark «+ap1») are 4:5 (960×1200), not square,
+on the app's own backgrounds (no cream recolouring); the rest of this file is about img/menu/ (tests/test_app_photos.py — the app ones).
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
 import json, os, re, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG = os.path.join(ROOT, 'img', 'menu')
-MARK = re.compile(r'\+(cut|fb|kp|cr)\d+ \[(\d+), (\d+)\]$')
+APP_IMG = os.path.join(ROOT, 'img', 'app')
+MARK = re.compile(r'\+(cut|fb|kp|cr|ap)\d+ \[(\d+), (\d+)\]$')
+
+
+def is_app(card):
+    return card['img'].startswith('img/app/')
 
 try:
     from PIL import Image
@@ -25,11 +32,17 @@ class TestMenuPhotos(unittest.TestCase):
         with open(os.path.join(ROOT, 'menu', 'cards.json'), encoding='utf-8') as f:
             cls.cards = {k: v for k, v in json.load(f).items() if v.get('img')}
         with open(os.path.join(IMG, 'sources.json'), encoding='utf-8') as f:
-            cls.sources = json.load(f)
+            cls.menu_sources = json.load(f)
+        with open(os.path.join(APP_IMG, 'sources.json'), encoding='utf-8') as f:
+            cls.app_sources = json.load(f)
 
     @staticmethod
     def slug(card):
         return os.path.basename(card['img'])[:-5]
+
+    def sig(self, card):
+        """the manifest line of the card photo: img/app/sources.json for app photos, img/menu/sources.json for the rest"""
+        return (self.app_sources if is_app(card) else self.menu_sources).get(self.slug(card), '')
 
     def test_cards_have_photos(self):
         self.assertGreater(len(self.cards), 200)
@@ -37,7 +50,7 @@ class TestMenuPhotos(unittest.TestCase):
     def test_webp_in_limits_cutouts_with_alpha(self):
         bad = []
         for key, c in self.cards.items():
-            sig = self.sources.get(self.slug(c), '')
+            sig = self.sig(c)
             cut = '+cut' in sig and '+cr' not in sig
             for rel, limit in ((c['img'], 250 * 1024), (c['img'][:-5] + '-480.webp', 100 * 1024)):
                 p = os.path.join(ROOT, rel)
@@ -62,8 +75,10 @@ class TestMenuPhotos(unittest.TestCase):
     def test_processing_mark_in_sources(self):
         bad = []
         for key, c in self.cards.items():
-            sig = self.sources.get(self.slug(c), '')
+            sig = self.sig(c)
             m = MARK.search(sig)
+            if m and (m.group(1) == 'ap') != is_app(c):
+                bad.append(f'{key}: mark +{m.group(1)} in the wrong folder ({c["img"]})')
             if not m:
                 bad.append(f'{key}: в sources.json нет отметки +cut/+fb/+kp/+cr: {sig[-40:]!r}')
             elif [int(m.group(2)), int(m.group(3))] != list(c['ar']):
@@ -73,9 +88,12 @@ class TestMenuPhotos(unittest.TestCase):
     def test_cutouts_transparent_square(self):
         bad = []
         for key, c in self.cards.items():
-            sig = self.sources.get(self.slug(c), '')
+            sig = self.sig(c)
             with Image.open(os.path.join(ROOT, c['img'])) as im:
-                if im.width != im.height:
+                if is_app(c):                                    # owner 17.12: the app photos — 4:5, the tile shape
+                    if im.size != (960, 1200):
+                        bad.append(f'{key}: app photo {im.size} ≠ 960×1200')
+                elif im.width != im.height:
                     bad.append(f'{key}: холст не квадратный {im.size}')
                 if '+cut' in sig and '+cr' not in sig and 'A' in im.getbands():   # без альфы — ловит test_webp_in_limits_cutouts_with_alpha
                     a = im.getchannel('A')
@@ -170,7 +188,8 @@ class TestCreamBg(unittest.TestCase):
         import cream_bg
         cls.cb = cream_bg
         with open(os.path.join(ROOT, 'menu', 'cards.json'), encoding='utf-8') as f:
-            cls.cards = {k: v for k, v in json.load(f).items() if v.get('img')}
+            # owner 17.12: app photos (img/app/) keep the app's own backgrounds — cream recolouring is about img/menu/ only
+            cls.cards = {k: v for k, v in json.load(f).items() if v.get('img') and not is_app(v)}
         with open(os.path.join(IMG, 'sources.json'), encoding='utf-8') as f:
             cls.sources = json.load(f)
 

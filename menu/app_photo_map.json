@@ -1,0 +1,722 @@
+{
+ "Каша овсяная с гранолой и персиком": {
+  "app": "каша овсяная с гранолой и персиком",
+  "photo": "v13/kasha-ovsyanaya-s-granoloj-i-persikom-2.jpg",
+  "ai": true
+ },
+ "Каша рисовая с гранолой и бананом": {
+  "app": "каша рисовая с гранолой и бананом",
+  "photo": "v13/kasha-risovaya-s-granoloj-i-bananom-2.jpg",
+  "ai": true
+ },
+ "Датский завтрак": {
+  "app": "датский завтрак",
+  "photo": "v13/datskij-zavtrak.jpg",
+  "ai": true
+ },
+ "Деревенский завтрак": {
+  "app": "деревенский завтрак",
+  "photo": "v13/derevenskij-zavtrak.jpg",
+  "ai": true
+ },
+ "Яичница-глазунья с сосисками и соусом релиш": {
+  "app": "яичница-глазунья с сосисками и соусом релиш",
+  "photo": "v13/yaichnica-glazunya-s-sosiskami-i-sousom-relish.jpg",
+  "ai": true
+ },
+ "Крок Мадам с копчёной индейкой": {
+  "app": "крок мадам с копчёной индейкой",
+  "photo": "v13/krok-madam-s-kopchenoj-indejkoj.jpg",
+  "ai": true
+ },
+ "Алматинский завтрак": {
+  "app": "алматинский завтрак",
+  "photo": "v13/almatinskij-zavtrak.jpg",
+  "ai": true
+ },
+ "Английский завтрак": {
+  "app": "английский завтрак",
+  "photo": "v13/anglijskij-zavtrak.jpg",
+  "ai": true
+ },
+ "Бургер бриошь с куриной котлетой и омлетом": {
+  "app": "бургер бриошь с куриной котлетой и омлетом",
+  "photo": "v13/burger-briosh-s-kurinoj-kotletoj-i-omletom.jpg",
+  "ai": true
+ },
+ "Картофельные драники с лососем и соусом голландез": {
+  "app": "картофельные драники с лососем и соусом голландез",
+  "photo": "v13/kartofelnye-draniki-s-lososem-i-sousom-gollandez.jpg",
+  "ai": true
+ },
+ "Шакшука с тартином": {
+  "app": "шакшука с тартином",
+  "photo": "v13/shakshuka-s-tartinom.jpg",
+  "ai": true
+ },
+ "Вафли из цукини с малосольным лососем": {
+  "app": "вафли из цукини с малосольным лососем",
+  "photo": "v13/vafli-iz-cukini-s-malosolnym-lososem.jpg",
+  "ai": true
+ },
+ "Круассан спайси с креветками и скрэмблом": {
+  "app": "круассан спайси с креветками и скрэмблом",
+  "photo": "v13/kruassan-spajsi-s-krevetkami-i-skremblom.jpg",
+  "ai": true
+ },
+ "Стейк-омлет": {
+  "app": "стейк-омлет",
+  "photo": "v13/stejk-omlet.jpg",
+  "ai": true
+ },
+ "Завтрак с лососем": {
+  "app": "завтрак с лососем",
+  "photo": "v13/zavtrak-s-lososem.jpg",
+  "ai": true
+ },
+ "Блины со сметаной и мёдом": {
+  "app": "блины со сметаной и мёдом",
+  "photo": "v13/bliny-so-smetanoj-i-medom.jpg",
+  "ai": true
+ },
+ "Блины с бананом и с шоколадом": {
+  "app": "блины с бананом и шоколадом",
+  "photo": "v13/bliny-s-bananom-i-s-shokoladom.jpg",
+  "ai": true
+ },
+ "Мини-панкейки": {
+  "app": "мини-панкейки",
+  "photo": "v13/mini-pankejki.jpg",
+  "ai": true
+ },
+ "Бельгийские вафли": {
+  "app": "бельгийские вафли",
+  "photo": "v13/belgijskie-vafli.jpg",
+  "ai": true
+ },
+ "Греческий салат": {
+  "app": "греческий салат",
+  "photo": "v13/grecheskij-salat.jpg",
+  "ai": true
+ },
+ "Салат с цыплёнком гриль": {
+  "app": "салат с цыплёнком гриль",
+  "photo": "v13/salat-s-cyplenkom-gril.jpg",
+  "ai": true
+ },
+ "Тёплый салат из баклажана с соусом Ассай": {
+  "app": "тёплый салат из баклажана с соусом ассай",
+  "photo": "v13/teplyj-salat-iz-baklazhana-s-sousom-assaj.jpg",
+  "ai": true
+ },
+ "Салат с запечённой сёмгой в соусе терияки": {
+  "app": "салат с запечённой сёмгой в соусе терияки",
+  "photo": "v13/salat-s-zapechennoj-semgoj-v-souse-teriyaki.jpg",
+  "ai": true
+ },
+ "Салат со стейком": {
+  "app": "салат со стейком",
+  "photo": "v13/salat-so-stejkom.jpg",
+  "ai": true
+ },
+ "Боул с курицей": {
+  "app": "боул с курицей",
+  "photo": "v13/boul-s-kuricej.jpg",
+  "ai": true
+ },
+ "Боул с креветками": {
+  "app": "боул с креветками",
+  "photo": "v13/boul-s-krevetkami.jpg",
+  "ai": true
+ },
+ "Боул с сёмгой": {
+  "app": "боул с сёмгой",
+  "photo": "v13/boul-s-semgoj.jpg",
+  "ai": true
+ },
+ "Суп лапша куриная": {
+  "app": "суп лапша куриная",
+  "photo": "v13/sup-lapsha-kurinaya.jpg",
+  "ai": true
+ },
+ "Чечевичный крем-суп": {
+  "app": "чечевичный крем-суп",
+  "photo": "v13/chechevichnyj-krem-sup.jpg",
+  "ai": true
+ },
+ "Тыквенный крем-суп": {
+  "app": "тыквенный крем-суп",
+  "photo": "v13/tykvennyj-krem-sup.jpg",
+  "ai": true
+ },
+ "Суп с фрикадельками": {
+  "app": "суп с фрикадельками",
+  "photo": "v13/sup-s-frikadelkami.jpg",
+  "ai": true
+ },
+ "Борщ с говядиной и бородинским хлебом": {
+  "app": "борщ с говядиной и бородинским хлебом",
+  "photo": "v13/borsch-s-govyadinoj-i-borodinskim-hlebom.jpg",
+  "ai": true
+ },
+ "Чучвара (пельмени с говядиной)": {
+  "app": "чучвара (пельмени с говядиной)",
+  "photo": "v13/chuchvara-pelmeni-s-govyadinoj.jpg",
+  "ai": true
+ },
+ "Лепёшка с пюре и сыром": {
+  "app": "лепёшка с пюре и сыром",
+  "photo": "v13/lepeshka-s-pyure-i-syrom.jpg",
+  "ai": true
+ },
+ "Наггетсы": {
+  "app": "наггетсы",
+  "photo": "v13/naggetsy.jpg",
+  "ai": true
+ },
+ "Чебуреки с фаршем": {
+  "app": "чебуреки с фаршем",
+  "photo": "v13/chebureki-s-farshem.jpg",
+  "ai": true
+ },
+ "Сэндвич с куриным шницелем": {
+  "app": "сэндвич с куриным шницелем",
+  "photo": "v13/sendvich-s-kurinym-shnicelem.jpg",
+  "ai": true
+ },
+ "Кесадилья с курицей": {
+  "app": "кесадилья с курицей",
+  "photo": "v13/kesadilya-s-kuricej.jpg",
+  "ai": true
+ },
+ "Бургер с томлёной говядиной": {
+  "app": "бургер с томлёной говядиной",
+  "photo": "v13/burger-s-tomlenoj-govyadinoj.jpg",
+  "ai": true
+ },
+ "Клаб сэндвич с курицей и картофелем фри": {
+  "app": "клаб сэндвич с курицей и картофелем фри",
+  "photo": "v13/klab-sendvich-s-kuricej-i-kartofelem-fri.jpg",
+  "ai": true
+ },
+ "Бургер классический с картофелем фри": {
+  "app": "бургер классический с картофелем фри",
+  "photo": "v13/burger-klassicheskij-s-kartofelem-fri.jpg",
+  "ai": true
+ },
+ "Маргарита": {
+  "app": "пицца маргарита",
+  "photo": "v13/margarita.jpg",
+  "ai": true
+ },
+ "Пепперони": {
+  "app": "пицца пепперони",
+  "photo": "v13/pepperoni.jpg",
+  "ai": true
+ },
+ "С курицей и грибами": {
+  "app": "пицца с курицей и грибами",
+  "photo": "v13/s-kuricej-i-gribami.jpg",
+  "ai": true
+ },
+ "Болоньезе": {
+  "app": "пицца болоньезе",
+  "photo": "v13/boloneze.jpg",
+  "ai": true
+ },
+ "Четыре сезона": {
+  "app": "пицца 4 сезона",
+  "photo": "v13/chetyre-sezona.jpg",
+  "ai": true
+ },
+ "Курица по-тайски с рисом": {
+  "app": "курица по-тайски с рисом",
+  "photo": "v13/kurica-po-tajski-s-risom.jpg",
+  "ai": true
+ },
+ "Жареный рис с хрустящей курочкой": {
+  "app": "жареный рис с хрустящей курочкой",
+  "photo": "v13/zharenyj-ris-s-hrustyaschej-kurochkoj.jpg",
+  "ai": true
+ },
+ "Курица терияки с рисом": {
+  "app": "курица терияки с рисом",
+  "photo": "v13/kurica-teriyaki-s-risom.jpg",
+  "ai": true
+ },
+ "Рамен сливочный": {
+  "app": "рамен сливочный",
+  "photo": "v13/ramen-slivochnyj.jpg",
+  "ai": true
+ },
+ "Говядина с овощами": {
+  "app": "говядина с овощами",
+  "photo": "v13/govyadina-s-ovoschami.jpg",
+  "ai": true
+ },
+ "Том Ям с курицей": {
+  "app": "том ям с курицей",
+  "photo": "v13/tom-yam-s-kuricej.jpg",
+  "ai": true
+ },
+ "Том Ям с креветками": {
+  "app": "том ям с креветками",
+  "photo": "v13/tom-yam-s-krevetkami.jpg",
+  "ai": true
+ },
+ "Альфредо с курицей и грибами": {
+  "app": "альфредо с курицей и грибами",
+  "photo": "v13/alfredo-s-kuricej-i-gribami.jpg",
+  "ai": true
+ },
+ "Спагетти болоньезе": {
+  "app": "спагетти болоньезе",
+  "photo": "v13/spagetti-boloneze.jpg",
+  "ai": true
+ },
+ "Паста с креветками": {
+  "app": "паста с креветками",
+  "photo": "v13/pasta-s-krevetkami.jpg",
+  "ai": true
+ },
+ "Фарфалле с томлёной говядиной": {
+  "app": "фарфалле с томлёной говядиной",
+  "photo": "v13/farfalle-s-tomlenoj-govyadinoj.jpg",
+  "ai": true
+ },
+ "Фарфалле с лососем": {
+  "app": "фарфалле с лососем",
+  "photo": "v13/farfalle-s-lososem.jpg",
+  "ai": true
+ },
+ "Курочка в сливочном соусе с грибами и рисом": {
+  "app": "курочка в сливочном соусе с грибами и рисом",
+  "photo": "v13/kurochka-v-slivochnom-souse-s-gribami-i-risom.jpg",
+  "ai": true
+ },
+ "Цезарь с куриным шницелем": {
+  "app": "цезарь с куриным шницелем",
+  "photo": "v13/cezar-s-kurinym-shnicelem.jpg",
+  "ai": true
+ },
+ "Курица карри с рисом и лепёшкой": {
+  "app": "курица карри с рисом и лепёшкой",
+  "photo": "v13/kurica-karri-s-risom-i-lepeshkoj.jpg",
+  "ai": true
+ },
+ "Котлеты пожарские": {
+  "app": "котлеты пожарские",
+  "photo": "v13/kotlety-pozharskie.jpg",
+  "ai": true
+ },
+ "Котлеты говяжьи по-домашнему с пюре": {
+  "app": "котлеты говяжьи по-домашнему с пюре",
+  "photo": "v13/kotlety-govyazhi-po-domashnemu-s-pyure.jpg",
+  "ai": true
+ },
+ "Куриный рулет с моцареллой и рисом в соусе терияки": {
+  "app": "куриный рулет с моцареллой и рисом в соусе терияки",
+  "photo": "v13/kurinyj-rulet-s-mocarelloj-i-risom-v-souse-teriyaki.jpg",
+  "ai": true
+ },
+ "Куриное филе со шпинатом в сливочном соусе": {
+  "app": "куриное филе со шпинатом в сливочном соусе",
+  "photo": "v13/kurinoe-file-so-shpinatom-v-slivochnom-souse.jpg",
+  "ai": true
+ },
+ "Томлёная говядина с картофельным пюре": {
+  "app": "томлёная говядина с картофельным пюре",
+  "photo": "v13/tomlenaya-govyadina-s-kartofelnym-pyure.jpg",
+  "ai": true
+ },
+ "Говяжий шницель": {
+  "app": "говяжий шницель",
+  "photo": "v13/govyazhij-shnicel.jpg",
+  "ai": true
+ },
+ "Томлёные рёбра": {
+  "app": "томлёные рёбра",
+  "photo": "v13/tomlenye-rebra.jpg",
+  "ai": true
+ },
+ "Манты с рубленой говядиной и тыквой": {
+  "app": "манты с рубленой говядиной и тыквой",
+  "photo": "v13/manty-s-rublenoj-govyadinoj-i-tykvoj.jpg",
+  "ai": true
+ },
+ "Мясной сет": {
+  "app": "мясной сет",
+  "photo": "v13/myasnoj-set.jpg",
+  "ai": true
+ },
+ "Люля из говядины с салатом и питой": {
+  "app": "люля из говядины с салатом и питой",
+  "photo": "v13/lyulya-iz-govyadiny-s-salatom-i-pitoj.jpg",
+  "ai": true
+ },
+ "Шашлычки из говядины с питой": {
+  "app": "шашлычки из говядины с питой",
+  "photo": "v13/shashlychki-iz-govyadiny-s-pitoj.jpg",
+  "ai": true
+ },
+ "Рибай на кости": {
+  "app": "рибай на кости",
+  "photo": "v13/ribaj-na-kosti.jpg",
+  "ai": true
+ },
+ "Ти-бон стейк с молодым картофелем": {
+  "app": "ти-бон стейк с молодым картофелем",
+  "photo": "v13/ti-bon-stejk-s-molodym-kartofelem.jpg",
+  "ai": true
+ },
+ "Стейк лосося с молодым картофелем": {
+  "app": "стейк лосося с молодым картофелем",
+  "photo": "v13/stejk-lososya-s-molodym-kartofelem.jpg",
+  "ai": true
+ },
+ "Багет": {
+  "app": "багет",
+  "photo": "v13/baget.jpg",
+  "ai": true
+ },
+ "Чесночный хлеб": {
+  "app": "чесночный хлеб",
+  "photo": "v13/chesnochnyj-hleb.jpg",
+  "ai": true
+ },
+ "Хлебная корзина": {
+  "app": "хлебная корзина",
+  "photo": "v13/hlebnaya-korzina.jpg",
+  "ai": true
+ },
+ "Рис": {
+  "app": "рис",
+  "photo": "v13/ris.jpg",
+  "ai": true
+ },
+ "Картофельное пюре": {
+  "app": "картофельное пюре",
+  "photo": "v13/kartofelnoe-pyure.jpg",
+  "ai": true
+ },
+ "Картофель фри": {
+  "app": "картофель фри",
+  "photo": "v13/kartofel-fri.jpg",
+  "ai": true
+ },
+ "Картофельные дольки": {
+  "app": "картофельные дольки",
+  "photo": "v13/kartofelnye-dolki.jpg",
+  "ai": true
+ },
+ "Хашбраун со сметаной": {
+  "app": "хашбраун со сметаной",
+  "photo": "v13/hashbraun-so-smetanoj.jpg",
+  "ai": true
+ },
+ "Овощи на гриле": {
+  "app": "овощи на гриле",
+  "photo": "v13/ovoschi-na-grile.jpg",
+  "ai": true
+ },
+ "Кетчуп": {
+  "app": "кетчуп",
+  "photo": "v13/ketchup.jpg",
+  "ai": true
+ },
+ "Дзадзики": {
+  "app": "соус дзадзики",
+  "photo": "v13/dzadziki.jpg",
+  "ai": true
+ },
+ "Цезарь": {
+  "app": "соус цезарь",
+  "photo": "v13/cezar.jpg",
+  "ai": true
+ },
+ "Сырный": {
+  "app": "сырный соус",
+  "photo": "v13/syrnyj.jpg",
+  "ai": true
+ },
+ "Горчичный": {
+  "app": "горчичный соус",
+  "photo": "v13/gorchichnyj.jpg",
+  "ai": true
+ },
+ "Шрирача": {
+  "app": "соус шрирача",
+  "photo": "v13/shriracha.jpg",
+  "ai": true
+ },
+ "Sweet chili": {
+  "app": "sweet chili",
+  "photo": "v13/sweet-chili.jpg",
+  "ai": true
+ },
+ "Микс гриль на 5–6 персон": {
+  "app": "микс гриль на 5–6 персон",
+  "photo": "v13/miks-gril-na-5-6-person.jpg",
+  "ai": true
+ },
+ "Эспрессо / Доппио": {
+  "app": "эспрессо двойной",
+  "photo": "v11/doppio-poster.jpg",
+  "ai": true
+ },
+ "Капучино": {
+  "app": "капучино",
+  "photo": "v12/kapuchino-c-poster.jpg",
+  "ai": true
+ },
+ "Американо": {
+  "app": "американо",
+  "photo": "v11/amerikano-poster.jpg",
+  "ai": true
+ },
+ "Латте": {
+  "app": "латте",
+  "photo": "v11/latte-steklo-poster.jpg",
+  "ai": true
+ },
+ "Флэт уайт": {
+  "app": "флэт уайт",
+  "photo": "v11/flat-uayt-poster.jpg",
+  "ai": true
+ },
+ "Пуровер V60": {
+  "app": "пуровер v60",
+  "photo": "v11/purover-v60-poster.jpg",
+  "ai": true
+ },
+ "Батч Брю": {
+  "app": "батч брю",
+  "photo": "v11/batch-bryu-poster.jpg",
+  "ai": true
+ },
+ "Ice Американо": {
+  "app": "айс американо",
+  "photo": "v11/ays-amerikano-poster.jpg",
+  "ai": true
+ },
+ "Ice Латте": {
+  "app": "айс латте",
+  "photo": "v11/ays-latte-poster.jpg",
+  "ai": true
+ },
+ "Ice Капучино": {
+  "app": "айс капучино",
+  "photo": "v11/ays-kapuchino-v2-poster.jpg",
+  "ai": true
+ },
+ "Колд-брю: цитрус, вишня-лайм": {
+  "app": "колд-брю",
+  "photo": "v11/kold-bryu-poster.jpg",
+  "ai": true
+ },
+ "Эспрессо-тоник": {
+  "app": "эспрессо-тоник",
+  "photo": "v11/espresso-tonik-poster.jpg",
+  "ai": true
+ },
+ "Бамбл кофе на соке / на фреше": {
+  "app": "бамбл кофе",
+  "photo": "v11/bambl-kofe-poster.jpg",
+  "ai": true
+ },
+ "Фраппучино: карамель, шоколад": {
+  "app": "фраппучино",
+  "photo": "v11/frappuchino-poster.jpg",
+  "ai": true
+ },
+ "Ассам": {
+  "app": "чай ассам",
+  "photo": "v12/chai-assam-poster.jpg",
+  "ai": true
+ },
+ "Жасмин": {
+  "app": "чай жасмин",
+  "photo": "v12/chai-zhasmin-poster.jpg",
+  "ai": true
+ },
+ "Молочный улун": {
+  "app": "чай молочный улун",
+  "photo": "v12/chai-molochnyi-ulun-poster.jpg",
+  "ai": true
+ },
+ "Чай по-казахски (нават, иримшик)": {
+  "app": "чай по-казахски",
+  "photo": "v12/chai-po-kazakhski-poster.jpg",
+  "ai": true
+ },
+ "Ташкентский": {
+  "app": "чай ташкентский",
+  "photo": "v12/chai-tashkentskii-poster.jpg",
+  "ai": true
+ },
+ "Марокканский": {
+  "app": "чай марокканский",
+  "photo": "v12/chai-marokkanskii-poster.jpg",
+  "ai": true
+ },
+ "Груша-мята": {
+  "app": "чай груша-мята",
+  "photo": "v12/chai-grusha-myata-poster.jpg",
+  "ai": true
+ },
+ "Имбирь-цитрус-мёд": {
+  "app": "чай имбирь-цитрус-мёд",
+  "photo": "v12/chai-imbir-citrus-med-poster.jpg",
+  "ai": true
+ },
+ "Облепиха-мёд-апельсин": {
+  "app": "чай облепиха-мёд-апельсин",
+  "photo": "v12/chai-oblepikha-med-apelsin-poster.jpg",
+  "ai": true
+ },
+ "Малина-розмарин-лимон": {
+  "app": "чай малина-розмарин-лимон",
+  "photo": "v12/chai-malina-rozmarin-limon-poster.jpg",
+  "ai": true
+ },
+ "Маракуйя-ананас-апельсин": {
+  "app": "чай ананас-маракуйя-апельсин",
+  "photo": "v12/chai-ananas-marakuiya-apelsin-poster.jpg",
+  "ai": true
+ },
+ "Классический @ Раф": {
+  "app": "раф классический",
+  "photo": "v11/raf-klassicheskii-poster.jpg",
+  "ai": true
+ },
+ "Медовый": {
+  "app": "раф медовый",
+  "photo": "v11/raf-medovyi-poster.jpg",
+  "ai": true
+ },
+ "С солёной карамелью": {
+  "app": "раф солёная карамель",
+  "photo": "v11/raf-solenaya-karamel-poster.jpg",
+  "ai": true
+ },
+ "Латте печенье": {
+  "app": "латте печенье",
+  "photo": "v11/latte-pechenye-poster.jpg",
+  "ai": true
+ },
+ "Матча-пломбир": {
+  "app": "матча пломбир",
+  "photo": "v11/matcha-plombir-poster.jpg",
+  "ai": true
+ },
+ "Матча-латте": {
+  "app": "матча латте",
+  "photo": "v11/matcha-latte-400-poster.jpg",
+  "ai": true
+ },
+ "Моккачино": {
+  "app": "моккачино",
+  "photo": "v11/mokkachino-poster.jpg",
+  "ai": true
+ },
+ "Киви-тоник": {
+  "app": "киви тоник",
+  "photo": "v11/kiwi-tonik-poster.jpg",
+  "ai": true
+ },
+ "Ginger-тоник": {
+  "app": "ginger тоник",
+  "photo": "v11/ginger-tonik-poster.jpg",
+  "ai": true
+ },
+ "Ice матча малина тоник": {
+  "app": "айс матча малина тоник",
+  "photo": "v11/ays-matcha-malina-tonik-poster.jpg",
+  "ai": true
+ },
+ "Ice клубничный капучино": {
+  "app": "айс клубничный капучино",
+  "photo": "v11/ays-klubnichnyi-kapuchino-v2-sifon-poster.jpg",
+  "ai": true
+ },
+ "Ice cream-Cola": {
+  "app": "ice cream cola",
+  "photo": "v11/ice-cream-cola-poster.jpg",
+  "ai": true
+ },
+ "Горячий шоколад": {
+  "app": "горячий шоколад",
+  "photo": "v12/goryachii-shokolad-poster.jpg",
+  "ai": true
+ },
+ "Яблочный @ Глинтвейн б/а": {
+  "app": "глинтвейн яблочный",
+  "photo": "v12/glintvein-yablochnyi-poster.jpg",
+  "ai": true
+ },
+ "Вишнёвый": {
+  "app": "глинтвейн вишнёвый",
+  "photo": "v12/glintvein-vishnevyi-poster.jpg",
+  "ai": true
+ },
+ "Апельсин-облепиха": {
+  "app": "глинтвейн апельсин-облепиха",
+  "photo": "v12/glintvein-apelsin-oblepikha-poster.jpg",
+  "ai": true
+ },
+ "Картошка": {
+  "app": "картошка",
+  "photo": "v12/kartoshka-poster.jpg",
+  "ai": true
+ },
+ "Маффин": {
+  "app": "маффин",
+  "photo": "v12/maffin-poster.jpg",
+  "ai": true
+ },
+ "Медовик @ Десерты": {
+  "app": "медовик",
+  "photo": "v12/medovik-poster.jpg",
+  "ai": true
+ },
+ "Молочная девочка @ Десерты": {
+  "app": "молочная девочка",
+  "photo": "v12/molochnaya-devochka-poster.jpg",
+  "ai": true
+ },
+ "Синнабон классический": {
+  "app": "синнабон классический",
+  "photo": "v12/sinnabon-klassicheskii-poster.jpg",
+  "ai": true
+ },
+ "Испанский чизкейк": {
+  "app": "испанский чизкейк",
+  "photo": "v12/ispanskii-chizkeik-poster.jpg",
+  "ai": true
+ },
+ "Чизкейк по-казахски @ Десерты": {
+  "app": "чизкейк по-казахски",
+  "photo": "v12/chizkeik-po-kazakhski-poster.jpg",
+  "ai": true
+ },
+ "Сникерс @ Десерты": {
+  "app": "сникерс",
+  "photo": "v12/snikers-poster.jpg",
+  "ai": true
+ },
+ "Наполеон @ Десерты": {
+  "app": "наполеон",
+  "photo": "v12/napoleon-poster.jpg",
+  "ai": true
+ },
+ "Меренговый рулет @ Десерты": {
+  "app": "меренговый рулет",
+  "photo": "v12/merengovyi-rulet-poster.jpg",
+  "ai": true
+ },
+ "Фисташка-малина @ Десерты": {
+  "app": "фисташка-малина",
+  "photo": "v12/fistashka-malina-poster.jpg",
+  "ai": true
+ }
+}

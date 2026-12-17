@@ -219,5 +219,92 @@ class TestMenuStatic(unittest.TestCase):
             self.assertIn('.btn:disabled{%s}' % main_disabled, style(page), '%s: the rule of the main page as is' % p)
 
 
+class TestCardFixes1712(unittest.TestCase):
+    """owner 17.12 on a phone screenshot of the dish card: (A) the photo did not fill the width — the × stood in its own column
+    with an empty strip under it; «пусть лучше крестик будет на фото маленький аккуратный»; (B) the inactive «заказать в
+    приложении · скоро» wrapped into two lines with «скоро» floating to the right"""
+    # advance widths of the labels in Onest 500, in em (measured from assets/fonts/onest-300-600-*.woff2 at wght 500, 17.12),
+    # and the widest price in the bar: «<s>7 200</s> 3 990 ₸» (15 px 400 + 20 px 600 tabular) — Рибай / Ти-бон, px
+    LABEL_EM = {'ru': ('Заказать в приложении', 11.432), 'kk': ('Қосымшада тапсырыс беру', 13.245), 'en': ('Order in the app', 7.509)}
+    WIDEST_PRICE = 121
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = read('index.html')
+        cls.css = re.sub(r'/\*.*?\*/', '', style(cls.html), flags=re.S)
+        cls.wide = re.search(r'@media\(min-width:681px\)\{(.*?)\}@media', cls.css).group(1)
+
+    def rules(self, sel, css=None):
+        """bodies of every top-level rule with exactly this selector, joined (a selector may have several rules)"""
+        return ';'.join(re.findall(r'(?:^|\})' + re.escape(sel) + r'\{([^}]*)\}', css or self.css))
+
+    def px(self, body, prop):
+        vals = re.findall(r'(?:^|;)' + re.escape(prop) + r':(-?[\d.]+)px', body)
+        self.assertTrue(vals, '%s: no %s' % (body, prop))
+        return float(vals[-1])
+
+    def test_photo_full_width(self):
+        pic = self.rules('.mm-card-pic')
+        self.assertNotIn('aspect-ratio', pic, 'aspect-ratio + max-height narrowed the photo and left an empty strip')
+        self.assertNotIn('max-height', pic)
+        self.assertIn('margin:10px var(--s-16) 0', pic, 'the sheet width minus 16 px on each side')
+        self.assertIn('height:min(calc(100vw - 32px),528px,48vh);height:min(calc(100vw - 32px),528px,48dvh)', pic,
+                      'at most a square of the full width (the sheet is up to 560 px), at most 48 % of the screen')
+        self.assertIn('border-radius:var(--r-lg)', pic)
+        self.assertIn('--r-lg:28px', self.css, 'radius 28 as in the draft')
+        self.assertIn('.mm-card-box.pic .mm-card-pic{grid-row:1/3;height:auto;margin:var(--s-16)}', self.wide,
+                      'desktop: the photo column on the left, full height')
+
+    def test_close_small_on_photo(self):
+        x = self.rules('.mm-card-x')
+        top, right, pad = self.px(x, 'top'), self.px(x, 'right'), self.px(x, 'padding')
+        shared = self.rules('.sheet .x,.mm-x,.mm-card-x')
+        self.assertIn('width:44px;height:44px', shared, 'touch area 44 px')
+        self.assertIn('background-clip:content-box', x, 'the fill only inside the padding — a smaller circle')
+        self.assertIn('border-radius:50%', x)
+        self.assertEqual(44 - 2 * pad, 36, 'the visible circle is 36 px')
+        handle = re.search(r'margin:var\(--s-8\) auto 0', self.rules('.mm-card-box::before'))
+        self.assertTrue(handle and 'height:5px' in self.rules('.mm-card-box::before'))
+        photo_top = 8 + 5 + 10                                     # handle margin + handle + photo margin
+        self.assertEqual(top + pad - photo_top, 16, 'on the photo, 16 px below its top edge (as the «хит» sticker)')
+        self.assertEqual(right + pad - 16, 16, 'on the photo, 16 px from its right edge')
+        self.assertIn('.mm-card-x,.mm-card-box:not(.pic) .mm-card-x{top:var(--s-16);right:var(--s-16)}', self.wide)
+        self.assertIn('.mm-card-box.pic .mm-card-x{--tone-bg:var(--btn-light);--tone-p:var(--btn-light-p)}', self.wide,
+                      'desktop: the × is over the white text column — the light tone, not glass that is invisible on white')
+        js = read('tools/home.js')
+        self.assertIn("`<button type=\"button\" class=\"mm-card-x${c.img?' glass':''}\" aria-label=\"${ui.close}\">×</button>", js,
+                      'the same button: glass over the photo, aria-label')
+        self.assertIn("if(cardOpener && cardOpener.focus) cardOpener.focus();", js, 'focus returns to the dish that opened the card')
+        self.assertIn("if(e.key==='Escape')", js)
+
+    def test_order_label_one_line_soon_under(self):
+        b = self.rules('.mm-buy:disabled')
+        for need in ('flex-direction:column', 'gap:0', 'white-space:nowrap', 'overflow:hidden'):
+            self.assertIn(need, b)
+        small = self.rules('.mm-buy small')
+        self.assertIn('font-size:12px', small, '«скоро» — a small second line')
+        self.assertIn('.btn{display:inline-flex;align-items:center;justify-content:center;', self.css, 'both lines centred')
+        fs, ls, pad_x = self.px(b, 'font-size'), self.px(b, 'letter-spacing'), float(re.search(r'padding:var\(--s-4\) var\(--s-(\d+)\)', b).group(1))
+        narrow = re.search(r'@media\(max-width:374px\)\{\.mm-buy:disabled\{font-size:(\d+)px\}\}', self.css)
+        self.assertTrue(narrow, 'a step smaller on narrow phones')
+        bar_pad, gap = 16, 16                                      # .mm-card-bar padding 0 16 and gap 16
+        self.assertIn('gap:var(--s-16);padding:var(--s-12) var(--s-16)', self.rules('.mm-card-bar'))
+        ui = re.search(r'const MENU_UI = \{(.*?)\n\};', self.html, re.S).group(1)
+        for lang, (label, em) in self.LABEL_EM.items():
+            self.assertIn("order:'%s'" % label, ui, 'the measured label is the one on the page (%s)' % lang)
+            for vw, size in ((360, float(narrow.group(1))), (375, fs), (393, fs)):
+                label_px = em * size + ls * len(label)
+                button = vw - 2 * bar_pad - gap - self.WIDEST_PRICE
+                self.assertLessEqual(label_px, button - 8, '%s at %d px: %.0f px label in a %.0f px button' % (lang, vw, label_px, button))
+                if vw >= 375:
+                    self.assertLessEqual(label_px, button - 2 * pad_x, '%s at %d px: inside the padding' % (lang, vw))
+
+    def test_other_order_buttons_untouched(self):
+        """the home page and the text menus keep the one-line form (they have room); /kk/ gets no new CSS (raw budget)"""
+        self.assertNotIn('flex-direction:column', self.rules('.btn:disabled'))
+        for p in ('kk/index.html', 'en/index.html') + TEXT_MENUS:
+            self.assertNotIn('mm-buy', read(p), p)
+
+
 if __name__ == '__main__':
     unittest.main()
