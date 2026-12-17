@@ -91,8 +91,6 @@ header :is(a,button,details,.top-nav){pointer-events:auto}
 .top-nav{position:absolute;left:0;right:0;top:calc(var(--hero-h) - 56px);display:flex;gap:var(--s-8);padding:0 var(--s-16);overflow-x:auto}
 .top-nav a{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 var(--s-16);border:1px solid var(--c-glass-dark-line);border-radius:var(--r-pill);background:var(--c-glass-dark);color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;text-transform:lowercase;transition:background-color .15s}
 .top-nav a:hover,.top-nav a:active{background:var(--c-glass-dark-p)}
-.tn,.mq .tn>span{flex:none;display:flex;gap:var(--s-8)}
-.tn>span{display:none}
 .lang-sw{position:relative;flex:none;margin-left:auto}
 .lang-dd summary{list-style:none;display:flex;align-items:center;justify-content:center;min-width:var(--h-btn-sm);height:var(--h-btn-sm);padding:0 var(--s-16);border-radius:var(--r-pill);color:var(--c-text);font-size:var(--fs-small);font-weight:600;text-transform:lowercase;cursor:pointer;user-select:none}
 .lang-dd summary::-webkit-details-marker{display:none}
@@ -142,6 +140,10 @@ header :is(a,button,details,.top-nav){pointer-events:auto}
 .hero-zone::before{top:0;height:160px;background:var(--shade-top)}
 .hero-zone::after{bottom:0;height:200px;background:var(--shade-hero);display:none}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 50%;display:block}
+.hero-media{position:absolute;inset:0}
+.hero-bars{position:absolute;z-index:3;left:var(--s-16);right:var(--s-16);bottom:64px;display:flex;gap:var(--s-4);pointer-events:none}
+.hero-bars i{flex:1;height:3px;border-radius:2px;background:var(--c-glass-dark-line);overflow:hidden}
+.hero-bars b{display:block;height:100%;background:#FFFFFF;transform:scaleX(0);transform-origin:0 0}
 .hero-nav{display:none}
 .hero-cap{grid-area:m;align-self:end;z-index:2;position:relative;padding:0 var(--s-16) 76px;color:#FFFFFF;text-shadow:var(--shadow-text)}
 .hero-cap::before{content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none}
@@ -248,7 +250,6 @@ header{position:static;height:auto;pointer-events:auto;background:var(--c-bg)}
 .lang-sw{margin-left:0}
 .lang-sw .seg-btn{padding:0 14px;font-size:var(--fs-small)}
 .top-nav{position:static;flex:1;justify-content:center;flex-wrap:wrap;padding:0;overflow:visible}
-.tn{display:contents}
 .top-nav a{border:0;background:var(--c-surface);color:var(--c-text)}
 .top-nav a:hover,.top-nav a:active{background:var(--c-raised)}
 .hero{max-width:1160px;margin:var(--s-8) auto 0;padding:0 var(--s-24);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"c m" "t m";column-gap:40px}
@@ -256,6 +257,7 @@ header{position:static;height:auto;pointer-events:auto;background:var(--c-bg)}
 .hero-zone::before{display:none}
 .hero-zone::after{display:block}
 .hero-nav{position:absolute;left:20px;right:20px;bottom:20px;z-index:2;display:flex;flex-wrap:wrap;gap:var(--s-8)}
+.hero-bars{left:20px;right:20px;bottom:76px}
 .hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}
 .hero-cap::before{display:none}
 h1{font-size:60px;line-height:64px;letter-spacing:-1.2px}
@@ -296,13 +298,13 @@ footer{padding:40px 0}
 .rv.rv-in{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms),transform .6s cubic-bezier(.2,.7,.2,1) var(--rv-d,0ms)}
 .rv-fast{transform:translate3d(0,16px,0)}
 .rv-fast.rv-in{transition-duration:.35s}
-.px-on .hero-video{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
+.px-on .hero-media{transform:translate3d(0,var(--py,0px),0) scale(1.12);will-change:transform}
 @media(hover:hover){
 :where(.btn,.fab-menu,.ib,.pill,.pill-point,.lang-dd summary,.seg-btn):hover{background:var(--tone-p)}
 }
 @media(prefers-reduced-motion:reduce){
 .rv{opacity:1!important;transform:none!important}
-.px-on .hero-video{transform:none!important}
+.px-on .hero-media{transform:none!important}
 html{scroll-behavior:auto}
 .fio .fab-menu{transition:none}
 }
@@ -323,13 +325,13 @@ html{scroll-behavior:auto}
 <img class="logo-d" src="/assets/logo-lockup-256.webp" srcset="/assets/logo-lockup-128.webp 128w, /assets/logo-lockup-256.webp 256w" sizes="81px" width="256" height="127" alt="Del Cappuccino">
 </a>
 <a class="pill-point" href="#locations" onclick="track('cta_route',{src:'pill'})"><span class="pp-pin"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><span class="pp-t"><b>Del Cappuccino</b><small>5 locations · cafés 24/7</small></span><i aria-hidden="true">›</i></a>
-<nav class="top-nav"><span class="tn">
+<nav class="top-nav">
 <a href="/#menu-en" onclick="track('cta_menu',{src:'nav'})">Menu</a>
 <a href="#promo">offers</a>
 <a href="#locations">Locations</a>
 <a href="#about">About</a>
 <a href="#faq">FAQ</a>
-<span aria-hidden="true"><a tabindex="-1" href="/#menu-en" onclick="track('cta_menu',{src:'nav'})">Menu</a><a tabindex="-1" href="#promo">offers</a><a tabindex="-1" href="#locations">Locations</a><a tabindex="-1" href="#about">About</a><a tabindex="-1" href="#faq">FAQ</a></span></span></nav>
+</nav>
 <nav class="lang-sw" aria-label="Site language">
 <details class="lang-dd"><summary aria-label="Site language">ENG</summary><div class="lang-list">
 <a href="/" lang="ru" hreflang="ru" onclick="track('lang_switch',{lang:'ru'})">РУС</a>
@@ -345,10 +347,12 @@ html{scroll-behavior:auto}
 <main id="top">
 <section class="hero">
 <div class="hero-zone">
+<div class="hero-media">
 <video class="hero-video" poster="/assets/latte-hero-poster.e22b083b.webp" width="720" height="1280" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">
 <source src="/assets/latte-hero.4aa21eb1.webm" type="video/webm">
 <source src="/assets/latte-hero.982ece2e.mp4" type="video/mp4">
 </video>
+</div>
 <nav class="hero-nav" aria-label="Menu">
 <a class="pill glass-dark" href="/#menu-en" onclick="track('cta_menu',{src:'hero'})">Menu</a>
 <a class="pill glass-dark" href="/#menu-togo-en" onclick="track('cta_menu',{src:'hero_togo'})">bakery to go</a>
@@ -521,6 +525,7 @@ html{scroll-behavior:auto}
 </div>
 </footer>
 <a class="fab-menu" href="/#menu-en" onclick="track('cta_menu',{src:'hbar_m'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>Menu</a>
-<script src="/assets/site.4fb3ac8c.js" defer></script>
+<script src="/assets/hero.226e3aeb.js" defer></script>
+<script src="/assets/site.bd302326.js" defer></script>
 </body>
 </html>

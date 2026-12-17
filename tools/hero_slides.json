@@ -1,0 +1,52 @@
+{
+  "about": "Hero slideshow of /, /kk/, /en/ (owner 17.12.2026: «надо видео и изображения разные ставить, типа чтобы менялось там регулярно»). The one list of slides, in page order; the owner may change it. Only the owner's own media of the mobile app (made with AI, XMP mark); src — a path in the app media folder (APP in tools/build_hero_video.py). src .mp4 = video slide (plays once, then the next slide), .jpg = photo slide (photo_ms). from/to — seconds of the source clip (optional). Slide 1 stays in the page markup (its poster is the first picture of the page; tools/seo_jsonld.py writes its file names there), slides 2…N go into assets/hero.<hash>.js. Change a slide: edit src (and why), delete its built names (poster, webm, mp4, ms or img), run python3 tools/build_hero_video.py --slides, then python3 tools/seo_jsonld.py and python3 tools/sw_version.py; add the new files to docs/LICENSES-media.md.",
+  "photo_ms": 5000,
+  "slides": [
+    {
+      "id": "latte-pechenye",
+      "src": "v11/latte-pechenye.mp4",
+      "why": "coffee: the hero clip since fixes-1612 (latte with rosetta art, a hand puts two cookies); kept as slide 1",
+      "poster": "assets/latte-hero-poster.e22b083b.webp",
+      "webm": "assets/latte-hero.4aa21eb1.webm",
+      "mp4": "assets/latte-hero.982ece2e.mp4",
+      "ms": 7250
+    },
+    {
+      "id": "almatinskij-zavtrak",
+      "src": "v13/almatinskij-zavtrak.jpg",
+      "why": "breakfast («завтраки весь день»): the local one, bright and full plate — eggs, sausages, salad",
+      "img": "assets/hero-almatinskij-zavtrak.d8c09cc4.webp"
+    },
+    {
+      "id": "matcha-latte",
+      "src": "v11/matcha-latte-400.mp4",
+      "from": 1.0,
+      "why": "matcha and ice: green matcha poured into iced milk on a calm grey-green background; starts at 1 s, when the jug comes in",
+      "poster": "assets/hero-matcha-latte-poster.f251f647.webp",
+      "webm": "assets/hero-matcha-latte.2ac22b17.webm",
+      "mp4": "assets/hero-matcha-latte.d581efcd.mp4",
+      "ms": 7000
+    },
+    {
+      "id": "stejk-lososya",
+      "src": "v13/stejk-lososya-s-molodym-kartofelem.jpg",
+      "why": "a hot dish: grilled salmon steak with young potatoes — calm, light plate",
+      "img": "assets/hero-stejk-lososya.905aa831.webp"
+    },
+    {
+      "id": "kofeinyi-glintvein",
+      "src": "v11/kofeinyi-glintvein.mp4",
+      "why": "seasonal (December): coffee mulled wine, fir branches and baubles; rosemary and an orange slice go in",
+      "poster": "assets/hero-kofeinyi-glintvein-poster.1a7c7842.webp",
+      "webm": "assets/hero-kofeinyi-glintvein.83d71113.webm",
+      "mp4": "assets/hero-kofeinyi-glintvein.95453642.mp4",
+      "ms": 5042
+    },
+    {
+      "id": "medovik",
+      "src": "v12/medovik-poster.jpg",
+      "why": "dessert: a slice of medovik, a classic",
+      "img": "assets/hero-medovik.946d74e8.webp"
+    }
+  ]
+}

@@ -124,9 +124,12 @@ class TestVersions(unittest.TestCase):
             # owner 16.12: app style — подписки нет; один загрузчик видео (seo.VIDEO_JS: hero и акция) — в том же общем файле
             # owner 16.12 (fixes-1612): + seo.FIO_JS in <head> — class fio, «меню» below waits until the hero is gone; without JS
             # the button shows as before (tests/test_redesign_home.py, TestFabAfterHero)
-            self.assertEqual(len(re.findall(r'<script\b', page)), 8, 'аналитика, переход, язык, заставка, fio, JSON-LD, near, общий код')
+            # owner 17.12 (hero-carousel-1712): + the hero slideshow file (<script src=/assets/hero.<хэш>.js defer>, before the
+            # shared code; tests/test_hero_slides.py); without JS slide 1 (its poster) stays, as before
+            self.assertEqual(len(re.findall(r'<script\b', page)), 9, 'аналитика, переход, язык, заставка, fio, JSON-LD, near, слайды, общий код')
             self.assertEqual(re.findall(r'<script\b[^>]*\bsrc=[^>]*>', page),
-                             [t.replace('</script>', '') for t in (seo.near_tag(self.main), seo.site_tag())], 'внешние — near и общий код')
+                             [t.replace('</script>', '') for t in (seo.near_tag(self.main), seo.hero_tag(), seo.site_tag())],
+                             'внешние — near, слайды hero и общий код')
             self.assertTrue(all('gtag' in s or '"@context"' in s or "classList.add('intro-on')" in s or s == seo.VT_JS or s == seo.LANG_JS
                                 or s == seo.script_body(seo.FIO_JS) for s in scripts))
             site = seo.site_js()[1]

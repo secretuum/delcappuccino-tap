@@ -378,120 +378,44 @@ console.log(JSON.stringify(out));
 
 
 
-TN_HARNESS = r"""
-const vm = require('vm'); const js = process.argv[2] ? require('fs').readFileSync(process.argv[2], 'utf8') : '';
-function make(opt) {
-  const log = [], cls = new Set(), hs = {}, timers = []; let tid = 0, anim = null, fontsDone = null;
-  const W = () => opt.set;
-  const tx = () => anim && anim.playing !== undefined ? -37.5 : 0;     // the track may stand anywhere — only the difference counts
-  const c = { getBoundingClientRect: () => ({ left: 16 + W() + tx() }) };
-  const t = { offsetLeft: 16, getBoundingClientRect: () => ({ left: 16 + tx() }), querySelector: s => s === 'span' ? c : null };
-  if (opt.animate !== false) t.animate = (kf, o) => {
-    if (anim) log.push('second');
-    anim = { kf, o, ct: 0, playing: true, cancelled: false,
-             get currentTime() { return this.ct; }, set currentTime(v) { this.ct = v; },
-             play() { this.playing = true; }, pause() { this.playing = false; }, cancel() { this.cancelled = true; this.playing = false; } };
-    log.push(['animate', kf, o]); return anim;
-  };
-  const n = { clientWidth: opt.cw || 390, scrollLeft: 0, querySelector: s => s === '.tn' ? t : null,
-              classList: { add: x => cls.add(x), toggle: (x, on) => on ? cls.add(x) : cls.delete(x) },
-              addEventListener: (e, f, o) => { (hs[e] = hs[e] || []).push({ f, o }); } };
-  const ctx = {
-    document: { querySelector: s => s === '.top-nav' ? n : null,
-                fonts: { ready: { then: f => { fontsDone = f; } } } },
-    matchMedia: q => ({ matches: /reduce/.test(q) && !!opt.reduce }),
-    getComputedStyle: el => ({ overflowX: el === n ? (opt.overflow || 'auto') : 'visible' }),
-    setTimeout: (f, ms) => { timers.push({ id: ++tid, f, ms }); return tid; },
-    clearTimeout: id => { const i = timers.findIndex(x => x.id === id); if (i >= 0) timers.splice(i, 1); },
-    addEventListener: (e, f) => { (hs['win:' + e] = hs['win:' + e] || []).push({ f }); },
-  };
-  ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
-  const fire = (e, ev) => (hs[e] || []).forEach(h => h.f(ev || {}));
-  const flush = () => { const ts = timers.splice(0); ts.forEach(x => x.f()); return ts.map(x => x.ms); };
-  return { ctx, n, t, c, cls, hs, log, timers, fire, flush, get anim() { return anim; }, fonts: () => fontsDone && fontsDone(), opt };
-}
-const out = {};
-let m = make({ set: 438, reduce: true });
-out.reduce = { calls: m.log.length, mq: m.cls.has('mq'), hook: typeof m.ctx.dcTn, listeners: Object.keys(m.hs).length };
-m = make({ set: 438, animate: false });
-out.noWaapi = { mq: m.cls.has('mq'), hook: typeof m.ctx.dcTn };
-m = make({ set: 438, overflow: 'visible' });
-out.desktop = { calls: m.log.length, mq: m.cls.has('mq') };
-m = make({ set: 300 });
-out.fits = { calls: m.log.length, mq: m.cls.has('mq') };
-m = make({ set: 437.6 });
-const a = m.anim;
-out.run = { kf: a.kf, dur: a.o.duration, it: a.o.iterations === Infinity, mq: m.cls.has('mq'), playing: a.playing,
-            passive: m.hs.touchstart[0].o && m.hs.touchstart[0].o.passive === true,
-            scrollPassive: m.hs.scroll[0].o && m.hs.scroll[0].o.passive === true };
-const steps = [];
-const st = () => steps.push([a.playing, m.timers.length]);
-m.fire('touchstart'); st();                         // finger down — stops at once
-a.ct = 1000; m.n.scrollLeft = 100;                  // the finger moved the row by 100 px
-m.fire('touchend'); st();                           // let go — still stopped, resume is waiting
-m.fire('scroll'); st();                             // momentum scroll — the wait starts again (one timer)
-const waits = m.flush(); st();                      // quiet — goes on
-out.touch = { steps: steps.slice(), waits, ct: a.ct, scrollLeft: m.n.scrollLeft };
-steps.length = 0;
-m.fire('pointerenter', { pointerType: 'touch' }); st();
-m.fire('pointerenter', { pointerType: 'mouse' }); st();
-m.fire('pointerleave', { pointerType: 'mouse' }); st(); m.flush(); st();
-out.hover = steps.slice();
-steps.length = 0;
-a.ct = 2000; m.n.scrollLeft = 0;
-m.fire('focusin', { target: { matches: s => false } }); st();
-m.fire('focusin', { target: { matches: s => s === ':focus-visible' } }); st();
-out.focus = { steps: steps.slice(), ct: a.ct, scrollLeft: m.n.scrollLeft };
-m.fire('focusout'); m.n.scrollLeft = 0; m.flush();
-steps.length = 0;
-m.ctx.dcTn(false); st(); m.ctx.dcTn(true); st();
-out.hero = steps.slice();
-a.ct = 0; m.n.scrollLeft = 50; m.fire('scroll');      // a scroll while playing (no resume pending) — folded 0.8 s later
-out.stray = { waiting: m.timers.length, playing: a.playing }; m.flush();
-out.stray.ct = a.ct; out.stray.scrollLeft = m.n.scrollLeft;
-m.fire('scroll'); out.stray.quiet = m.timers.length;       // the scroll event of scrollLeft = 0 — nothing to do
-m.opt.set = 500; m.fonts();
-out.fonts = { cancelled: a.cancelled, kf: m.anim.kf, dur: m.anim.o.duration, second: m.log.includes('second') };
-m.opt.set = 500; (m.hs['win:resize'] || []).forEach(h => h.f());
-out.resizeSame = m.log.filter(x => Array.isArray(x)).length;
-console.log(JSON.stringify(out));
-"""
-
-
 class TestHeroPillsScroll(Base):
     """owner 17.12: hero pills scroll — on a 390 px phone the last section pill at the bottom of the hero (меню · акции ·
     адреса · о нас · вопросы) was cut off and a swipe did not move the row (owner's iPhone screenshot 17.12).
     Why: <header> lies over the photo with pointer-events:none (taps go through to the photo); only its a, button and
     details had pointer-events:auto — the scroller .top-nav did not, and iOS WebKit does not pan a scroller with
-    pointer-events:none even from a child with auto (WebKit bug 183870). Now the scroller takes touches, and the row also
-    scrolls by itself: one Web Animations transform on the track .tn (35 px/s, endless) over the pills and their copy
-    (aria-hidden, links tabindex -1 — screen readers and the keyboard meet each section once). Pause: finger on the row,
-    mouse over it, keyboard focus, hero off screen; resume 0.8 s after the last touch or scroll, from where the finger left
-    it. Reduced motion, no JS, no Web Animations — no copy, no movement: a normal row to swipe. Computer (≥ 1024): chips in
-    the header row as before (.tn{display:contents})."""
+    pointer-events:none even from a child with auto (WebKit bug 183870). The fix stays: the scroller takes touches.
+    owner 17.12: pills do not move by themselves; the hero media do («ты сделал бегущую строку кнопок, а надо видео и
+    изображения разные ставить», hero-carousel-1712) — the auto-scroll of #108 (TN_JS, the track .tn, the aria-hidden copy
+    of the links, class mq) is gone: the row is a normal row to swipe by hand; the slideshow is in tests/test_hero_slides.py.
+    Computer (≥ 1024): chips in the header row as before."""
     DESK = '@media(min-width:1024px)'
 
     def css(self, html):
         return re.sub(r'/\*.*?\*/', '', html[html.index('<style>'):html.index('</style>')], flags=re.S)
 
-    def test_copy_is_hidden_from_screen_readers_and_keyboard(self):
+    def test_no_copy_of_the_pills(self):
         for l, html in self.pages.items():
-            m = re.search(r'<nav class="top-nav"[^>]*><span class="tn">(.*?)<span aria-hidden="true">(.*?)</span></span></nav>', html, re.S)
-            self.assertIsNotNone(m, '%s: track = the links, then the copy as the last child' % l)
-            first = re.findall(r'<a [^>]*>[^<]*</a>', m.group(1))
-            copy = re.findall(r'<a [^>]*>[^<]*</a>', m.group(2))
-            self.assertEqual(len(first), 5, l)
-            self.assertEqual(re.sub(r'<a [^>]*>[^<]*</a>|\s', '', m.group(1)), '', '%s: only links before the copy' % l)
-            self.assertEqual(''.join(copy), m.group(2), '%s: only links in the copy' % l)
-            for a in first:
-                self.assertNotRegex(a, r'tabindex|aria-hidden', '%s: the first set is the real one' % l)
-            self.assertEqual(copy, ['<a tabindex="-1" ' + a[3:] for a in first], '%s: the copy = the same links (href, onclick, text) with tabindex -1' % l)
-            self.assertEqual(seo.with_tn(html), html, '%s: the copy is as the generator builds it' % l)
-            self.assertEqual(html.count('<span class="tn">'), 1, l)
-        # the generator rebuilds the copy from the links in front of it
-        ru = self.pages['ru']
-        changed = seo.with_tn(ru.replace('<a href="#faq">Вопросы</a>\n', '<a href="#faq">Вопросы?</a>\n', 1))
-        self.assertIn('<a tabindex="-1" href="#faq">Вопросы?</a></span></span></nav>', changed)
+            m = re.search(r'<nav class="top-nav"[^>]*>(.*?)</nav>', html, re.S)
+            self.assertIsNotNone(m, l)
+            links = re.findall(r'<a [^>]*>[^<]*</a>', m.group(1))
+            self.assertEqual(len(links), 5, '%s: the five sections, once' % l)
+            self.assertEqual(re.sub(r'<a [^>]*>[^<]*</a>|\s', '', m.group(1)), '', '%s: only the links — no track, no copy' % l)
+            for a in links:
+                self.assertNotRegex(a, r'tabindex|aria-hidden', l)
+            self.assertNotRegex(html, r'class="tn"|aria-hidden="true"><a tabindex="-1"', '%s: no track and no copy' % l)
+        for name in ('TN_JS', 'TN_RE', 'with_tn', 'tn_copy'):
+            self.assertFalse(hasattr(seo, name), 'the generator has no %s any more' % name)
+
+    def test_no_auto_scroll(self):
+        site = seo.site_js()[1]
+        self.assertNotIn('top-nav', site, 'the shared code does not touch the row')
+        self.assertNotIn('dcTn', site)
+        self.assertNotRegex(site, r"\.animate\(", 'nothing in the shared code animates the row')
+        self.assertIn('window.dcHs&&dcHs(v)', seo.script_body(seo.FAB_JS), 'the observer on .hero now tells the hero slideshow')
+        for l, html in self.pages.items():
+            css = self.css(html)
+            self.assertNotRegex(css, r'(?:^|[\s,}])\.(?:tn|mq)\b', '%s: no .tn / .mq rules' % l)
+            self.assertNotRegex(css_rule(html, '.top-nav') or '', r'animation|transition|transform', l)
 
     def test_row_is_swipeable_and_nothing_blocks_touches(self):
         for l, html in self.pages.items():
@@ -504,68 +428,16 @@ class TestHeroPillsScroll(Base):
             self.assertIn('overflow-x:auto', nav, l)
             self.assertNotIn('pointer-events:none', nav, l)
             self.assertNotRegex(css, r'touch-action:\s*(?:none|pan-y|pinch-zoom)', '%s: no touch-action that stops a sideways pan' % l)
-            # layers over the bottom of the hero: the shades take no touches; the header (with the row) is above the caption
+            # layers over the bottom of the hero: the shades and the slide bars take no touches; the header (with the row) is above
             self.assertIn('pointer-events:none', css_rule(html, '.hero-cap::before'), l)
             self.assertIn('pointer-events:none', css_rule(html, '.hero-zone::before,.hero-zone::after'), l)
+            self.assertIn('pointer-events:none', css_rule(html, '.hero-bars'), l)
             z = lambda sel: int(re.search(r'z-index:(-?\d+)', css_rule(html, sel)).group(1))
-            for sel in ('.hero-cap', '.hero-zone::before,.hero-zone::after'):
+            for sel in ('.hero-cap', '.hero-zone::before,.hero-zone::after', '.hero-bars'):
                 self.assertGreater(z('header'), z(sel), '%s: %s is under the header' % (l, sel))
-            self.assertRegex(css, r'\n\.tn,\.mq \.tn>span\{flex:none;display:flex;gap:var\(--s-8\)\}\n\.tn>span\{display:none\}\n',
-                             '%s: the copy shows only with class mq (set by the script)' % l)
-            self.assertNotRegex(css, r'\.tn[^{]*\{[^}]*(?:animation|transition|transform)', '%s: the movement is only in the script' % l)
             desk = css.split(self.DESK + '{', 1)[1]
-            self.assertRegex(desk[:desk.index('\n}\n')], r'\n *\.tn\{display:contents\}\n', '%s: computer — chips as before' % l)
-
-    def test_script_in_shared_code(self):
-        js = seo.script_body(seo.TN_JS)
-        self.assertIn(js, seo.site_js()[1], 'in assets/site.<hash>.js (/, /kk/, /en/)')
-        self.assertIn('window.dcTn&&dcTn(v)', seo.script_body(seo.FAB_JS), 'the observer on .hero also stops the row')
-        self.assertNotIn('IntersectionObserver', js, 'no second observer — the one on .hero is reused')
-        self.assertNotRegex(js, r'requestAnimationFrame|setInterval', 'no per-frame code — the browser moves the row')
-        self.assertLess(js.index('prefers-reduced-motion: reduce'), js.index('.animate('), 'reduced motion is checked first')
-
-    def test_behaviour_in_node(self):
-        node = find_node()
-        if not node:
-            self.skipTest('нет node')
-        with tempfile.TemporaryDirectory() as d:
-            h, f = os.path.join(d, 'tn.js'), os.path.join(d, 'code.js')
-            with open(h, 'w', encoding='utf-8') as fh:
-                fh.write(TN_HARNESS)
-            with open(f, 'w', encoding='utf-8') as fh:
-                fh.write(seo.script_body(seo.TN_JS))
-            r = subprocess.run([node, h, f], capture_output=True, text=True, timeout=60)
-        self.assertEqual(r.returncode, 0, r.stderr[-1500:])
-        got = json.loads(r.stdout.strip().splitlines()[-1])
-        # reduced motion: nothing at all — no copy (no class mq), no animation, no listeners
-        self.assertEqual(got['reduce'], {'calls': 0, 'mq': False, 'hook': 'undefined', 'listeners': 0})
-        self.assertEqual(got['noWaapi'], {'mq': False, 'hook': 'undefined'}, 'no Web Animations — a normal row')
-        self.assertEqual(got['desktop'], {'calls': 0, 'mq': False}, 'computer: the row is not a scroller — nothing moves')
-        self.assertEqual(got['fits'], {'calls': 0, 'mq': False}, 'a set narrower than the row — no loop (it would show a hole)')
-        run = got['run']
-        self.assertEqual(run['kf'], [{'transform': 'none'}, {'transform': 'translateX(-437.6px)'}], 'one set to the left, unrounded: the copy takes its place')
-        speed = 437.6 / (run['dur'] / 1000)
-        self.assertTrue(30 <= speed <= 40, 'about 30–40 px/s: %.1f' % speed)
-        self.assertTrue(run['it'] and run['mq'] and run['playing'] and run['passive'] and run['scrollPassive'], run)
-        # finger: stops at once; after the last touch or scroll — waits 0.8 s, then goes on from where the finger left it
-        d = run['dur']
-        self.assertEqual(got['touch']['steps'], [[False, 0], [False, 1], [False, 1], [True, 0]])
-        self.assertEqual(got['touch']['waits'], [800])
-        self.assertAlmostEqual(got['touch']['ct'], (1000 + 100 / 437.6 * d) % d, places=6)
-        self.assertEqual(got['touch']['scrollLeft'], 0, 'the hand scroll is folded into the animation')
-        # mouse over the row stops it; a touch "pointerenter" does not (iOS taps)
-        self.assertEqual(got['hover'], [[True, 0], [False, 0], [False, 1], [True, 0]])
-        # keyboard focus (focus-visible) stops it and puts the track back to 0, the offset moves into scrollLeft
-        self.assertEqual(got['focus']['steps'], [[True, 0], [False, 0]])
-        self.assertEqual(got['focus']['ct'], 0)
-        self.assertAlmostEqual(got['focus']['scrollLeft'], 2000 / d * 437.6, places=6)
-        self.assertEqual(got['hero'], [[False, 0], [True, 0]], 'hero off screen — stopped; back — goes on')
-        self.assertEqual(got['stray']['waiting'], 1)
-        self.assertAlmostEqual(got['stray']['ct'], 50 / 437.6 * d, places=6)
-        self.assertEqual((got['stray']['scrollLeft'], got['stray']['quiet']), (0, 0))
-        self.assertEqual(got['fonts'], {'cancelled': True, 'kf': [{'transform': 'none'}, {'transform': 'translateX(-500px)'}],
-                                        'dur': 500 / .035, 'second': True}, 'fonts ready — measured again')
-        self.assertEqual(got['resizeSame'], 2, 'resize with the same width — the loop is not restarted')
+            self.assertRegex(desk[:desk.index('\n}\n')], r'\n *\.top-nav\{position:static;flex:1;justify-content:center;flex-wrap:wrap;padding:0;overflow:visible\}\n',
+                             '%s: computer — chips as before' % l)
 
     def test_kk_en_css_only_loses_whitespace(self):
         """/kk/ and /en/ (owner 17.12: hero pills scroll — room under the 80 KB limit): their inline CSS is the home page CSS

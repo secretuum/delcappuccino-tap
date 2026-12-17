@@ -8,7 +8,7 @@ owner 16.12: app style — подписки нет (видео налива ко
 блоков главной — tests/test_redesign_home.py.
 Поведение скриптов (заставка, загрузчик видео, пилюля точки, заметка меню) гоняется в node на заглушке DOM, если node есть.
 Запуск из корня репозитория: python3 -m unittest discover -s tests -v"""
-import glob, gzip, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
+import glob, gzip, html as H, json, os, re, shutil, struct, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -521,6 +521,82 @@ console.log(JSON.stringify({lang: R('menuLang'), open: els['menu-modal'].classLi
                 self.assertGreaterEqual(got['grill'], 0)
                 self.assertEqual(got['cat'], got['grill'], '%s: меню — на «Блюда на гриле»' % hsh)
                 self.assertNotIn('cta_grill', got['events'], '%s: переход по ссылке — не нажатие на плитку' % hsh)
+
+    def test_grill_opens_the_card_in_node(self):
+        """owner 17.12: «нажал на рекламную курицу гриль и попадаю в отдел блюда на гриле, надо чтобы сразу на курицу шло» —
+        the promo tile and the hero pill on / (their own onclick, run as is), /#menu-grill(-kk|-en) from outside and «Курица
+        гриль» pressed while the menu is already open: the card «Курица гриль» (menu/cards.json) opens over the menu at
+        «Блюда на гриле», in the menu language; one menu_open, cta_grill only on a tap; closing the card leaves the grill
+        section; cards.json not loaded — the menu still stays at the grill section. One place: showGrill() in tools/home.js"""
+        node = find_node()
+        if not node:
+            self.skipTest('нет node')
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import test_polish_main as pm
+        harness = pm.FOCUS_HARNESS.split('ctx.window = ctx;')[0]
+        harness = harness.replace('requestAnimationFrame: () => 0', 'requestAnimationFrame: f => (f(), 0)')
+        harness = harness.replace("location: { hash: '', pathname: '/', search: '' }", "location: { hash: process.argv[3], pathname: '/', search: '' }")
+        # cards.json: the file; 'fail' — not loaded; 'late:<file>' — comes only after the tap (release())
+        harness = harness.replace('fetch: () => new Promise(() => {})', "fetch: () => { const a = process.argv[4], ok = { ok: true, json: () => "
+                                  "Promise.resolve(JSON.parse(fs.readFileSync(a.replace(/^late:/, ''), 'utf8'))) }; return a === 'fail' ? "
+                                  "Promise.reject(new Error('offline')) : /^late:/.test(a) ? new Promise(r => { ctx.release = () => r(ok); }) : Promise.resolve(ok); }")
+        harness += r"""ctx.window = ctx; vm.createContext(ctx); scripts.forEach(s => vm.runInContext(s, ctx));
+const R = c => vm.runInContext(c, ctx), tick = () => new Promise(r => setImmediate(r));
+const st = () => ({ lang: R('menuLang'), open: els['menu-modal'].classList.contains('open'), tab: R('menuTab'), cat: R('menuCat'),
+  card: !els['mm-card'].hidden && R('cardName'), box: els['mm-card-box'].innerHTML, active: active && active.id });
+(async () => {
+  await tick(); await tick();
+  const act = process.argv[5];
+  if (act !== '-') R('(function (event) {' + act + '})({ preventDefault() {} })');
+  if (ctx.release) ctx.release();
+  await tick(); await tick();
+  const out = st();
+  out.events = R('dataLayer').map(a => [...a]).filter(a => a[0] === 'event').map(e => [e[1], (e[2] || {}).name || '']);
+  out.grill = R("MENU_KITCHEN.findIndex(s => s.t === 'Блюда на гриле')");
+  R('closeCard()'); out.closed = st();
+  console.log(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+        html = read('index.html')
+        onclick = lambda rx: H.unescape(re.search(rx, html).group(1))
+        tile = onclick(r'<a class="promo-card grill-promo" href="#menu-grill" onclick="([^"]+)"')
+        pill = onclick(r'<a class="pill glass-dark" href="#menu-grill" onclick="([^"]+)">курица гриль</a>')
+        cards = os.path.join(ROOT, 'menu', 'cards.json')
+        with open(cards, encoding='utf-8') as f:
+            desc = json.load(f)['Курица гриль']['d']
+        runs = [('tile', '', tile, cards, 'ru'), ('pill', '', pill, cards, 'ru'), ('#menu-grill', '#menu-grill', '-', cards, 'ru'),
+                ('#menu-grill-kk', '#menu-grill-kk', '-', cards, 'kk'), ('#menu-grill-en', '#menu-grill-en', '-', cards, 'en'),
+                ('menu already open', '#menu', 'openGrill()', cards, 'ru'), ('no cards.json', '#menu-grill-kk', '-', 'fail', 'kk'),
+                ('menu closed before the cards came', '#menu-grill', 'closeMenu()', 'late:' + cards, 'ru')]
+        with tempfile.TemporaryDirectory() as d:
+            h = os.path.join(d, 'g.js')
+            with open(h, 'w', encoding='utf-8') as f:
+                f.write(harness)
+            page = pm.main_file(d)
+            for name, hsh, act, src, lang in runs:
+                r = subprocess.run([node, h, page, hsh, src, act], capture_output=True, text=True, timeout=60)
+                self.assertEqual(r.returncode, 0, '%s: %s' % (name, r.stderr[-1500:]))
+                got = json.loads(r.stdout.strip().splitlines()[-1])
+                if act == 'closeMenu()':
+                    self.assertEqual((got['open'], got['card']), (False, False), '%s: no card over a closed page' % name)
+                    continue
+                self.assertGreaterEqual(got['grill'], 0)
+                self.assertEqual((got['lang'], got['open'], got['tab'], got['cat']), (lang, True, 'kitchen', got['grill']),
+                                 '%s: the menu at «Блюда на гриле»' % name)
+                ev = [e for e, _ in got['events']]
+                self.assertEqual(ev.count('menu_open'), 1, '%s: one menu_open' % name)
+                self.assertEqual(ev.count('cta_grill'), 0 if act == '-' else 1, '%s: cta_grill only on a tap' % name)
+                if src == 'fail':
+                    self.assertFalse(got['card'], '%s: no card data — no card' % name)
+                    self.assertNotIn('menu_card', ev)
+                else:
+                    self.assertEqual(got['card'], 'Курица гриль', '%s: the card «Курица гриль» at once' % name)
+                    self.assertIn(desc[lang], got['box'], '%s: the card in the menu language' % name)
+                    self.assertIn(['menu_card', 'Курица гриль'], got['events'], name)
+                    self.assertEqual(got['active'], 'mm-card-box', '%s: focus in the card' % name)
+                c = got['closed']
+                self.assertEqual((c['open'], c['card'], c['tab'], c['cat']), (True, False, 'kitchen', got['grill']),
+                                 '%s: closing the card leaves the grill section' % name)
 
     def test_no_247_and_numbers_in_cards_and_modal(self):
         """номера точек — только в данных и событиях (владелец 31.10); owner 16.12: app style — часы пилюлей на каждой
@@ -1076,13 +1152,14 @@ function run(opts) {
   const grid = mk('.f-grid', 0, null); grid.matches = s => s === '.f-grid';
   const a = mk('article', 2000, grid), b = mk('article', 2000, grid, a), c = mk('article', 2000, grid, b);
   const seen = mk('.loc-card', 100, grid);             // уже в экране при загрузке
-  const photo = mk('video', 1500, mk('.hero-zone', 1500, null));   // owner 16.12: app style — параллакс у видео hero
+  // owner 16.12: app style — параллакс у видео hero; 17.12 (hero-carousel-1712): у коробки всех слайдов .hero-media
+  const photo = mk('.hero-media', 1500, mk('.hero-zone', 1500, null));
   const menu = mk('#menu-modal', 0, null), feed = mk('.mm-feed', 0, menu);       // меню-оверлей: подложки разделов
   const s1 = mk('.mm-sec', 2000, feed), s2 = mk('.mm-sec', 2000, feed, s1);
   menu.querySelectorAll = s => s === '.mm-sec' ? [s1, s2] : [];
   const timers = [], ios = [], scroll = [], errs = [];
   const tick = () => timers.splice(0).forEach(f => { try { f(); } catch (e) { errs.push(String(e)); } });
-  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s === '.hero-video' ? [photo] : []),
+  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s === '.hero-media' ? [photo] : []),
       getElementById: id => id === 'menu-modal' ? menu : null, documentElement: mk('html', 0, null) },
     innerHeight: 800, matchMedia: q => ({ matches: q.indexOf('reduce') >= 0 ? !!opts.reduce : (q.indexOf('901') >= 0 ? !!opts.desk : false) }),
     setTimeout: f => timers.push(f), requestAnimationFrame: f => f(),
@@ -1370,9 +1447,9 @@ console.log(JSON.stringify(out));
             self.assertIn("'-an'", tool, '%s: без звука' % name)
 
     def test_video_loader_in_node(self):
-        """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — hero и карточка акции): после load каждое видео
-        под своим IntersectionObserver-наблюдением: на экране — play (muted), вне экрана — pause; reduced-motion и без
-        IntersectionObserver — только постер"""
+        """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — карточка акции; the hero video moved to the hero
+        slideshow on 17.12, hero-carousel-1712 — tests/test_hero_slides.py): после load видео под IntersectionObserver-
+        наблюдением: на экране — play (muted), вне экрана — pause; reduced-motion и без IntersectionObserver — только постер"""
         node = find_node()
         if not node:
             self.skipTest('нет node')
@@ -1382,14 +1459,14 @@ const vm = require('vm'); const js = %s; const out = {};
 function run(opts) {
   const log = [], loadL = [];
   const mk = n => ({ n, muted: false, play() { log.push(['play', n, this.muted]); return Promise.resolve(); }, pause() { log.push(['pause', n]); } });
-  const vs = [mk('hero'), mk('grill')];
-  const ctx = { document: { querySelectorAll: s => s === '.hero-video,.grill-video' ? vs : [], readyState: opts.ready || 'complete' },
+  const vs = [mk('grill')];
+  const ctx = { document: { querySelectorAll: s => s === '.grill-video' ? vs : [], readyState: opts.ready || 'complete' },
     matchMedia: () => ({ matches: !!opts.reduce }), addEventListener: (t, f) => loadL.push([t, f]) };
   if (!opts.noIO) ctx.IntersectionObserver = function (cb, o) { this.observe = el => log.push(['observe', el.n, o.threshold]); ctx.__cb = cb; };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
   if (opts.ready === 'loading') { log.push(['before load']); loadL.forEach(([t, f]) => t === 'load' && f()); }
   const fire = (v, on) => ctx.__cb && ctx.__cb([{ isIntersecting: on, target: v }]);
-  fire(vs[0], true); fire(vs[1], true); fire(vs[0], false);
+  fire(vs[0], true); fire(vs[0], false); fire(vs[0], true);
   return log;
 }
 out.normal = run({}); out.before_load = run({ ready: 'loading' }); out.reduce = run({ reduce: true }); out.no_io = run({ noIO: true });
@@ -1402,7 +1479,7 @@ console.log(JSON.stringify(out));
             r = subprocess.run([node, f], capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
         got = json.loads(r.stdout)
-        want = [['observe', 'hero', .25], ['observe', 'grill', .25], ['play', 'hero', True], ['play', 'grill', True], ['pause', 'hero']]
+        want = [['observe', 'grill', .25], ['play', 'grill', True], ['pause', 'grill'], ['play', 'grill', True]]
         self.assertEqual(got['normal'], want, 'на экране — play (muted), вне экрана — pause')
         self.assertEqual(got['before_load'], [['before load']] + want, 'до load ничего не грузим')
         self.assertEqual(got['reduce'], [], 'reduced-motion — только постер')
