@@ -262,8 +262,10 @@ class TestHeroContrast(Base):
     then grows to the bottom of the photo — so it follows the text in every language, width and font size; the photo stays
     clear above it. Measured on the real poster and every video frame (PIL, 320–1280 px, ru/kk/en, with the parallax of
     ≥ 901 px): caption ≥ 4.86:1, h1 ≥ 5.27:1 (before: 1.36 and 1.60 at the worst frame). The bound below needs no photo:
-    white text over a WHITE pixel under the shade at the first line is already ≥ 4.5:1 (caption, small text), so h1
-    (large text, 3:1) is too. On the computer the caption is ink on white; the photo's bottom shade (::after, same token) is under the menu chips"""
+    white text over a WHITE pixel under the shade at the first line is already ≥ 4.5:1 (small-text level), so h1
+    (large text, 3:1) is too. On the computer the caption is ink on white; the photo's bottom shade (::after, same token) is under the menu chips.
+    owner 17.12: hero caption removed — the small line above the h1 is gone; the h1 is now the first line, the shade (anchored
+    to the caption block, 96 px above its first line) moves with it and the bound below still holds for the h1"""
     SHADE = 'linear-gradient(180deg,rgba(10,12,10,0),rgba(10,12,10,.58) 96px,rgba(10,12,10,.72))'
     TEXT = '0 1px 10px rgba(0,0,0,.4)'
     DESK = '@media(min-width:1024px)'
@@ -279,7 +281,12 @@ class TestHeroContrast(Base):
             self.assertEqual(css_rule(html, '.hero-cap::before'), "content:'';position:absolute;z-index:-1;left:0;right:0;top:-96px;"
                              "bottom:0;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--shade-hero);pointer-events:none", l)
             self.assertIn('border-radius:0 0 var(--r-lg) var(--r-lg)', css_rule(html, '.hero-zone'), '%s: the shade has the photo radius' % l)
-            self.assertNotIn('opacity', css_rule(html, '.tag'), '%s: the caption is solid white on the photo' % l)
+            # owner 17.12: hero caption removed — no small line above the h1 on /, /kk/, /en/ (and no .tag rule left); the h1 is
+            # the first line, so the shade starts 96 px above the h1 and is full at its first line
+            cap_html = re.search(r'<div class="hero-cap">(.*?)</div>', html, re.S).group(1)
+            self.assertRegex(cap_html, r'^\s*<h1>', '%s: the h1 is the first line of the caption block' % l)
+            self.assertNotIn('<p', cap_html, l)
+            self.assertNotRegex(re.sub(r'/\*.*?\*/', '', html, flags=re.S), r'[\n ,]\.tag[{,]', '%s: the caption style is gone' % l)
             self.assertEqual(css_rule(html, '.hero-zone::after'), 'bottom:0;height:200px;background:var(--shade-hero);display:none', l)
             desk = re.sub(r'/\*.*?\*/', '', html).split(self.DESK + '{', 1)[1]
             for r in ('.hero-cap::before{display:none}', '.hero-zone::after{display:block}', '.hero-cap{grid-area:c;padding:0;color:var(--c-text);text-shadow:none}'):

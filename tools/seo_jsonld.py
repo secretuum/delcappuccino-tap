@@ -825,7 +825,7 @@ footer .btn{margin:4px 0 8px}
 # селекторы главной, которые нужны облегчённым /kk/ и /en/ (owner 16.12: app style): токены, шапка, заставка, hero, акция,
 # хиты меню, «о нас», адреса (кнопки), вопросы, подвал (без оверлея меню и окна выбора филиала)
 CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|main|a|h1|h2|h3|header|nav|footer|\.(?:shell|hbar|brand|logo-d|pill-point|pp-pin|pp-t|top-nav|'
-                      r'lang-sw|lang-dd|lang-list|btn|fab-menu|intro|intro-on|logo-art|logo-art-text|logo-art-moped|tag|lead|actions|'
+                      r'lang-sw|lang-dd|lang-list|btn|fab-menu|intro|intro-on|logo-art|logo-art-text|logo-art-moped|lead|actions|'
                       r'halal|hero|hero-zone|hero-video|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
                       r'hits|hit-row|hit|icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|about|about-p|stats|f-grid|f-ic|'
                       r'locations|loc-p|near-tag|loc-grid|loc-card|lc-head|lc-hrs|loc-meta|loc-about|loc-amen|loc-links|faq|faq-list|faq-all|faq-a|faq-more|'
@@ -1100,7 +1100,6 @@ def lang_page(html, lang):
       </nav>
     </div>
     <div class="hero-cap">
-      <p class="tag">%(hero_tag)s</p>
       <h1>%(hero_h1)s</h1>
     </div>
     <div class="hero-text">
@@ -1159,7 +1158,7 @@ def lang_page(html, lang):
 %(site)s
 </body>
 </html>
-''' % dict({k: P[k] for k in ('hero_tag', 'hero_h1', 'hero_lead', 'book', 'route', 'about_h2', 'about_p', 'loc_p',
+''' % dict({k: P[k] for k in ('hero_h1', 'hero_lead', 'book', 'route', 'about_h2', 'about_p', 'loc_p',
                                'footer_ugolok', 'footer_otzyv', 'footer_offer', 'footer_privacy', 'footer_contacts', 'footer_app',
                                'nav_menu', 'nav_about', 'nav_locations', 'nav_faq', 'pill_b', 'pill_s')},
            lang=lang, title=H.escape(P['title']), description=H.escape(P['description']), url=HOME[lang], hreflang=hreflang(HOME),
