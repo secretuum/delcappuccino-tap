@@ -13,8 +13,8 @@ Which faces (owner 16.12.2026: app style — the site uses the font of the del C
 app/src/theme/v5.ts): only Onest 300 400 500 600 (700 is not loaded in the app either). Both :root variables of the home
 page — --font-display (headings, prices, labels: 600) and --font-body (text 400, buttons and card names 500) — are 'Onest'.
 Google serves Onest as a variable font: one file per subset for all weights, so one @font-face per subset, font-weight:300 600.
-The old Geologica, Montserrat, Comfortaa, Golos Text, Cormorant Garamond are no longer loaded; their files in assets/fonts/
-are kept (delete only with the owner's yes) — the script lists them as stale.
+The old Geologica, Montserrat, Comfortaa, Golos Text, Cormorant Garamond are no longer loaded; their files were deleted
+17.12.2026 with the owner's yes — the script lists any stale file it finds.
 cyrillic-ext is needed for Kazakh letters (ӘҒҚҢӨҰҮҺ, U+0460–052F); «tenge» is a one-glyph subset ₸ (U+20B8): latin and
 cyrillic do not have it, and the whole latin-ext for one sign is too much — Google serves it for ?text=₸ (~1 KB).
 Onest licence: SIL OFL 1.1 (self-hosting and serving with the site are allowed).
