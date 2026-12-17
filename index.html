@@ -150,7 +150,10 @@ h2 span,h1 span{color:var(--c-accent)}
    Компьютер (≥ 1024): строка на белом — логотип, пилюля, разделы, язык .seg, «заказать в приложении» ── */
 body{--hero-h:540px}
 header{position:absolute;top:0;left:0;right:0;z-index:20;height:var(--hero-h);pointer-events:none}
-header :is(a,button,details){pointer-events:auto}
+/* the header lets taps through to the photo (pointer-events:none); links, buttons, the language list — and the section row
+   itself take them: with pointer-events:none on the scroller iOS did not scroll the row by swipe, even from a pill (WebKit
+   bug 183870; owner 17.12: hero pills scroll) */
+header :is(a,button,details,.top-nav){pointer-events:auto}
 .hbar{display:flex;align-items:center;gap:var(--s-8);padding:var(--s-16)}
 .brand,.hbar>.btn,.lang-sw .seg{display:none}
 .logo-d{height:40px;width:auto;display:block;border-radius:10px}
@@ -166,6 +169,12 @@ header :is(a,button,details){pointer-events:auto}
 .top-nav{position:absolute;left:0;right:0;top:calc(var(--hero-h) - 56px);display:flex;gap:var(--s-8);padding:0 var(--s-16);overflow-x:auto}
 .top-nav a{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 var(--s-16);border:1px solid var(--c-glass-dark-line);border-radius:var(--r-pill);background:var(--c-glass-dark);color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;text-transform:lowercase;transition:background-color .15s}
 .top-nav a:hover,.top-nav a:active{background:var(--c-glass-dark-p)}
+/* owner 17.12: hero pills scroll — the row moves by itself, slowly (35 px/s), as an endless loop: .tn is the track, its last
+   span is a copy of the pills (aria-hidden, links tabindex -1; tools/seo_jsonld.py builds it). The copy shows only while the
+   loop runs — class mq from TN_JS (assets/site.<hash>.js): JS on, no reduced motion, the row does not fit. Without it the row
+   is a normal row to swipe. Pause: finger on the row, mouse over it, keyboard focus, hero off screen */
+.tn,.mq .tn>span{flex:none;display:flex;gap:var(--s-8)}
+.tn>span{display:none}
 /* язык сайта: РУС — главная, ҚАЗ — /kk/, ENG — /en/ (их собирает tools/seo_jsonld.py); на фото — стеклянная пилюля со списком
    (без JS), на компьютере — сегменты .seg */
 .lang-sw{position:relative;flex:none;margin-left:auto}
@@ -400,6 +409,7 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
   .lang-sw{margin-left:0}
   .lang-sw .seg-btn{padding:0 14px;font-size:var(--fs-small)}
   .top-nav{position:static;flex:1;justify-content:center;flex-wrap:wrap;padding:0;overflow:visible}
+  .tn{display:contents}
   .top-nav a{border:0;background:var(--c-surface);color:var(--c-text)}
   .top-nav a:hover,.top-nav a:active{background:var(--c-raised)}
   .hero{max-width:1160px;margin:var(--s-8) auto 0;padding:0 var(--s-24);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr;grid-template-areas:"c m" "t m";column-gap:40px}
@@ -990,13 +1000,14 @@ footer{margin-top:var(--s-32);padding:var(--s-24) 0 calc(120px + env(safe-area-i
     </a>
     <!-- пилюля точки (как в приложении): открывает окно выбора филиала; выбранную или ближайшую точку и её часы подставляет скрипт внизу -->
     <button class="pill-point" id="pill-point" type="button" onclick="track('cta_route',{src:'pill'});openModal('route')"><span class="pp-pin"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span><span class="pp-t"><b>del Cappuccino</b><small>5 точек · кофейни 24/7</small></span><i aria-hidden="true">›</i></button>
-    <nav class="top-nav" aria-label="Разделы">
+    <!-- разделы: .tn — лента; её последний <span> — копия ссылок для бесконечной прокрутки, собирает tools/seo_jsonld.py (with_tn) -->
+    <nav class="top-nav" aria-label="Разделы"><span class="tn">
       <a href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'nav'});openMenu()">Меню</a>
       <a href="#promo">Акции</a>
       <a href="#locations">Адреса</a>
       <a href="#about">О нас</a>
       <a href="#faq">Вопросы</a>
-    </nav>
+      <span aria-hidden="true"><a tabindex="-1" href="#menu" onclick="event.preventDefault();track('cta_menu',{src:'nav'});openMenu()">Меню</a><a tabindex="-1" href="#promo">Акции</a><a tabindex="-1" href="#locations">Адреса</a><a tabindex="-1" href="#about">О нас</a><a tabindex="-1" href="#faq">Вопросы</a></span></span></nav>
     <nav class="lang-sw" aria-label="Язык сайта">
       <details class="lang-dd"><summary aria-label="Язык сайта: русский">РУС</summary><div class="lang-list">
       <a href="/" lang="ru" aria-current="page">РУС</a>
@@ -2182,6 +2193,6 @@ const MENU_TR = {
 /* Service worker: повторные заходы из кэша (правила — в sw.js); загрузка Google Analytics после load — в общем файле assets/site.<хэш>.js */
 if('serviceWorker'in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script src="/assets/site.5094a09b.js" defer></script>
+<script src="/assets/site.bbf708c1.js" defer></script>
 </body>
 </html>
