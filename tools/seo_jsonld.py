@@ -1692,7 +1692,8 @@ FAB_JS = ("<script>(function(){var f=document.querySelector('.fab-menu'),h=docum
 # emulated mouse events that would stick), 4 keyboard focus inside (:focus-visible; the track goes back to 0 and the offset
 # moves into scrollLeft, so the browser can scroll the focused link into view); and the hero off screen (FAB_JS observer →
 # window.dcTn). Resume 0.8 s after the last touch or scroll (momentum): the hand scroll is folded into the animation time
-# (currentTime += scrollLeft/W of a loop, scrollLeft = 0), so the row goes on from where the finger left it.
+# (currentTime += scrollLeft/W of a loop, scrollLeft = 0), so the row goes on from where the finger left it; any other
+# scroll of the row (not 0) is folded the same way 0.8 s later.
 # Width: measured again when the fonts are ready and on resize (rotation); a new width restarts the loop.
 TN_JS = ("<script>(function(){var n=document.querySelector('.top-nav'),t=n&&n.querySelector('.tn'),c=t&&t.querySelector('span'),"
          "a,W=0,d,h=0,v=1,k=0;if(!c||!t.animate)return;"
@@ -1708,7 +1709,7 @@ TN_JS = ("<script>(function(){var n=document.querySelector('.top-nav'),t=n&&n.qu
          "on('touchstart',function(){hold(1,1)},{passive:true});on('touchend',function(){hold(1,0)});on('touchcancel',function(){hold(1,0)});"
          "on('pointerenter',function(e){e.pointerType=='mouse'&&hold(2,1)});on('pointerleave',function(e){e.pointerType=='mouse'&&hold(2,0)});"
          "on('focusin',function(e){try{e.target.matches(':focus-visible')&&hold(4,1)}catch(_){}});on('focusout',function(){h&4&&hold(4,0)});"
-         "on('scroll',function(){k&&hold(0,0)},{passive:true});"
+         "on('scroll',function(){(k||n.scrollLeft)&&hold(0,0)},{passive:true});"
          "window.dcTn=function(x){v=x;go()};fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})();</script>")
 TN_RE = re.compile(r'(<nav class="top-nav"[^>]*><span class="tn">)((?:\s*<a [^>]*>[^<]*</a>)+)(\s*)'
                    r'(?:<span aria-hidden="true">(?:<a [^>]*>[^<]*</a>)*</span>)?(</span></nav>)')

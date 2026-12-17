@@ -446,6 +446,10 @@ m.fire('focusout'); m.n.scrollLeft = 0; m.flush();
 steps.length = 0;
 m.ctx.dcTn(false); st(); m.ctx.dcTn(true); st();
 out.hero = steps.slice();
+a.ct = 0; m.n.scrollLeft = 50; m.fire('scroll');      // a scroll while playing (no resume pending) — folded 0.8 s later
+out.stray = { waiting: m.timers.length, playing: a.playing }; m.flush();
+out.stray.ct = a.ct; out.stray.scrollLeft = m.n.scrollLeft;
+m.fire('scroll'); out.stray.quiet = m.timers.length;       // the scroll event of scrollLeft = 0 — nothing to do
 m.opt.set = 500; m.fonts();
 out.fonts = { cancelled: a.cancelled, kf: m.anim.kf, dur: m.anim.o.duration, second: m.log.includes('second') };
 m.opt.set = 500; (m.hs['win:resize'] || []).forEach(h => h.f());
@@ -556,6 +560,9 @@ class TestHeroPillsScroll(Base):
         self.assertEqual(got['focus']['ct'], 0)
         self.assertAlmostEqual(got['focus']['scrollLeft'], 2000 / d * 437.6, places=6)
         self.assertEqual(got['hero'], [[False, 0], [True, 0]], 'hero off screen — stopped; back — goes on')
+        self.assertEqual(got['stray']['waiting'], 1)
+        self.assertAlmostEqual(got['stray']['ct'], 50 / 437.6 * d, places=6)
+        self.assertEqual((got['stray']['scrollLeft'], got['stray']['quiet']), (0, 0))
         self.assertEqual(got['fonts'], {'cancelled': True, 'kf': [{'transform': 'none'}, {'transform': 'translateX(-500px)'}],
                                         'dur': 500 / .035, 'second': True}, 'fonts ready — measured again')
         self.assertEqual(got['resizeSame'], 2, 'resize with the same width — the loop is not restarted')
