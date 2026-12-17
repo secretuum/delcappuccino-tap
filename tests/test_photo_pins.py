@@ -39,9 +39,11 @@ class TestPhotoPins(unittest.TestCase):
             return sources[os.path.basename(cards[name]['img'])[:-5]]
         # банка колы: файла с Диска нет (null) — в карточке остаётся своё фото из iiko, а не бутылка «SALAM Cola 0,45»
         self.assertTrue(source('Salam Premium Cola can').startswith('iiko:'), source('Salam Premium Cola can')[:40])
-        # the old webp of «Крок Мадам» is still the owner's Drive photo (kept, unused since 17.12 — the app photo is on the card)
-        krok = sources['krok-madam-s-kopchenoj-indejkoj']
-        self.assertTrue(krok.startswith('drive:' + PINS['Крок Мадам с копчёной индейкой'] + ':'), krok)
+        # owner 17.12: «Крок Мадам» keeps the app photo, and the 143 old img/menu photos the cards no longer use are deleted;
+        # the pin above stays, so a rebuild without the app photo makes the owner's Drive photo again
+        self.assertTrue(cards['Крок Мадам с копчёной индейкой']['img'].startswith('img/app/'))
+        self.assertNotIn('krok-madam-s-kopchenoj-indejkoj', sources)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, 'img', 'menu', 'krok-madam-s-kopchenoj-indejkoj.webp')))
 
     def test_porridge_swap(self):
         over, name_map = load('menu', 'kaspi_overrides.json'), load('menu', 'name_map.json')
@@ -49,9 +51,11 @@ class TestPhotoPins(unittest.TestCase):
         for name, path in KASPI_PINS.items():
             self.assertEqual(over.get(name), path, '%s: cross pair removed from kaspi_overrides.json' % name)
             self.assertEqual(name_map[name]['drive_file'], path, '%s: name_map.json differs from kaspi_overrides.json' % name)
-        for sl, path in (('kasha-ovsyanaya-s-granoloj-i-persikom', KASPI_PINS['Каша овсяная с гранолой и персиком']),
-                         ('kasha-risovaya-s-granoloj-i-bananom', KASPI_PINS['Каша рисовая с гранолой и бананом'])):
-            self.assertTrue(sources[sl].startswith('drive:' + path + ':'), 'old webp %s built from %s' % (sl, sources[sl][:80]))
+        # owner 17.12: the porridge cards use the app photos (-2, swap fixed); their old img/menu webp are deleted —
+        # the pins above stay, so a rebuild without the app photo takes the right Drive photo for each porridge
+        for sl in ('kasha-ovsyanaya-s-granoloj-i-persikom', 'kasha-risovaya-s-granoloj-i-bananom'):
+            self.assertNotIn(sl, sources)
+            self.assertFalse(os.path.exists(os.path.join(ROOT, 'img', 'menu', sl + '.webp')), sl)
 
     def test_app_photos_on_pinned_cards(self):
         """owner 17.12: menu photos from the app — on purpose instead of the pins above"""
