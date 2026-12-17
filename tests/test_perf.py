@@ -658,8 +658,11 @@ class TestServiceWorkerStrategy(unittest.TestCase):
 
 # ── Код страниц — файлы с хэшем (11.11.2026: запас веса главной и /kk/ — выносом, пределы test_weight не поднимали) ──
 # Предел — gzip -9, как у страниц: вес не должен бесконтрольно переехать в файлы. Было при выносе: home 12,5 КБ, site 1,5 КБ.
-CODE_GZIP_LIMIT = {'home': 14 * 1024, 'site': 2 * 1024}
-CODE_PAGES = {'home': ['index.html'], 'site': ['index.html', 'kk/index.html', 'en/index.html']}
+# 17.12 (hero-carousel-1712): + hero — the hero slideshow of /, /kk/, /en/ (tools/hero.js with the slide list): its own small
+# file instead of site (2 KB, no room) or home (only on /); about 2.0 KB gzip at the start
+CODE_GZIP_LIMIT = {'home': 14 * 1024, 'site': 2 * 1024, 'hero': 2.5 * 1024}
+CODE_PAGES = {'home': ['index.html'], 'site': ['index.html', 'kk/index.html', 'en/index.html'],
+              'hero': ['index.html', 'kk/index.html', 'en/index.html']}
 NO_CODE_PAGES = ['404.html', 'ugolok/index.html', 'menyu/index.html', 'kk/menyu/index.html', 'en/menu/index.html', 'otzyv/index.html']
 
 # Ранний клик: встроенные скрипты главной без файлов кода, нажатия (onclick из разметки), потом код главной — на заглушке DOM
@@ -692,7 +695,7 @@ class TestCodeFiles(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         import seo_jsonld as seo
         cls.seo = seo
-        cls.files = {'home': seo.home_js(), 'site': seo.site_js()}
+        cls.files = {'home': seo.home_js(), 'site': seo.site_js(), 'hero': seo.hero_js()}
         cls.read = staticmethod(lambda p: open(os.path.join(ROOT, p), encoding='utf-8').read())
         cls.main = cls.read('index.html')
 
@@ -790,7 +793,7 @@ class TestCodeFiles(unittest.TestCase):
             self.assertIn('const %s = [' % name, data[0], name)
         code = '\n'.join(inline)
         for sig in ('function openMenu(', 'function openModal(', 'function openCard(', 'function renderFeed(', 'function menuSearch(',
-                    'function openGrill(', 'function openDish(', 'function goHome(', 'function waLink(', "querySelectorAll('.hero-video,.grill-video')", 'loadGtag'):
+                    'function openGrill(', 'function openDish(', 'function goHome(', 'function waLink(', "querySelectorAll('.grill-video')", 'loadGtag'):
             self.assertNotIn(sig, code, 'в странице: ' + sig)
             self.assertIn(sig, as_run(self.main), 'в файлах кода: ' + sig)
         for js in (self.seo.MOTION_JS, self.seo.VIDEO_JS):

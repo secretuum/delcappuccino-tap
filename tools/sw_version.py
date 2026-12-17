@@ -15,7 +15,7 @@ import hashlib, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INDEX = os.path.join(ROOT, 'index.html')
 SW = os.path.join(ROOT, 'sw.js')
-PRECACHED_JS = ('home', 'site')     # файлы кода главной в оболочке service worker
+PRECACHED_JS = ('home', 'site', 'hero')     # файлы кода главной в оболочке service worker (hero — слайды, 17.12)
 
 
 def index_hash():

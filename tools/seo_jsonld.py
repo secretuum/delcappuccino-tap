@@ -826,10 +826,10 @@ footer .btn{margin:4px 0 8px}
 # хиты меню, «о нас», адреса (кнопки), вопросы, подвал (без оверлея меню и окна выбора филиала)
 CSS_KEEP = re.compile(r'^(?::root|:focus-visible|::-webkit-scrollbar|::view-transition-(?:old|new)\(root\)|\*|html|body|main|a|h1|h2|h3|header|nav|footer|\.(?:shell|hbar|brand|logo-d|pill-point|pp-pin|pp-t|top-nav|'
                       r'lang-sw|lang-dd|lang-list|btn|fab-menu|intro|intro-on|logo-art|logo-art-text|logo-art-moped|lead|actions|'
-                      r'halal|hero|hero-zone|hero-video|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
+                      r'halal|hero|hero-zone|hero-media|hero-video|hero-bars|hero-nav|hero-cap|hero-text|hero-intro|sec|row-head|more|promo|promo-card|pc-cap|grill-video|grill-price|sale|'
                       r'hits|hit-row|hit|icons|ic|ib|pill|social|rv|rv-in|rv-fast|px-on|about|about-p|stats|f-grid|f-ic|'
                       r'locations|loc-p|near-tag|loc-grid|loc-card|lc-head|lc-hrs|loc-meta|loc-about|loc-amen|loc-links|faq|faq-list|faq-all|faq-a|faq-more|'
-                      r'f-in|f-lang|f-btns|f-legal|f-co|vt-in|vt-out|fio|tn|mq|'
+                      r'f-in|f-lang|f-btns|f-legal|f-co|vt-in|vt-out|fio|'
                       r'glass|glass-dark|sticker|seg|seg-btn|card|ph|t-name|t-price|t-big))(?![\w-])')   # app pieces (owner 16.12: app style)
 CSS_KEYFRAMES = ('moped-in', 'fade-in', 'intro-out', 'drop', 'vt-in')     # анимации заставки, списка языков, смены страницы
 
@@ -1037,14 +1037,14 @@ def lang_page(html, lang):
     intro = root_paths(re.search(r'<div class="intro" aria-hidden="true">.*?</div></div>', html).group(0))
     preload = '\n'.join(root_paths(l) for l in re.findall(r'<link rel="preload" href="assets/[^>]*>', html))
     # без комментария-источника (был нужен для лицензии Mixkit; с fixes-1612 клип свой — источник на главной и в docs/LICENSES-media.md)
-    video = root_paths(re.search(r'<!-- видео: [^\n]*-->\s*(<video class="hero-video".*?</video>)', html, re.S).group(1))
+    video = root_paths(re.search(r'<!-- видео: [^\n]*-->\s*(<div class="hero-media">.*?</video>\s*</div>)', html, re.S).group(1))
     halal_img = img_tag(html, r'<img class="halal"[^>]*>', P['halal_alt'])
     grill = tr_dict(html, lang)[GRILL]
     pin = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg>'
     stats = ('<div><b>24/7</b><span>%s</span></div>\n  <div><b>%d</b><span>%s</span></div>\n  <div><b%s>all day</b><span>%s</span></div>'
              % (P['stat_cafes'], len(bs), P['stat_points'], '' if lang == 'en' else ' lang="en"', P['stat_breakfast']))
     faq_html = faq_block(items, (P['faq_h2'], P['faq_p'], D['faq_all']))
-    return light(with_tn('''<!DOCTYPE html>
+    return light('''<!DOCTYPE html>
 <html lang="%(lang)s">
 <head>
 <meta charset="UTF-8">
@@ -1085,13 +1085,13 @@ def lang_page(html, lang):
       %(logo_d)s
     </a>
     <a class="pill-point" href="#locations" onclick="track('cta_route',{src:'pill'})"><span class="pp-pin">%(pin)s</span><span class="pp-t"><b>Del Cappuccino</b><small>%(pill_b)s · %(pill_s)s</small></span><i aria-hidden="true">›</i></a>
-    <nav class="top-nav"><span class="tn">
+    <nav class="top-nav">
       <a href="%(menu_link)s" onclick="track('cta_menu',{src:'nav'})">%(nav_menu)s</a>
       <a href="#promo">%(promo_h2)s</a>
       <a href="#locations">%(nav_locations)s</a>
       <a href="#about">%(nav_about)s</a>
       <a href="#faq">%(nav_faq)s</a>
-      </span></nav>
+    </nav>
     <nav class="lang-sw" aria-label="%(lang_label)s">
       <details class="lang-dd"><summary aria-label="%(lang_label)s">%(cur)s</summary><div class="lang-list">
 %(sw)s
@@ -1168,6 +1168,7 @@ def lang_page(html, lang):
   </div>
 </footer>
 <a class="fab-menu" href="%(menu_link)s" onclick="track('cta_menu',{src:'hbar_m'})"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>%(nav_menu)s</a>
+%(hero)s
 %(site)s
 </body>
 </html>
@@ -1180,13 +1181,13 @@ def lang_page(html, lang):
            lang_label=H.escape(P['lang_label']), logo_d=logo_d, menu_link=menu_link, sw=sw, cur=cur,
            seg=lang_seg(lang), seg_foot=lang_seg(lang, 'seg f-lang', 'nav', H.escape(P['lang_label'])),
            preload=preload, intro_js=intro_js(html), intro=intro, video=video, pin=pin, grill=e(grill), grill_hash=GRILL_HASH,
-           promo=promo_card(html, lang), hits=hits_block(html, lang), icons=ICONS, site=site_tag(), promo_h2=e(D['promo_h2']),
+           promo=promo_card(html, lang), hits=hits_block(html, lang), icons=ICONS, hero=hero_tag(), site=site_tag(), promo_h2=e(D['promo_h2']),
            order_btn=order_btn(lang), halal_img=halal_img, stats=stats, near_tag=e(D['near']),
            features='\n'.join('        <article>%s<h3>%s</h3><p>%s</p></article>' % (feature_icon(i), h, p) for i, (h, p) in enumerate(feats)),
            cards='\n'.join(loc_card(html, b, c) for b in bs), faq=faq_html, menu_page='/' + MENU[lang][len(SITE):],
            otzyv=feedback_page.PATH + '#' + lang,          # «Для жалоб и предложений» — сразу на языке страницы
            near=near_tag(html),                            # ближайшая точка — сверху: общий файл, за блоком точек
-           social=social_row())))
+           social=social_row()))
 
 
 # новые строки MENU_UI.kk — тоже на вычитку: поиск по меню (1.11), карточка блюда в виде DC Bakery (19.11.2026)
@@ -1652,10 +1653,11 @@ def with_hits(html):
     return html[:m.start()] + HITS_MARK + '\n' + hits_block(html, 'ru') + '<!-- /хиты -->\n' + html[m.end():]
 
 
-# ── Видео на главных: hero (латте из приложения, вертикальное, owner 16.12; клип — tools/build_hero_video.py, docs/LICENSES-media.md) и
-# «Курица гриль». Без autoplay и preload: после load, по IntersectionObserver — play, вне экрана — pause; reduced-motion или
-# нет IO — постер; в preload и PRECACHE sw.js видео нет (sw.js пропускает mp4/webm). Общий файл assets/site.<хэш>.js (site_js).
-VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll('.hero-video,.grill-video'));"
+# ── Видео «Курица гриль» на главных. Без autoplay и preload: после load, по IntersectionObserver — play, вне экрана — pause;
+# reduced-motion или нет IO — постер; в preload и PRECACHE sw.js видео нет (sw.js пропускает mp4/webm). Общий файл
+# assets/site.<хэш>.js (site_js). The hero video is not here since 17.12 (hero-carousel-1712): the hero slideshow plays it
+# (assets/hero.<hash>.js — HERO_SRC below).
+VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll('.grill-video'));"
             "if(!vs.length||!('IntersectionObserver'in window))return;"
             "try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return;}"
             "function start(){var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;"
@@ -1670,68 +1672,21 @@ VIDEO_JS = ("<script>(function(){var vs=[].slice.call(document.querySelectorAll(
 # set in <head> by the end of the intro script (only when IntersectionObserver exists), so the button never flashes on load.
 # No JS or no IntersectionObserver — the button is always there, as before. Fade/slide in CSS; reduced-motion — at once.
 FIO_JS = "<script>'IntersectionObserver'in window&&document.documentElement.classList.add('fio')</script>"   # in <head>, after the intro
-# owner 17.12: hero pills scroll — the same observer also tells the section row (TN_JS, window.dcTn) whether the hero is on
-# screen: off screen the row stops.
+# owner 17.12 (hero-carousel-1712): the same observer also tells the hero slideshow (assets/hero.<hash>.js, window.dcHs)
+# whether the hero is on screen: off screen the slides and their video stop. The section pills do not move by themselves
+# any more (owner 17.12: pills do not move by themselves; the hero media do) — the row is a normal row to swipe.
 FAB_JS = ("<script>(function(){var f=document.querySelector('.fab-menu'),h=document.querySelector('.hero');"
           "if(!f||!('IntersectionObserver'in window))return;if(!h)return f.classList.add('on');"
           "new IntersectionObserver(function(es){var v=es[es.length-1].isIntersecting;f.classList.toggle('on',!v);"
-          "window.dcTn&&dcTn(v)}).observe(h)})();</script>")
-
-
-# ── Section pills at the bottom of the hero scroll by themselves (owner 17.12: «надо чтобы ... листалось само, типа
-# прокручивается»; on a 390 px phone the last pill was cut off). Phone and tablet (< 1024) only — there .top-nav is a row
-# with overflow-x:auto; on the computer it is a centred row of chips (.tn{display:contents}), nothing moves.
-# Markup: <span class="tn"> — the track: the five links, then <span aria-hidden="true"> — the same links once more with
-# tabindex="-1" (with_tn builds the copy from the links in front of it, on /, /kk/, /en/), so screen readers and the keyboard
-# meet each section once, while a tap on any visible pill, the copy too, works the same (href, onclick, track()).
-# The loop: one Web Animations transform on the track (compositor, no per-frame JS), 0 → −W px, W = the width of one set
-# with its gap (left of the copy − left of the track, unrounded), 35 px/s, endless; at W the copy stands exactly where the first set
-# started — no jump. It runs only when the set is at least as wide as the visible row (else the loop would show a hole).
-# Class mq on .top-nav shows the copy; no JS, no Web Animations or reduced motion — no class, no copy: a normal row to swipe.
-# Pause (bits of h): 1 finger on the row (touchstart … touchend), 2 mouse over it (pointer type mouse only — iOS taps fire
-# emulated mouse events that would stick), 4 keyboard focus inside (:focus-visible; the track goes back to 0 and the offset
-# moves into scrollLeft, so the browser can scroll the focused link into view); and the hero off screen (FAB_JS observer →
-# window.dcTn). Resume 0.8 s after the last touch or scroll (momentum): the hand scroll is folded into the animation time
-# (currentTime += scrollLeft/W of a loop, scrollLeft = 0), so the row goes on from where the finger left it; any other
-# scroll of the row (not 0) is folded the same way 0.8 s later.
-# Width: measured again when the fonts are ready and on resize (rotation); a new width restarts the loop.
-TN_JS = ("<script>(function(){var n=document.querySelector('.top-nav'),t=n&&n.querySelector('.tn'),c=t&&t.querySelector('span'),"
-         "a,W=0,d,h=0,v=1,k=0;if(!c||!t.animate)return;"
-         "try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}"
-         "function go(){clearTimeout(k);k=0;if(!a)return;var o=a.currentTime%d;if(h&4&&o){n.scrollLeft+=o/d*W;a.currentTime=0}"
-         "if(h||!v)return a.pause();var s=n.scrollLeft;if(s){a.currentTime=(o+s/W*d)%d;n.scrollLeft=0}a.play()}"
-         "function hold(b,on){h=on?h|b:h&~b;if(on)go();else{clearTimeout(k);k=setTimeout(go,800)}}"
-         "function x(e){return e.getBoundingClientRect().left}"
-         "function fit(){var w=0;if(getComputedStyle(n).overflowX=='auto'){n.classList.add('mq');w=x(c)-x(t);"
-         "if(w<n.clientWidth-t.offsetLeft)w=0}n.classList.toggle('mq',w>0);if(w==W)return;W=w;if(a)a.cancel();a=0;"
-         "if(W){a=t.animate([{transform:'none'},{transform:'translateX(-'+W+'px)'}],{duration:d=W/.035,iterations:1/0});go()}}"
-         "function on(e,f,o){n.addEventListener(e,f,o)}"
-         "on('touchstart',function(){hold(1,1)},{passive:true});on('touchend',function(){hold(1,0)});on('touchcancel',function(){hold(1,0)});"
-         "on('pointerenter',function(e){e.pointerType=='mouse'&&hold(2,1)});on('pointerleave',function(e){e.pointerType=='mouse'&&hold(2,0)});"
-         "on('focusin',function(e){try{e.target.matches(':focus-visible')&&hold(4,1)}catch(_){}});on('focusout',function(){h&4&&hold(4,0)});"
-         "on('scroll',function(){(k||n.scrollLeft)&&hold(0,0)},{passive:true});"
-         "window.dcTn=function(x){v=x;go()};fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit)})();</script>")
-TN_RE = re.compile(r'(<nav class="top-nav"[^>]*><span class="tn">)((?:\s*<a [^>]*>[^<]*</a>)+)(\s*)'
-                   r'(?:<span aria-hidden="true">(?:<a [^>]*>[^<]*</a>)*</span>)?(</span></nav>)')
-
-
-def tn_copy(links):
-    """the copy of the section links for the loop: the same <a> one after another, each with tabindex="-1"""
-    return ''.join('<a tabindex="-1" ' + a[3:] for a in re.findall(r'<a [^>]*>[^<]*</a>', links))
-
-
-def with_tn(html):
-    """.top-nav of a home page: the copy of its links (<span aria-hidden="true">) rebuilt from the links in front of it"""
-    if len(TN_RE.findall(html)) != 1:
-        sys.exit('seo_jsonld: нужен ровно один <nav class="top-nav"…><span class="tn"> со ссылками разделов — см. TN_JS')
-    return TN_RE.sub(lambda m: m.group(1) + m.group(2) + m.group(3) + '<span aria-hidden="true">' + tn_copy(m.group(2)) + '</span>' + m.group(4), html)
+          "window.dcHs&&dcHs(v)}).observe(h)})();</script>")
 
 
 # ── Движение на главных (владелец 1.11: «чтобы карточки немного двигались, когда двигаешься по экрану») ──
 # Появление при прокрутке: карточки ниже первого экрана получают класс rv (снизу 20 px и прозрачность), при входе в экран
 # (IntersectionObserver, threshold .15, rootMargin снизу −10 %) — rv-in: 600 мс cubic-bezier(.2,.7,.2,1), лесенка по 75 мс
 # в ряду (не длиннее 4); после — классы снимаются (наведение работает как обычно). Уже видимые при загрузке не прячутся.
-# Параллакс (только ширина > 900 px): видео hero смещается на ±6 % высоты рамки (owner 16.12: app style; было — логотип и фото «О нас»),
+# Параллакс (только ширина > 900 px): видео hero смещается на ±6 % высоты рамки (owner 16.12: app style; было — логотип и фото «О нас»;
+# 17.12, hero-carousel-1712: the box of all slides .hero-media moves, so every slide is in the same place),
 # requestAnimationFrame + translate3d, scroll passive, только пока блок на экране. Меню-оверлей: подложки разделов —
 # так же, но 16 px и 350 мс, лесенка не длиннее 3 (window.revealMenu, вызывает renderFeed).
 # reduced-motion или нет IntersectionObserver — ничего не делает; без JS всё видно (класс скрытия ставит только скрипт).
@@ -1751,7 +1706,7 @@ MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: re
              "window.revealMenu=function(){var m=d.getElementById('menu-modal');if(!m)return;"
              "prep([].slice.call(m.querySelectorAll('.mm-sec')),'rv-fast',m,60,3)};"
              "if(!matchMedia('(min-width:901px)').matches)return;"
-             "var px=[].slice.call(d.querySelectorAll('.hero-video')),on=[],tick=false;if(!px.length)return;"
+             "var px=[].slice.call(d.querySelectorAll('.hero-media')),on=[],tick=false;if(!px.length)return;"
              "d.documentElement.classList.add('px-on');"
              "function upd(){tick=false;px.forEach(function(el,k){if(!on[k])return;var f=el.parentNode.getBoundingClientRect();"
              "var p=Math.max(-1,Math.min(1,(f.top+f.height/2-window.innerHeight/2)/window.innerHeight));el.style.setProperty('--py',(p*-.06*f.height).toFixed(1)+'px')})}"
@@ -1771,7 +1726,7 @@ MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: re
 # site — общий код /, /kk/, /en/: MOTION_JS (появление, параллакс, revealMenu), видео hero и акции (VIDEO_JS), загрузка
 #   gtag.js после load (GA_LOADER; gtag() и track() — в <head>, встроенные, как были). Тег — в конце <body>.
 HOME_SRC = os.path.join(ROOT, 'tools', 'home.js')
-HASHED_JS = ('near', 'home', 'site')            # файлы кода с хэшем, которые собирает генератор
+HASHED_JS = ('near', 'home', 'site', 'hero')    # файлы кода с хэшем, которые собирает генератор
 
 
 def js_asset(name, text):
@@ -1924,10 +1879,9 @@ def script_body(s):
 def site_js():
     """(путь, текст) общего кода /, /kk/, /en/ — те же скрипты, что раньше стояли в страницах встроенными"""
     ga = re.search(r'\(function\(\)\{\n.*\n\}\)\(\);', GA_LOADER % GA_ID, re.S).group(0)
-    # header in English and short (owner 17.12: hero pills scroll — room for TN_JS under CODE_GZIP_LIMIT['site'])
-    return js_asset('site', '/* Shared code of /, /kk/, /en/ (seo_jsonld.py: MOTION_JS, VIDEO_JS, FAB_JS, TN_JS, GA_LOADER). '
+    return js_asset('site', '/* Shared code of /, /kk/, /en/ (seo_jsonld.py: MOTION_JS, VIDEO_JS, FAB_JS, GA_LOADER). '
                             'Built by tools/seo_jsonld.py, do not edit */\n'
-                    + '\n'.join([script_body(MOTION_JS), script_body(VIDEO_JS), script_body(FAB_JS), script_body(TN_JS), ga]) + '\n')
+                    + '\n'.join([script_body(MOTION_JS), script_body(VIDEO_JS), script_body(FAB_JS), ga]) + '\n')
 
 
 def site_tag():
@@ -1936,6 +1890,71 @@ def site_tag():
 
 def with_site(html):
     return with_js_tag(html, 'site', site_js()[0], 'в конце <body>')
+
+
+# ── Hero slideshow of /, /kk/, /en/ (owner 17.12.2026: «надо видео и изображения разные ставить, типа чтобы менялось там
+# регулярно»). The one list of slides — tools/hero_slides.json (order, sources, reasons, built file names; the web files
+# come from tools/build_hero_video.py --slides). Slide 1 stays in the markup of / (with_hero writes its poster, webm and mp4
+# there and into the poster <link rel=preload>; /kk/ and /en/ copy that block), slides 2…N are only data in
+# assets/hero.<hash>.js (tools/hero.js with the list in place of __SLIDES__): [[poster or photo, ms, webm, mp4], …] with
+# paths from the root — no HTML per slide (/kk/ is near its 80 KB limit). Tag: right before the site tag at the end of
+# <body> (defer, in this order: window.dcHs exists before the FAB observer of site.js reports the hero).
+HERO_SRC = os.path.join(ROOT, 'tools', 'hero.js')
+HERO_SLIDES = os.path.join(ROOT, 'tools', 'hero_slides.json')
+HERO_VIDEO_RE = re.compile(r'(<div class="hero-media">\s*<video class="hero-video" poster=")[^"]*("[^>]*>\s*<source src=")[^"]*'
+                           r'(" type="video/webm">\s*<source src=")[^"]*(" type="video/mp4">\s*</video>\s*</div>)')
+
+
+def hero_slides():
+    """slides of tools/hero_slides.json: video ({src .mp4, poster, webm, mp4, ms}) or photo ({src .jpg, img}); slide 1 — a video"""
+    with open(HERO_SLIDES, encoding='utf-8') as f:
+        data = json.load(f)
+    out = []
+    for k, s in enumerate(data['slides']):
+        video = s['src'].lower().endswith('.mp4')
+        keys = ('poster', 'webm', 'mp4', 'ms') if video else ('img',)
+        miss = [x for x in keys if x not in s] + [s[x] for x in keys if x != 'ms' and x in s and not os.path.isfile(os.path.join(ROOT, s[x]))]
+        if miss:
+            sys.exit('seo_jsonld: слайд %s (%s) не собран: %s — python3 tools/build_hero_video.py --slides' % (k + 1, s['id'], ', '.join(miss)))
+        if k == 0 and not video:
+            sys.exit('seo_jsonld: слайд 1 — видео (его постер — первая картинка страницы, разметка hero — <video>)')
+        out.append(dict(s, video=video, ms=s['ms'] if video else data['photo_ms']))
+    if len(out) < 2:
+        sys.exit('seo_jsonld: в tools/hero_slides.json меньше двух слайдов')
+    return out
+
+
+def hero_data():
+    """[[poster or photo, ms, webm, mp4], …] — paths from the root (/kk/, /en/ live in folders)"""
+    return [['/' + s['poster'], s['ms'], '/' + s['webm'], '/' + s['mp4']] if s['video'] else ['/' + s['img'], s['ms']] for s in hero_slides()]
+
+
+def hero_js():
+    """(путь, текст) of assets/hero.<hash>.js: tools/hero.js without whole-line comments, the slide list in place of __SLIDES__"""
+    code = strip_line_comments(read(HERO_SRC) or '', 'tools/hero.js')
+    if code.count('__SLIDES__') != 1:
+        sys.exit('seo_jsonld: в коде tools/hero.js нужно одно место для слайдов __SLIDES__')
+    return js_asset('hero', '/* Hero slideshow. Built by tools/seo_jsonld.py from tools/hero.js and tools/hero_slides.json, do not edit */\n'
+                    + code.replace('__SLIDES__', dumps(hero_data())))
+
+
+def hero_tag():
+    return js_tag(hero_js()[0])
+
+
+def with_hero(html):
+    """slide 1 of the list → the hero markup of / and its poster preload; the tag of assets/hero.<hash>.js before the site tag"""
+    s = hero_slides()[0]
+    if len(HERO_VIDEO_RE.findall(html)) != 1:
+        sys.exit('seo_jsonld: на главной нужен ровно один <div class="hero-media"><video class="hero-video" poster=…> с webm и mp4')
+    html = HERO_VIDEO_RE.sub(lambda m: m.group(1) + s['poster'] + m.group(2) + s['webm'] + m.group(3) + s['mp4'] + m.group(4), html)
+    pre = re.findall(r'<link rel="preload" href="assets/[^"]*\.webp" as="image" fetchpriority="high">', html)
+    if len(pre) != 1:
+        sys.exit('seo_jsonld: на главной нужен ровно один <link rel="preload" … as="image" fetchpriority="high"> (постер hero)')
+    html = html.replace(pre[0], '<link rel="preload" href="%s" as="image" fetchpriority="high">' % s['poster'])
+    if not re.search(r'<script src="/assets/hero\.[0-9a-f]{8}\.js" defer></script>', html):
+        html = html.replace(site_tag(), hero_tag() + '\n' + site_tag(), 1)
+    return with_js_tag(html, 'hero', hero_js()[0], 'перед общим кодом в конце <body>')
 
 
 # ── Ближайшая точка — сверху (владелец 11.11.2026): общий файл assets/near.<хэш>.js из исходника tools/near.js ──
@@ -2003,11 +2022,11 @@ def with_jsonld(html):
 
 def outputs(html):
     """{путь: ожидаемый текст} — всё, что собирает генератор"""
-    page = with_tn(with_site(with_home(with_near(with_analytics(with_hreflang(with_jsonld(with_loc(with_social(with_icons(with_order(with_hits(with_promo(with_faq(html))))))))))))))
+    page = with_hero(with_site(with_home(with_near(with_analytics(with_hreflang(with_jsonld(with_loc(with_social(with_icons(with_order(with_hits(with_promo(with_faq(html))))))))))))))
     near_path, near_text = near_js(page)
     out = {INDEX: page, LLMS: llms(page), KK_REVIEW: kk_review(page), UGOLOK: with_analytics(read(UGOLOK), track_links=False),
            near_path: near_text,                                  # общий файл «ближайшая точка — сверху»
-           **dict([home_js(), site_js()]),                        # код главной и общий код /, /kk/, /en/
+           **dict([home_js(), site_js(), hero_js()]),             # код главной, общий код /, /kk/, /en/, слайды hero
            NOT_FOUND: with_analytics(read(NOT_FOUND), on_load=NOT_FOUND_JS),
            feedback_page.FILE: feedback_page.page(page)}         # /otzyv: филиалы из BRANCHES + новая точка, кнопки главной
     for lang in LANGS:

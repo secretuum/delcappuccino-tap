@@ -1076,13 +1076,14 @@ function run(opts) {
   const grid = mk('.f-grid', 0, null); grid.matches = s => s === '.f-grid';
   const a = mk('article', 2000, grid), b = mk('article', 2000, grid, a), c = mk('article', 2000, grid, b);
   const seen = mk('.loc-card', 100, grid);             // уже в экране при загрузке
-  const photo = mk('video', 1500, mk('.hero-zone', 1500, null));   // owner 16.12: app style — параллакс у видео hero
+  // owner 16.12: app style — параллакс у видео hero; 17.12 (hero-carousel-1712): у коробки всех слайдов .hero-media
+  const photo = mk('.hero-media', 1500, mk('.hero-zone', 1500, null));
   const menu = mk('#menu-modal', 0, null), feed = mk('.mm-feed', 0, menu);       // меню-оверлей: подложки разделов
   const s1 = mk('.mm-sec', 2000, feed), s2 = mk('.mm-sec', 2000, feed, s1);
   menu.querySelectorAll = s => s === '.mm-sec' ? [s1, s2] : [];
   const timers = [], ios = [], scroll = [], errs = [];
   const tick = () => timers.splice(0).forEach(f => { try { f(); } catch (e) { errs.push(String(e)); } });
-  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s === '.hero-video' ? [photo] : []),
+  const ctx = { document: { querySelectorAll: s => s === SEL ? [a, b, c, seen] : (s === '.hero-media' ? [photo] : []),
       getElementById: id => id === 'menu-modal' ? menu : null, documentElement: mk('html', 0, null) },
     innerHeight: 800, matchMedia: q => ({ matches: q.indexOf('reduce') >= 0 ? !!opts.reduce : (q.indexOf('901') >= 0 ? !!opts.desk : false) }),
     setTimeout: f => timers.push(f), requestAnimationFrame: f => f(),
@@ -1370,9 +1371,9 @@ console.log(JSON.stringify(out));
             self.assertIn("'-an'", tool, '%s: без звука' % name)
 
     def test_video_loader_in_node(self):
-        """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — hero и карточка акции): после load каждое видео
-        под своим IntersectionObserver-наблюдением: на экране — play (muted), вне экрана — pause; reduced-motion и без
-        IntersectionObserver — только постер"""
+        """общий загрузчик видео (seo.VIDEO_JS, owner 16.12: app style — карточка акции; the hero video moved to the hero
+        slideshow on 17.12, hero-carousel-1712 — tests/test_hero_slides.py): после load видео под IntersectionObserver-
+        наблюдением: на экране — play (muted), вне экрана — pause; reduced-motion и без IntersectionObserver — только постер"""
         node = find_node()
         if not node:
             self.skipTest('нет node')
@@ -1382,14 +1383,14 @@ const vm = require('vm'); const js = %s; const out = {};
 function run(opts) {
   const log = [], loadL = [];
   const mk = n => ({ n, muted: false, play() { log.push(['play', n, this.muted]); return Promise.resolve(); }, pause() { log.push(['pause', n]); } });
-  const vs = [mk('hero'), mk('grill')];
-  const ctx = { document: { querySelectorAll: s => s === '.hero-video,.grill-video' ? vs : [], readyState: opts.ready || 'complete' },
+  const vs = [mk('grill')];
+  const ctx = { document: { querySelectorAll: s => s === '.grill-video' ? vs : [], readyState: opts.ready || 'complete' },
     matchMedia: () => ({ matches: !!opts.reduce }), addEventListener: (t, f) => loadL.push([t, f]) };
   if (!opts.noIO) ctx.IntersectionObserver = function (cb, o) { this.observe = el => log.push(['observe', el.n, o.threshold]); ctx.__cb = cb; };
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(js, ctx);
   if (opts.ready === 'loading') { log.push(['before load']); loadL.forEach(([t, f]) => t === 'load' && f()); }
   const fire = (v, on) => ctx.__cb && ctx.__cb([{ isIntersecting: on, target: v }]);
-  fire(vs[0], true); fire(vs[1], true); fire(vs[0], false);
+  fire(vs[0], true); fire(vs[0], false); fire(vs[0], true);
   return log;
 }
 out.normal = run({}); out.before_load = run({ ready: 'loading' }); out.reduce = run({ reduce: true }); out.no_io = run({ noIO: true });
@@ -1402,7 +1403,7 @@ console.log(JSON.stringify(out));
             r = subprocess.run([node, f], capture_output=True, text=True, timeout=30)
         self.assertEqual(r.returncode, 0, r.stderr[-800:])
         got = json.loads(r.stdout)
-        want = [['observe', 'hero', .25], ['observe', 'grill', .25], ['play', 'hero', True], ['play', 'grill', True], ['pause', 'hero']]
+        want = [['observe', 'grill', .25], ['play', 'grill', True], ['pause', 'grill'], ['play', 'grill', True]]
         self.assertEqual(got['normal'], want, 'на экране — play (muted), вне экрана — pause')
         self.assertEqual(got['before_load'], [['before load']] + want, 'до load ничего не грузим')
         self.assertEqual(got['reduce'], [], 'reduced-motion — только постер')
