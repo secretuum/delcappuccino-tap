@@ -1201,7 +1201,8 @@ console.log(JSON.stringify(out));
         self.assertIn('overflow-y:auto', rule('.mm-card-sc'))
         self.assertIn('border-radius:50%', rule('.mm-card-x'))
         pic = rule('.mm-card-pic')
-        for need in ('border-radius:var(--r-lg)', 'background:var(--c-surface)', 'aspect-ratio:1'):
+        # owner 17.12: full width, a fixed height instead of aspect-ratio:1 + max-height (test_redesign_menu.TestCardFixes1712)
+        for need in ('border-radius:var(--r-lg)', 'background:var(--c-surface)', 'height:min(calc(100vw - 32px),528px,48dvh)'):
             self.assertIn(need, pic)
         self.assertIn('object-fit:cover', rule('.mm-card-img'))
         self.assertIn('grid-template-columns:repeat(4,minmax(0,1fr))', rule('.mm-card-k'), 'КБЖУ — 4 плитки')
