@@ -1334,9 +1334,9 @@ console.log(JSON.stringify(out));
             self.assertNotIn('latte-pour', html, '%s: старый горизонтальный клип больше не на странице (файлы остаются)' % l)
             self.assertIn(seo.site_tag(), html, l)
             self.assertNotRegex(html, r'(?i)lottie|brewing-coffee|sub-anim|sub-video', '%s: от Lottie и плитки подписки ничего не осталось' % l)
-        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4'):
-            self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', f)), 1.2 * 1024 * 1024, f)
-        self.assertLessEqual(os.path.getsize(os.path.join(ROOT, 'assets', 'latte-pour-poster.eace987c.webp')), 30 * 1024, 'постер маленький')
+        # owner 17.12 («старое да убери»): the old horizontal clip, its poster and the old grill poster are deleted
+        for f in ('latte-pour.0aa34e2d.webm', 'latte-pour.eaff9eed.mp4', 'latte-pour-poster.eace987c.webp', 'grill-poster.e74142ba.webp'):
+            self.assertFalse(os.path.exists(os.path.join(ROOT, 'assets', f)), 'удалено: ' + f)
         # fixes-1612: vertical 720×1280, about 1.5 Mbit/s H.264 / 0.8 Mbit/s VP9; ≤ 2.5 MB each (main terminal 16.12); poster
         # 1080×1920 — still ≤ 30 KB, like the old one; the mp4 carries the XMP mark «создано ИИ» like the app media (07.12)
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -1359,8 +1359,7 @@ console.log(JSON.stringify(out));
                      'assets/brewing-coffee.2e74c5d9.json', 'assets/brewing-coffee-poster.f762aef7.webp', 'tools/lottie_brand.py'):
             self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), 'удалено: ' + gone)
         lic = read('docs/LICENSES-media.md')
-        for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', 'assets/latte-pour.eaff9eed.mp4',
-                     'assets/latte-pour.0aa34e2d.webm', 'assets/latte-pour-poster.eace987c.webp', 'tools/build_sub_video.py',
+        for need in ('Mixkit', 'Mixkit Stock Video Free License', 'https://mixkit.co/free-stock-video/latte-art-810/', 'tools/build_sub_video.py',
                      'media/app/v11/latte-pechenye.mp4', 'tools/build_hero_video.py') + tuple(hero):
             self.assertIn(need, lic)
         for name in ('build_sub_video', 'build_hero_video'):

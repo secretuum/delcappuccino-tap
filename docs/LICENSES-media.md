@@ -4,8 +4,7 @@
 |---|---|---|---|
 | `assets/latte-hero.4aa21eb1.webm`, `assets/latte-hero.982ece2e.mp4` | видео первого экрана (hero) /, /kk/, /en/ с 16.12.2026 (`fixes-1612`, владелец: «видео и картинки стали слишком пережаты»): кружка латте с розеттой, рука кладёт печенье; вертикальное 720×1280 | своё медиа владельца: клип приложения «латте печенье» `media/app/v11/latte-pechenye.mp4` (1440×2560, 48 к/с; создано ИИ по заказу владельца, см. docs/COORDINATION.md, «Медиа мобильного приложения»); клип — `tools/build_hero_video.py` | своё, без сторонней лицензии; в mp4 — XMP-метка «создано ИИ» (`tools/xmp_ai.py`, как у медиа приложения, решение владельца 07.12) |
 | `assets/latte-hero-poster.e22b083b.webp` | постер того же видео (первый кадр петли) — без JS, при `prefers-reduced-motion` и до запуска видео; 1080×1920 | то же | то же |
-| `assets/latte-pour.0aa34e2d.webm`, `assets/latte-pour.eaff9eed.mp4` | было видео первого экрана 16.12.2026 (до `fixes-1612`; ещё раньше — плитка «кофейная подписка» в «акциях»): латте-арт, рисуется сердце; файлы остаются в assets/, на страницах не используются | Mixkit, «Latte art» — https://mixkit.co/free-stock-video/latte-art-810/ (исходник `mixkit-810-latte-art-pour-720.mp4`, 1280×720, 34 с) | **Mixkit Stock Video Free License** — бесплатно, коммерческое использование разрешено, атрибуция не нужна; исходник нельзя раздавать как сток (в репозиторий не кладём) |
-| `assets/latte-pour-poster.eace987c.webp` | постер того же видео — без JS и при `prefers-reduced-motion` | то же, кадр 33 с | то же |
+| `tools/build_sub_video.py` (собирал прежние `assets/latte-pour.*` и `latte-pour-poster.*` — видео первого экрана до `fixes-1612`, ещё раньше плитка «кофейная подписка»; файлы удалены 17.12.2026 по «да» владельца) | латте-арт, рисуется сердце | Mixkit, «Latte art» — https://mixkit.co/free-stock-video/latte-art-810/ (исходник `mixkit-810-latte-art-pour-720.mp4`, 1280×720, 34 с) | **Mixkit Stock Video Free License** — бесплатно, коммерческое использование разрешено, атрибуция не нужна; исходник нельзя раздавать как сток (в репозиторий не кладём) |
 | значки «маршрут» и «позвонить» (SVG-спрайт в разметке /, /kk/, /en/, символы `i-pin`, `i-phone`) | кнопки карточек точек и нижнего листа выбора филиала | **Lucide** 0.460.0, иконки `map-pin` и `phone` — https://lucide.dev (lucide-static) | **ISC** (часть исходников — Feather, MIT) |
 | значок WhatsApp (символ `i-wa` того же спрайта) | кнопка WhatsApp в карточках точек и в окне выбора филиала (заливка #25D366) | **Simple Icons** 13.21.0, иконка `whatsapp` — https://simpleicons.org | **CC0 1.0** (сам знак — товарный знак WhatsApp/Meta, используется для ссылки на чат) |
 | значки Instagram, YouTube, Threads (символы `i-ig`, `i-yt`, `i-th`) | ряд соцсетей в подвале (с 16.12.2026; до того — блок «загляните на кофе») | **Simple Icons** 13.21.0, иконки `instagram`, `youtube`, `threads` — https://simpleicons.org | **CC0 1.0** (сами знаки — товарные знаки Meta и Google, используются для ссылок на страницы сети) |
@@ -40,7 +39,7 @@ MP4 H.264 CRF 18 (~1,5 Мбит/с, faststart, XMP «создано ИИ»), Web
 склейка крупный план → общий и рывок на 1,0 с; `v11/kapuchino` владелец 14.12 назвал «слишком ИИшным».
 
 Постер карточки «Курица гриль» — `assets/grill-poster.29bffe58.webp` (1280×720, кадр 30 ролика, `tools/build_hero_video.py
---grill-poster`; был `grill-poster.e74142ba.webp` 910×512, файл остаётся). Сам ролик `assets/grill-closeup.701739c2.mp4` —
+--grill-poster`; был `grill-poster.e74142ba.webp` 910×512, удалён 17.12.2026). Сам ролик `assets/grill-closeup.701739c2.mp4` —
 910×512: для резкой карточки нужен исходник лучше (у владельца).
 
 ## Как подключено (видео)
