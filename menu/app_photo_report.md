@@ -2,7 +2,7 @@
 
 Built by `menu/match_app_photos.py` from the app list `menu-media.json` and `menu/app_photo_overrides.json` (owner 17.12.2026: the photos made for the app become the site menu photos). `menu/build_cards.py` crops each app photo to 4:5 around the dish and writes `img/app/<slug>.webp` (960×1200) and `-480.webp` (480×600); items without an app photo keep their current photo.
 
-Site card keys: 256 — with an app photo 144 (exact 107, by a rule or by hand 37), without 112. App items: 151 — used 144, not used 7.
+Site card keys: 256 — with an app photo 147 (exact 110, by a rule or by hand 37), without 109. App items: 154 — used 147, not used 7.
 
 ## Matched not literally (37) — check by eye: site key ← app item (rule)
 - Блины с бананом и с шоколадом [Сладкие завтраки] ← блины с бананом и шоколадом (words: the same words)
@@ -49,10 +49,11 @@ Site card keys: 256 — with an app photo 144 (exact 107, by a rule or by hand 3
 ## Ambiguous — more than one app item fits, not applied (0)
 - —
 
-## Doubtful pairs — not applied, for the owner (12)
+## Doubtful pairs — not applied, for the owner (16)
 
 A similar app item exists, but it is not clearly the same product. Add a pair to `menu/app_photo_overrides.json` to use it.
 
+- Запечённые вареники [Домашние блюда] ~ вареники (used by another item)
 - Капучино 0.3 + синнабон [Классический кофе] ~ капучино (used by another item)
 - Слойка с курицей и грибами [Выпечка] ~ пицца с курицей и грибами (used by another item) / альфредо с курицей и грибами (used by another item)
 - Малина-лимон [Авторские чаи] ~ чай малина-розмарин-лимон (used by another item)
@@ -68,14 +69,14 @@ Sections the rules leave alone (Торты (целиком), Полуфабри�
 - Чизкейк испанский [Торты (целиком)] ~ app «испанский чизкейк» (a portion, not the whole product)
 - Сникерс @ Торты (целиком) [Торты (целиком)] ~ app «сникерс» (a portion, not the whole product)
 - Фисташка-малина @ Торты (целиком) [Торты (целиком)] ~ app «фисташка-малина» (a portion, not the whole product)
+- Вареники @ Полуфабрикаты [Полуфабрикаты] ~ app «вареники» (a portion, not the whole product)
+- Самса с курицей @ Полуфабрикаты [Полуфабрикаты] ~ app «самса с курицей» (a portion, not the whole product)
+- Самса с говядиной @ Полуфабрикаты [Полуфабрикаты] ~ app «самса с говядиной» (a portion, not the whole product)
 
-Other items there, without a similar app item (16): Вупи-пай @ Торты (целиком), Фисташковый рулет @ Торты (целиком), Дубайский @ Торты (целиком), Вареники @ Полуфабрикаты, Самса с курицей @ Полуфабрикаты, Самса с говядиной @ Полуфабрикаты, Сырники классические @ Полуфабрикаты, Котлеты куриные, Котлеты говяжьи, Пельмени с говядиной, Манты с говядиной, Мякоть, Фарш, Рибай, Ти-бон, Сырники с иримшиком.
+Other items there, without a similar app item (13): Вупи-пай @ Торты (целиком), Фисташковый рулет @ Торты (целиком), Дубайский @ Торты (целиком), Сырники классические @ Полуфабрикаты, Котлеты куриные, Котлеты говяжьи, Пельмени с говядиной, Манты с говядиной, Мякоть, Фарш, Рибай, Ти-бон, Сырники с иримшиком.
 
-## Site items without an app photo — keep their current photo (112)
-- Сырники классические @ Сладкие завтраки [Сладкие завтраки] — img/menu/syrniki-klassicheskie-sladkie-zavtraki.webp
-- Самса с курицей @ Домашние блюда [Домашние блюда] — img/menu/samsa-s-kuricej-domashnie-blyuda.webp
-- Самса с говядиной @ Домашние блюда [Домашние блюда] — img/menu/samsa-s-govyadinoj-domashnie-blyuda.webp
-- Вареники @ Домашние блюда [Домашние блюда] — img/menu/vareniki-domashnie-blyuda.webp
+## Site items without an app photo — keep their current photo (109)
+- Сырники классические @ Сладкие завтраки [Сладкие завтраки] — img/app/syrniki-klassicheskie-sladkie-zavtraki-11533712.webp (a site-only photo, menu/site_photo_map.json)
 - Запечённые вареники [Домашние блюда] — no photo
 - Мини-самса из пельменей [Домашние блюда] — img/menu/mini-samsa-iz-pelmenej.webp
 - Курица гриль [Блюда на гриле] — no photo
@@ -194,7 +195,7 @@ Other items there, without a similar app item (16): Вупи-пай @ Торты
 - matcha s'mores — v11/matcha-smores-poster.jpg
 - ходзича ваниль кардамон — v11/hodzicha-vanil-kardamon-poster.jpg
 
-<details><summary>Matched exactly (107)</summary>
+<details><summary>Matched exactly (110)</summary>
 
 - Каша овсяная с гранолой и персиком ← каша овсяная с гранолой и персиком
 - Каша рисовая с гранолой и бананом ← каша рисовая с гранолой и бананом
@@ -258,6 +259,9 @@ Other items there, without a similar app item (16): Вупи-пай @ Торты
 - Томлёная говядина с картофельным пюре ← томлёная говядина с картофельным пюре
 - Говяжий шницель ← говяжий шницель
 - Томлёные рёбра ← томлёные рёбра
+- Самса с курицей @ Домашние блюда ← самса с курицей
+- Самса с говядиной @ Домашние блюда ← самса с говядиной
+- Вареники @ Домашние блюда ← вареники
 - Манты с рубленой говядиной и тыквой ← манты с рубленой говядиной и тыквой
 - Мясной сет ← мясной сет
 - Люля из говядины с салатом и питой ← люля из говядины с салатом и питой

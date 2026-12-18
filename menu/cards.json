@@ -476,11 +476,11 @@
     }
   },
   "Сырники классические @ Сладкие завтраки": {
-    "img": "img/menu/syrniki-klassicheskie-sladkie-zavtraki.webp",
-    "img480": "img/menu/syrniki-klassicheskie-sladkie-zavtraki-480.webp",
+    "img": "img/app/syrniki-klassicheskie-sladkie-zavtraki-11533712.webp",
+    "img480": "img/app/syrniki-klassicheskie-sladkie-zavtraki-11533712-480.webp",
     "ar": [
-      941,
-      941
+      960,
+      1200
     ],
     "w": "307 г",
     "kbju": {
@@ -1726,11 +1726,11 @@
     }
   },
   "Самса с курицей @ Домашние блюда": {
-    "img": "img/menu/samsa-s-kuricej-domashnie-blyuda.webp",
-    "img480": "img/menu/samsa-s-kuricej-domashnie-blyuda-480.webp",
+    "img": "img/app/samsa-s-kuricej-domashnie-blyuda.webp",
+    "img480": "img/app/samsa-s-kuricej-domashnie-blyuda-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "62 г",
     "kbju": {
@@ -1751,11 +1751,11 @@
     }
   },
   "Самса с говядиной @ Домашние блюда": {
-    "img": "img/menu/samsa-s-govyadinoj-domashnie-blyuda.webp",
-    "img480": "img/menu/samsa-s-govyadinoj-domashnie-blyuda-480.webp",
+    "img": "img/app/samsa-s-govyadinoj-domashnie-blyuda.webp",
+    "img480": "img/app/samsa-s-govyadinoj-domashnie-blyuda-480.webp",
     "ar": [
       960,
-      960
+      1200
     ],
     "w": "144 г",
     "kbju": {
@@ -1777,11 +1777,11 @@
     }
   },
   "Вареники @ Домашние блюда": {
-    "img": "img/menu/vareniki-domashnie-blyuda.webp",
-    "img480": "img/menu/vareniki-domashnie-blyuda-480.webp",
+    "img": "img/app/vareniki-domashnie-blyuda.webp",
+    "img480": "img/app/vareniki-domashnie-blyuda-480.webp",
     "ar": [
-      768,
-      768
+      960,
+      1200
     ],
     "w": "170 г",
     "kbju": {

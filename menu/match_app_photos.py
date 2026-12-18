@@ -181,7 +181,8 @@ def report_text(site, app, pairs, ambiguous, skipped, bad, near, cards):
     L += ['', '## Site items without an app photo — keep their current photo (%d)' % len(left)]
     for k in left:
         img = (cards.get(k) or {}).get('img')
-        L.append('- %s [%s] — %s' % (k, secs[k], img or 'no photo'))
+        site = ' (a site-only photo, menu/site_photo_map.json)' if img and img.startswith('img/app/') else ''
+        L.append('- %s [%s] — %s%s' % (k, secs[k], img or 'no photo', site))
     L += ['', '## App items not used on the site (%d)' % (len(app) - len(used))]
     L += ['- %s — %s' % (a, v['photo']) for a, v in app.items() if a not in used] or ['- —']
     L += ['', '<details><summary>Matched exactly (%d)</summary>\n' % len(exact)]

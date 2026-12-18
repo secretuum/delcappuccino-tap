@@ -6,7 +6,11 @@ menu/app_photo_map.json; menu/build_cards.py takes the app photo first: crop 4:5
 Guards: every matched item uses its app photo, under a new name; the overrides are applied; no photo is invented (the
 photo is the one of the matched app item, whole cakes / frozen goods / raw meat get none by the rules, the rest keep
 their old photo); the AI mark; the crop centres the dish; app files are never re-encoded in place.
+Site-only photos (owner 18.12.2026 «делай сам всё, причём тут приложение»; first — «Сырники классические», the old photo was
+poor quality): menu/site_photo_map.json {key: {photo, ai}}, the source in img/app/src/ (not in the app list), the same way
+before the app photo → img/app/<slug>-<source sha256[:8]>.webp (a new photo gets a new name by itself), «site:» in sources.json.
 Run from the repo root: python3 -m unittest discover -s tests -v"""
+import hashlib
 import io
 import json
 import os
@@ -84,7 +88,7 @@ class TestAppPhotoMap(unittest.TestCase):
         for key in ('Классический @ Ice tea', 'Медовик @ Торты (целиком)', 'Чизкейк испанский', 'Рибай', 'Манты с говядиной',
                     'Капучино 0.3 + синнабон', 'Малина-лимон', 'Курица гриль'):
             self.assertNotIn(key, self.map, '%s: doubtful or not the same product — not applied' % key)
-        self.assertEqual(len(self.map), 144)
+        self.assertEqual(len(self.map), 147)          # 144 (#107) + v15 samsa ×2, vareniki (#114)
 
 
 @unittest.skipIf(Image is None, 'needs Pillow')
@@ -92,19 +96,22 @@ class TestAppPhotosOnCards(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.map = load('menu', 'app_photo_map.json')
+        cls.site = {k: v for k, v in load('menu', 'site_photo_map.json').items() if not k.startswith('_')}
         cls.cards = load('menu', 'cards.json')
         cls.app_sources = load('img', 'app', 'sources.json')
         cls.menu_sources = load('img', 'menu', 'sources.json')
 
     def test_matched_items_use_the_app_photo(self):
         for key, e in self.map.items():
+            if key in self.site:                                # a site-only photo wins (TestSitePhotos)
+                continue
             c, sl = self.cards[key], bc.slug(key)
             self.assertEqual((c['img'], c['img480'], c['ar']), ('img/app/%s.webp' % sl, 'img/app/%s-480.webp' % sl, [960, 1200]), key)
             self.assertRegex(self.app_sources[sl], r'^app:%s:\d+:%s\+%s \[960, 1200\]$' % (re.escape(e['photo']), bc.APP_FMT, bc.APP_MARK), key)
 
     def test_others_keep_their_photo(self):
         for key, c in self.cards.items():
-            if key in self.map or not c.get('img'):
+            if key in self.map or key in self.site or not c.get('img'):
                 continue
             self.assertTrue(c['img'].startswith('img/menu/'), key)
             self.assertIn(os.path.basename(c['img'])[:-5], self.menu_sources, key)
@@ -139,6 +146,47 @@ class TestAppPhotosOnCards(unittest.TestCase):
         self.assertTrue(app, 'hits with app photos')
         for small, full, h in app:
             self.assertEqual((full, h), (small[:-9] + '.webp', '600'))
+
+
+@unittest.skipIf(Image is None, 'needs Pillow')
+class TestSitePhotos(unittest.TestCase):
+    """owner 18.12.2026: the site makes its own photos — menu/site_photo_map.json, sources in img/app/src/"""
+    @classmethod
+    def setUpClass(cls):
+        cls.site = {k: v for k, v in load('menu', 'site_photo_map.json').items() if not k.startswith('_')}
+        cls.cards = load('menu', 'cards.json')
+        cls.app_sources = load('img', 'app', 'sources.json')
+        cls.media = load('media', 'app', 'menu-media.json')['items']
+        cls.keys = {k for k, _, _ in mn.site_keys(os.path.join(ROOT, 'index.html'))}
+
+    def test_site_photos_on_cards(self):
+        self.assertTrue(self.site)
+        app_photos = {v.get('photo') for v in self.media.values()}
+        for key, e in self.site.items():
+            self.assertIn(key, self.keys, '%s: not a card key of the site menu' % key)
+            self.assertEqual(set(e), {'photo', 'ai'}, key)
+            self.assertTrue(e['photo'].startswith('img/app/src/'), '%s: the source lives in img/app/src/' % key)
+            self.assertNotIn(e['photo'], app_photos, key)
+            src = os.path.join(ROOT, e['photo'])
+            with open(src, 'rb') as f:
+                data = f.read()
+            if e['ai']:
+                self.assertEqual(xmp_ai.source_type(data), xmp_ai.SOURCE_TYPE, '%s: no XMP «made by AI» in the source' % e['photo'])
+            with Image.open(io.BytesIO(data)) as im:
+                self.assertGreaterEqual(im.width, 960, e['photo'])
+            sl = '%s-%s' % (bc.slug(key), hashlib.sha256(data).hexdigest()[:8])
+            c = self.cards[key]
+            self.assertEqual((c['img'], c['img480'], c['ar']), ('img/app/%s.webp' % sl, 'img/app/%s-480.webp' % sl, [960, 1200]), key)
+            self.assertEqual(self.app_sources[sl], 'site:%s:%d:%s+%s [960, 1200]' % (e['photo'], len(data), bc.APP_FMT, bc.APP_MARK), key)
+
+    def test_syrniki(self):
+        """owner 18.12: «Сырники классические» (sweet breakfasts) — the new photo; the frozen pack keeps its own photo"""
+        self.assertEqual(self.site['Сырники классические @ Сладкие завтраки'],
+                         {'photo': 'img/app/src/syrniki-klassicheskie.jpg', 'ai': True})
+        self.assertEqual(self.cards['Сырники классические @ Сладкие завтраки']['img'],
+                         'img/app/syrniki-klassicheskie-sladkie-zavtraki-11533712.webp')
+        self.assertTrue(self.cards['Сырники классические @ Полуфабрикаты']['img'].startswith('img/menu/'))
+        self.assertNotIn('сырники классические', self.media, 'the app list is not changed by a site photo')
 
 
 @unittest.skipIf(Image is None, 'needs Pillow')
@@ -196,6 +244,26 @@ class TestNeverInPlace(unittest.TestCase):
             self.assertEqual(rep.errors, 1, 'another source for an existing file — an error, not a silent re-encode')
             self.assertEqual(open(os.path.join(out, 'test.webp'), 'rb').read(), first)
             self.assertTrue(sources['test'].startswith('app:v1/a.jpg:'))
+
+    def test_site_photo_new_name_per_source(self):
+        """a site photo: <slug>-<source hash>; another source for the same dish — another name, no error, old file kept"""
+        with tempfile.TemporaryDirectory() as d:
+            src, out = os.path.join(d, 'src'), os.path.join(d, 'img')
+            os.makedirs(src)
+            Image.new('RGB', (1440, 2560), (200, 180, 160)).save(os.path.join(src, 'a.jpg'))
+            Image.new('RGB', (1440, 2560), (20, 80, 160)).save(os.path.join(src, 'b.jpg'))
+            item, sources, rep = {'name': 'Тест'}, {}, bc.Report()
+            h = {f: hashlib.sha256(open(os.path.join(src, f), 'rb').read()).hexdigest()[:8] for f in ('a.jpg', 'b.jpg')}
+            got = bc.handle_app_photo(item, {'photo': 'src/a.jpg', 'ai': True}, out, rep, False, sources, media=d, kind='site')
+            rel = os.path.relpath(out, ROOT).replace(os.sep, '/')
+            self.assertEqual(got, ('%s/test-%s.webp' % (rel, h['a.jpg']), '%s/test-%s-480.webp' % (rel, h['a.jpg']), [960, 1200]))
+            self.assertTrue(sources['test-' + h['a.jpg']].startswith('site:src/a.jpg:'))
+            got2 = bc.handle_app_photo(item, {'photo': 'src/b.jpg', 'ai': True}, out, rep, False, sources, media=d, kind='site')
+            self.assertEqual(got2[0], '%s/test-%s.webp' % (rel, h['b.jpg']))
+            self.assertEqual(rep.errors, 0)
+            self.assertEqual(sorted(os.listdir(out)), sorted('test-%s%s.webp' % (x, s) for x in h.values() for s in ('', '-480')))
+            with open(os.path.join(out, 'test-%s.webp' % h['b.jpg']), 'rb') as f:
+                self.assertEqual(xmp_ai.source_type(f.read()), xmp_ai.SOURCE_TYPE)
 
 
 if __name__ == '__main__':

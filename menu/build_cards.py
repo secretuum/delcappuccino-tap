@@ -35,7 +35,9 @@
     kk/en — по справочнику и pf_names; если переведены не все пункты, язык опускаем;
   • app photos first (owner 17.12.2026): a key in menu/app_photo_map.json (menu/match_app_photos.py) takes its photo from
     the app media folder (APP_MEDIA) — crop 4:5 around the dish → img/app/<slug>.webp 960×1200 + -480.webp, q85, XMP «AI» (handle_app_photo);
-    the rest below is for keys without an app photo;
+    site-only photos come before them (owner 18.12.2026: the site makes its own photos): a key in menu/site_photo_map.json
+    takes its source from img/app/src/ the same way → img/app/<slug>-<source sha256[:8]>.webp + -480.webp («site:» in sources.json);
+    the rest below is for keys without an app or site photo;
   • фото: drive_file из name_map.json (папка menu/menu_photos/, приоритет) или photo из iiko (url)
     → img/menu/<slug>.webp через PIL, ≤100 КБ, ≤960 px; img/menu/sources.json помнит источник
     каждого webp — перекодируем, когда источник сменился или по --refresh-photos; без PIL — без фото;
@@ -49,7 +51,7 @@
 
 Только стандартная библиотека; PIL — опционально, для фото.
 """
-import argparse, io, json, os, re, sys, urllib.request
+import argparse, hashlib, io, json, os, re, sys, urllib.request
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -760,7 +762,12 @@ def handle_photo(item, img_dir, rep, no_photos, refresh, photos_dir=None, drive_
 # webp q85 with the XMP mark «made by AI» (tools/xmp_ai.py, IPTC trainedAlgorithmicMedia) when the app item has "ai".
 # New names on purpose (phones, the service worker and Cloudflare keep img/menu/* for a long time). Such a file is never
 # re-encoded in place: when the app photo of a dish changes, the build reports an error — new photos need a new folder.
+# Site-only photos (owner 18.12.2026 «делай сам всё, причём тут приложение»): menu/site_photo_map.json {key: {photo, ai}},
+# photo — a source JPEG in the repo (img/app/src/, the app style, not in the app list). They come before the app photo and go
+# the same way (crop, sizes, q85, «AI» mark); the webp name carries the first 8 hex of the source sha256
+# (img/app/<slug>-<hash>.webp), so a new photo of a dish gets a new name by itself and never meets the app photo file.
 APP_MAP = os.path.join(HERE, 'app_photo_map.json')
+SITE_MAP = os.path.join(HERE, 'site_photo_map.json')
 APP_MEDIA = os.path.join(ROOT, 'media', 'app')
 APP_IMG = os.path.join(ROOT, 'img', 'app')
 APP_SIZES = ((960, 1200, ''), (480, 600, '-480'))          # (width, height, suffix)
@@ -843,25 +850,34 @@ def save_app_webp(src, dst, ai):
     return first, [APP_SIZES[0][0], APP_SIZES[0][1]]
 
 
-def load_app_map(path, rep):
-    """menu/app_photo_map.json {key: {app, photo, ai}} (menu/match_app_photos.py) → the same dict; no file — {}"""
+def load_app_map(path, rep, what='the app photo'):
+    """menu/app_photo_map.json {key: {app, photo, ai}} (menu/match_app_photos.py) or menu/site_photo_map.json {key: {photo,
+    ai}} (keys «_…» — notes) → the same dict; no file — {}"""
     if not path or not os.path.isfile(path):
         return {}
     with open(path, encoding='utf-8') as f:
-        m = json.load(f)
-    rep.add(f'{os.path.relpath(path, ROOT)}: {len(m)} keys take the app photo')
+        m = {k: v for k, v in json.load(f).items() if not k.startswith('_')}
+    rep.add(f'{os.path.relpath(path, ROOT)}: {len(m)} keys take {what}')
     return m
 
 
-def handle_app_photo(item, entry, app_img, rep, no_photos, sources, media=APP_MEDIA):
+def source_hash(path):
+    """first 8 hex of the sha256 of a file — the name part of a site photo (a new source → a new webp name)"""
+    with open(path, 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()[:8]
+
+
+def handle_app_photo(item, entry, app_img, rep, no_photos, sources, media=APP_MEDIA, kind='app'):
     """→ (960 webp path, 480 webp path, [w, h]) from the app photo of the key, or (None, None, None) — then the caller
-    uses the old photo. sources — img/app/sources.json {slug: 'app:<photo>:<bytes>:<APP_FMT>+<APP_MARK> [w, h]'}"""
+    uses the old photo. sources — img/app/sources.json {slug: 'app:<photo>:<bytes>:<APP_FMT>+<APP_MARK> [w, h]'}.
+    kind 'site' — a site-only photo (menu/site_photo_map.json, photo from the repo root): the name is <slug>-<source hash>,
+    the manifest line starts with «site:»"""
     src = os.path.join(media, entry['photo'])
     if not os.path.isfile(src):
-        rep.add(f'  no app photo file {entry["photo"]}: {item["name"]} — the old photo stays', error=True)
+        rep.add(f'  no {kind} photo file {entry["photo"]}: {item["name"]} — the old photo stays', error=True)
         return None, None, None
-    sign = f'app:{entry["photo"]}:{os.path.getsize(src)}:{APP_FMT}+{APP_MARK}'
-    sl = slug(item['name'])
+    sign = f'{kind}:{entry["photo"]}:{os.path.getsize(src)}:{APP_FMT}+{APP_MARK}'
+    sl = slug(item['name']) + (f'-{source_hash(src)}' if kind == 'site' else '')
     rel = f'{os.path.relpath(app_img, ROOT)}/{sl}.webp'.replace(os.sep, '/')
     rel480 = rel[:-5] + '-480.webp'
     dst, dst480 = os.path.join(app_img, f'{sl}.webp'), os.path.join(app_img, f'{sl}-480.webp')
@@ -874,15 +890,15 @@ def handle_app_photo(item, entry, app_img, rep, no_photos, sources, media=APP_ME
                 f'never re-encoded in place: move APP_IMG to a new folder for new app photos. Kept as is: {item["name"]}', error=True)
         return (rel, rel480, json.loads(cur.split(' ', 1)[1])) if have and ' ' in cur else (None, None, None)
     if no_photos:
-        rep.add(f'  app photo skipped (--no-photos): {item["name"]}')
+        rep.add(f'  {kind} photo skipped (--no-photos): {item["name"]}')
         return None, None, None
     try:
         size, ar = save_app_webp(src, dst, entry.get('ai'))
     except TooSmall as e:
-        rep.add(f'  app photo too small ({e}): {item["name"]} — the old photo stays', error=True)
+        rep.add(f'  {kind} photo too small ({e}): {item["name"]} — the old photo stays', error=True)
         return None, None, None
     sources[sl] = f'{sign} {json.dumps(ar)}'
-    rep.add(f'  app photo: {rel} ({size // 1024} KB, {os.path.getsize(dst480) // 1024} KB@480) ← app {entry["photo"]}')
+    rep.add(f'  {kind} photo: {rel} ({size // 1024} KB, {os.path.getsize(dst480) // 1024} KB@480) ← {kind} {entry["photo"]}')
     return rel, rel480, ar
 
 
@@ -1035,7 +1051,7 @@ def display_name(key):
 # ── сборка ──────────────────────────────────────────────────────────────────
 def build(iiko_path, ttk_path, ref_path, out_path, img_dir, index_html=None, no_photos=False, refresh=False, rep=None,
           name_map=None, photos_dir=None, recipes=None, recipes_report=None, descriptions=None, descriptions_report=None,
-          pf_names=None, app_map=None, app_img=None):
+          pf_names=None, app_map=None, app_img=None, site_map=None):
     rep = rep or Report()
     with open(ref_path, encoding='utf-8') as f:
         ref = Ref(json.load(f))
@@ -1049,12 +1065,13 @@ def build(iiko_path, ttk_path, ref_path, out_path, img_dir, index_html=None, no_
                           apply_name_map(load_export(ttk_path, rep), rev, 'ttk', rep))
     have = {str(it['name']).strip() for it in items}
     app = load_app_map(app_map, rep)
+    site_ph = load_app_map(site_map, rep, 'a site photo')
     app_img = app_img or APP_IMG
     for site in drive:                              # позиция только с фото из папки — карточка с одним фото
         if site not in have:
             items.append({'src': ['drive'], 'name': site})
             have.add(site)
-    for site in app:                                # only an app photo — a card with the photo alone
+    for site in [*site_ph, *app]:                   # only a site or an app photo — a card with the photo alone
         if site not in have:
             items.append({'src': ['app'], 'name': site})
             have.add(site)
@@ -1092,7 +1109,9 @@ def build(iiko_path, ttk_path, ref_path, out_path, img_dir, index_html=None, no_
         card = {}
         recipe = recipes.get(name)
         img = None
-        if name in app:                             # the app photo first (owner 17.12.2026); it fails — the old photo
+        if name in site_ph:                         # a site-only photo first (owner 18.12.2026); it fails — the app photo
+            img, img480, ar = handle_app_photo(it, site_ph[name], app_img, rep, no_photos, app_sources, media=ROOT, kind='site')
+        if not img and name in app:                 # the app photo (owner 17.12.2026); it fails — the old photo
             img, img480, ar = handle_app_photo(it, app[name], app_img, rep, no_photos, app_sources)
         if not img:
             img, img480, ar = handle_photo(it, img_dir, rep, no_photos, refresh, photos_dir, drive.get(name), sources)
@@ -1185,7 +1204,9 @@ def build(iiko_path, ttk_path, ref_path, out_path, img_dir, index_html=None, no_
             json.dump(dict(sorted(sources.items())), f, ensure_ascii=False, indent=1)
             f.write('\n')
         if app_sources:                             # app files are never deleted here: an unused one stays (and is listed)
-            unused = sorted(set(app_sources) - {slug(k) for k in app})
+            pre = os.path.relpath(app_img, ROOT).replace(os.sep, '/') + '/'
+            used = {c['img'][len(pre):-5] for c in cards.values() if c.get('img', '').startswith(pre)}   # site photos too
+            unused = sorted(set(app_sources) - {slug(k) for k in app} - used)
             for sl in unused:
                 rep.add(f'  app photo no longer used (kept): {os.path.relpath(app_img, ROOT)}/{sl}.webp')
             with open(app_sources_path, 'w', encoding='utf-8') as f:
@@ -1314,6 +1335,7 @@ def main(argv=None):
     ap.add_argument('--name-map', default=os.path.join(HERE, 'name_map.json'), help='сайт → key iiko / drive_file (match_names.py, match_photos.py)')
     ap.add_argument('--photos-dir', default=os.path.join(HERE, 'menu_photos'), help='папка исходников фото (drive_file относительно неё)')
     ap.add_argument('--app-map', default=APP_MAP, help='key → app photo (menu/match_app_photos.py); these keys take the app photo first')
+    ap.add_argument('--site-map', default=SITE_MAP, help='key → site-only photo (img/app/src/); these keys take it before the app photo')
     ap.add_argument('--app-img-dir', default=APP_IMG, help='where the webp files from app photos go (img/app)')
     ap.add_argument('--recipes', default=os.path.join(HERE, 'recipes_est.json'), help='оценочные составы (fallback после ТТК)')
     ap.add_argument('--pf-names', default=os.path.join(HERE, 'pf_names.json'), help='человеческие имена полуфабрикатов для состава')
@@ -1328,7 +1350,8 @@ def main(argv=None):
     cards, rep = build(a.iiko, a.ttk, a.ref, a.out, a.img_dir, a.menu, a.no_photos, a.refresh_photos, name_map=a.name_map,
                        photos_dir=a.photos_dir, recipes=a.recipes, recipes_report=None if a.dry_run else a.recipes_report,
                        descriptions=a.descriptions, descriptions_report=None if a.dry_run else a.descriptions_report,
-                       pf_names=a.pf_names, app_map=a.app_map, app_img=a.app_img_dir)
+                       pf_names=a.pf_names, app_map=a.app_map, app_img=a.app_img_dir,
+                       site_map=a.site_map)
     if not a.dry_run:
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(cards, f, ensure_ascii=False, indent=2)
