@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-18",
   "base": "https://tap.delcappuccino.kz/media/app/",
   "home": {
     "video": null,
@@ -794,6 +794,26 @@
     },
     "рибай на кости": {
       "photo": "v13/ribaj-na-kosti.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "сырники классические": {
+      "photo": "v15/syrniki-klassicheskie.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "самса с говядиной": {
+      "photo": "v15/samsa-s-govyadinoj.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "самса с курицей": {
+      "photo": "v15/samsa-s-kuricej.jpg",
+      "dark": false,
+      "ai": true
+    },
+    "вареники": {
+      "photo": "v15/vareniki.jpg",
       "dark": false,
       "ai": true
     }
