@@ -1,0 +1,7 @@
+{
+ "_meta": "Site-only menu photos (owner 18.12.2026: «делай сам всё, причём тут приложение»): dish photos made for the site in the app style, not in the app list menu-media.json. Key — the site card key (match_names.site_keys, «name @ section» when the name is in several sections); photo — the source JPEG from the repo root (img/app/src/, 1440×2560, XMP «AI» mark); ai — put the XMP «AI» mark in the webp. menu/build_cards.py takes these FIRST (before the app photo and the old photo): the same crop 4:5, sizes and q85 as the app photos → img/app/<slug>-<first 8 hex of the source sha256>.webp + -480.webp, manifest line «site:<photo>:…» in img/app/sources.json. A new photo for a dish = a new source file name (never new bytes under the old name); the hash gives the webp a new name by itself. «Сырники классические» — owner 18.12: the old (Kaspi) photo is poor quality; the new one shows the caramel sauce of the card text.",
+ "Сырники классические @ Сладкие завтраки": {
+  "photo": "img/app/src/syrniki-klassicheskie.jpg",
+  "ai": true
+ }
+}
