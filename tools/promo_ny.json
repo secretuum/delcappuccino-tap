@@ -147,44 +147,29 @@
     "ru": {
       "gift": "в подарок",
       "order": "Заказать в WhatsApp",
-      "point": "Точка:",
-      "none": "не выбрана",
-      "change": "сменить",
-      "pick": "выбрать",
       "choose": "Выберите точку",
       "locating": "Ищем ближайшую точку…",
       "ended": "Новогодняя акция завершена",
-      "row": "Новогодние сеты и акции",
-      "close": "Закрыть",
-      "of": "из"
+      "row": "Новогодние сеты",
+      "close": "Закрыть"
     },
     "kk": {
       "gift": "сыйлыққа",
       "order": "WhatsApp арқылы тапсырыс беру",
-      "point": "Филиал:",
-      "none": "таңдалмаған",
-      "change": "ауыстыру",
-      "pick": "таңдау",
       "choose": "Филиалды таңдаңыз",
       "locating": "Ең жақын филиалды іздеп жатырмыз…",
       "ended": "Жаңа жылдық акция аяқталды",
-      "row": "Жаңа жылдық сеттер мен акциялар",
-      "close": "Жабу",
-      "of": "/"
+      "row": "Жаңа жылдық сеттер",
+      "close": "Жабу"
     },
     "en": {
       "gift": "free",
       "order": "Order on WhatsApp",
-      "point": "Branch:",
-      "none": "not chosen",
-      "change": "change",
-      "pick": "choose",
       "choose": "Choose a branch",
       "locating": "Finding the nearest branch…",
       "ended": "The New Year offer has ended",
-      "row": "New Year sets and offers",
-      "close": "Close",
-      "of": "of"
+      "row": "New Year sets",
+      "close": "Close"
     }
   },
   "sets": [
@@ -285,10 +270,10 @@
         }
       ],
       "built": {
-        "img": "img/promo/ny-set1.c9043e62.webp",
-        "img2x": "img/promo/ny-set1-2x.52e4665e.webp",
+        "img": "img/promo/ny-set1.2607cf50.webp",
+        "img2x": "img/promo/ny-set1-2x.4d7070ec.webp",
         "w": 540,
-        "h": 675
+        "h": 720
       }
     },
     {
@@ -377,10 +362,10 @@
         }
       ],
       "built": {
-        "img": "img/promo/ny-set2.bb435747.webp",
-        "img2x": "img/promo/ny-set2-2x.cd4fcf62.webp",
+        "img": "img/promo/ny-set2.a69ec59f.webp",
+        "img2x": "img/promo/ny-set2-2x.1e086d05.webp",
         "w": 540,
-        "h": 675
+        "h": 720
       }
     },
     {
@@ -494,10 +479,10 @@
         }
       ],
       "built": {
-        "img": "img/promo/ny-set3.6e6e722c.webp",
-        "img2x": "img/promo/ny-set3-2x.be878007.webp",
+        "img": "img/promo/ny-set3.341affc6.webp",
+        "img2x": "img/promo/ny-set3-2x.42dc54d2.webp",
         "w": 540,
-        "h": 675
+        "h": 720
       }
     }
   ],

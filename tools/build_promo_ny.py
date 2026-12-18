@@ -9,9 +9,11 @@ price on a cream plate; a «в подарок» badge by the cake; a small visib
 21) and the XMP «made by AI» mark in every file. All texts and positions come from tools/promo_ny.json; text in Onest
 (assets/fonts, the four subsets picked per character).
 
-Formats: «4x5» 1080×1350 — the site card picture (img/promo/ny-set<n>.<hash>.webp 540×675 and -2x 1080×1350, ≤ 150 KB,
-names written back into promo_ny.json «built») and the feed poster; «9x16» 1080×1920 — the stories poster. Layout positions
-are fractions of the «stage» (the free middle of the background between the title and the price), so one layout serves both.
+Formats: «site» 1080×1440 (3:4, the whole background) — the slides of the New Year block of the site
+(img/promo/ny-set<n>.<hash>.webp 540×720 and -2x 1080×1440, ≤ 150 KB, names written back into promo_ny.json «built»; the
+bottom band stays clear for the order button, the top for the story bars); «4x5» 1080×1350 — the feed poster; «9x16»
+1080×1920 — the stories poster. Layout positions are fractions of the «stage» (the free middle of the background between the
+title and the price) and dish widths are scaled per format, so one layout serves all three.
 
 Run from the repo root (Pillow only):
     python3 tools/build_promo_ny.py                    # site card pictures → img/promo/, promo_ny.json «built»
@@ -44,6 +46,11 @@ LANGS = ('ru', 'kk', 'en')
 # format: canvas, background (crop top, crop bottom in source px), title y, stage (y0, y1), price plate centre y, foot y,
 # scale of the dishes (the tall stories frame has more room)
 FORMATS = {
+    # the site picture (promo-ny-hero-1812, owner 18.12: the block is one picture with one button over its bottom, like the
+    # hero): the whole 3:4 background; the band under «Изображения созданы ИИ» (y > 1225) stays clear for the button,
+    # the top 60 px (the bow) for the story bars. 'clear' — y from which nothing but the background is drawn (checked)
+    'site': {'size': (1080, 1440), 'bg': 'img/promo/src/fon-3x4.jpg', 'crop': (0, 0), 'title': 186, 'stage': (316, 1070),
+             'scale': 0.9, 'price': 1122, 'foot': 1186, 'clear': 1225},
     '4x5': {'size': (1080, 1350), 'bg': 'img/promo/src/fon-3x4.jpg', 'crop': (30, 114), 'title': 214, 'stage': (340, 1180),
             'price': 1222, 'foot': 1318},
     '9x16': {'size': (1080, 1920), 'bg': 'img/promo/src/fon-9x16.jpg', 'crop': (0, 0), 'title': 300, 'stage': (540, 1590), 'scale': 1.22,
@@ -353,6 +360,8 @@ def compose(data, s, fmt, lang='ru', url=False, check=None):
     for it, box, ob in placed:
         if ob[1] < title_bottom - 10 or ob[3] > plate[1] - 4:
             warn.append('%s %s: dish %s runs into the title or the price' % (fmt, lang, it['id']))
+    if F.get('clear') and (plate[3] > F['clear'] or F['foot'] + 30 > F['clear']):
+        warn.append('%s %s: the price or the AI note runs into the band of the button' % (fmt, lang))
     # foot: the AI line (and the site on posters)
     foot = T['ai'] + ('  ·  tap.delcappuccino.kz' if url else '')
     draw_text(img, (W / 2, F['foot']), foot, 22, 400, CREAM + (190,), 'c')
@@ -379,10 +388,10 @@ def write(data_bytes, stem):
 
 def build(data, preview=None):
     os.makedirs(os.path.join(ROOT, OUT), exist_ok=True)
-    W, H = FORMATS['4x5']['size']
+    W, H = FORMATS['site']['size']
     warn = []
     for s in data['sets']:
-        big = compose(data, s, '4x5', check=warn)
+        big = compose(data, s, 'site', check=warn)
         if warn:
             sys.exit('build_promo_ny: set %d layout:\n  ' % s['n'] + '\n  '.join(warn))
         small = big.resize((W // 2, H // 2), Image.LANCZOS)
@@ -400,7 +409,7 @@ def posters(data, out, only=None):
     for s in data['sets']:
         if only and s['n'] not in only:
             continue
-        for fmt in FORMATS:
+        for fmt in ('4x5', '9x16'):
             warn = []
             im = compose(data, s, fmt, url=True, check=warn)
             for w in warn:
