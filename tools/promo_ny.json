@@ -1,0 +1,522 @@
+{
+  "about": "New Year sets in «акции» on /, /kk/, /en/ (owner 18.12.2026). The ONE data file of the promo: sets, items, amounts, prices, pictures, layout, dates, branches, order text. The direct link is https://tap.delcappuccino.kz/#novyi-god (frozen: it runs in paid ads; the id lives on the promo row of the page, so the link lands on «акции» even after the end). Pictures: each item photo is cut out once by tools/cut_promo_ny.py (needs onnxruntime, → img/promo/cut/<id>.webp; plate: [cx, cy, rx, ry] puts back a white plate the model drops), then python3 tools/build_promo_ny.py lays the dishes out on the festive background (img/promo/src/fon-*.jpg) with the texts of «title» and «poster» → img/promo/, names written back into «built» (--poster DIR: the ad posters, outside the repo); then python3 tools/seo_jsonld.py (assets/promo.<hash>.js with this data), then python3 tools/sw_version.py. tools/seo_jsonld.py refuses to build while a set has no price, no items, an item without a name or amount, or no built picture.",
+  "id": "novyi-god",
+  "start": null,
+  "end": null,
+  "dates_note": "start/end: «YYYY-MM-DD» (Almaty time, both days included) or null. end null = the promo runs until a date is set (owner 18.12: no dates for now, do not show them). After the end the cards hide by themselves in the browser (no deploy); /#novyi-god then lands on «акции» with the «ended» note.",
+  "branches": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05"
+  ],
+  "branches_note": "branch numbers as in BRANCHES of index.html (n: «01 · …»); owner 18.12: all branches sell the sets for now. Cut the list to stop a branch.",
+  "order": {
+    "ru": "Здравствуйте! Хочу заказать новогодний сет №{n} ({price})",
+    "kk": "Сәлеметсіз бе! Жаңа жылдық №{n} сетке тапсырыс бергім келеді ({price})",
+    "en": "Hello! I'd like to order New Year set No. {n} ({price})"
+  },
+  "units": {
+    "kg": {
+      "ru": "кг",
+      "kk": "кг",
+      "en": "kg"
+    },
+    "g": {
+      "ru": "г",
+      "kk": "г",
+      "en": "g"
+    },
+    "l": {
+      "ru": "л",
+      "kk": "л",
+      "en": "L"
+    },
+    "pcs": {
+      "ru": "шт",
+      "kk": "дана",
+      "en": [
+        "pc",
+        "pcs"
+      ]
+    }
+  },
+  "items": {
+    "kurica": {
+      "ru": "Курица гриль",
+      "kk": "Грильдегі тауық",
+      "en": "Grilled chicken",
+      "photo": "img/promo/src/kurica-gril-celikom.jpg",
+      "why": "new app-style image 18.12 (whole grilled chicken, v14, AI, XMP)",
+      "plate": [
+        0.5,
+        0.54,
+        0.444,
+        0.146
+      ]
+    },
+    "kartoshka": {
+      "ru": "Картошка",
+      "kk": "Картоп",
+      "en": "Potatoes",
+      "photo": "img/app/kartofelnye-dolki.webp",
+      "why": "potato side (owner via the main terminal 18.12: wedges): app photo «Картофельные дольки» (v13); label stays «Картошка»"
+    },
+    "olivie": {
+      "ru": "Оливье",
+      "kk": "Оливье салаты",
+      "en": "Olivier salad",
+      "photo": "img/promo/src/olivye-1kg.jpg",
+      "why": "new app-style image 18.12 (olivier bowl, v14, AI, XMP)"
+    },
+    "samsa_g": {
+      "ru": "Самса с говядиной",
+      "kk": "Сиыр етімен самса",
+      "en": "Beef samsa",
+      "photo": "img/promo/src/samsa-s-govyadinoj-8sht.jpg",
+      "why": "new app-style image 18.12 (8 samsa, v14, AI, XMP)",
+      "plate": [
+        0.507,
+        0.49,
+        0.457,
+        0.229
+      ]
+    },
+    "samsa_k": {
+      "ru": "Самса с курицей",
+      "kk": "Тауық етімен самса",
+      "en": "Chicken samsa",
+      "photo": "img/promo/src/samsa-s-kuricej-8sht.jpg",
+      "why": "new app-style image 18.12 (8 samsa, v14, AI, XMP)",
+      "plate": [
+        0.507,
+        0.5,
+        0.454,
+        0.1875
+      ]
+    },
+    "mors": {
+      "ru": "Морс",
+      "kk": "Морс",
+      "en": "Mors (berry drink)",
+      "photo": "img/promo/src/mors-2l.jpg",
+      "why": "new app-style image 18.12 (jug of mors and a glass, v14, AI, XMP)"
+    },
+    "tort": {
+      "ru": "Торт «Молочная девочка»",
+      "kk": "«Сүтті қыз» торты",
+      "en": "Milk Girl cake",
+      "photo": "img/promo/src/molochnaya-devochka-celikom.jpg",
+      "why": "new app-style image 18.12 (whole cake, v14, AI, XMP)"
+    },
+    "manty": {
+      "ru": "Манты",
+      "kk": "Мәнті",
+      "en": "Manti",
+      "photo": "img/app/manty-s-rublenoj-govyadinoj-i-tykvoj.webp",
+      "why": "app photo (v13)",
+      "plate": [
+        0.501,
+        0.485,
+        0.449,
+        0.286
+      ]
+    },
+    "tibon": {
+      "ru": "Ти-бон стейк",
+      "kk": "Ти-бон стейк",
+      "en": "T-bone steak",
+      "photo": "img/app/ti-bon-stejk-s-molodym-kartofelem.webp",
+      "why": "app photo (v13)"
+    },
+    "ribaj": {
+      "ru": "Рибай стейк",
+      "kk": "Рибай стейк",
+      "en": "Ribeye steak",
+      "photo": "img/app/ribaj-na-kosti.webp",
+      "why": "app photo (v13)"
+    }
+  },
+  "title": {
+    "ru": "Новогодний сет",
+    "kk": "Жаңа жылдық сет",
+    "en": "New Year set"
+  },
+  "ui": {
+    "ru": {
+      "gift": "в подарок",
+      "order": "Заказать в WhatsApp",
+      "point": "Точка:",
+      "none": "не выбрана",
+      "change": "сменить",
+      "pick": "выбрать",
+      "choose": "Выберите точку",
+      "locating": "Ищем ближайшую точку…",
+      "ended": "Новогодняя акция завершена",
+      "row": "Новогодние сеты и акции",
+      "close": "Закрыть",
+      "of": "из"
+    },
+    "kk": {
+      "gift": "сыйлыққа",
+      "order": "WhatsApp арқылы тапсырыс беру",
+      "point": "Филиал:",
+      "none": "таңдалмаған",
+      "change": "ауыстыру",
+      "pick": "таңдау",
+      "choose": "Филиалды таңдаңыз",
+      "locating": "Ең жақын филиалды іздеп жатырмыз…",
+      "ended": "Жаңа жылдық акция аяқталды",
+      "row": "Жаңа жылдық сеттер мен акциялар",
+      "close": "Жабу",
+      "of": "/"
+    },
+    "en": {
+      "gift": "free",
+      "order": "Order on WhatsApp",
+      "point": "Branch:",
+      "none": "not chosen",
+      "change": "change",
+      "pick": "choose",
+      "choose": "Choose a branch",
+      "locating": "Finding the nearest branch…",
+      "ended": "The New Year offer has ended",
+      "row": "New Year sets and offers",
+      "close": "Close",
+      "of": "of"
+    }
+  },
+  "sets": [
+    {
+      "n": 1,
+      "by": {
+        "ru": "с курицей гриль",
+        "kk": "грильдегі тауықпен",
+        "en": "with grilled chicken"
+      },
+      "price": 24000,
+      "items": [
+        {
+          "id": "kurica",
+          "qty": 1,
+          "unit": "kg",
+          "at": [
+            0.5,
+            0.49,
+            0.36
+          ],
+          "label": null
+        },
+        {
+          "id": "kartoshka",
+          "qty": 400,
+          "unit": "g",
+          "at": [
+            0.17,
+            0.5,
+            0.18
+          ],
+          "label": null
+        },
+        {
+          "id": "olivie",
+          "qty": 1,
+          "unit": "kg",
+          "at": [
+            0.83,
+            0.5,
+            0.21
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_g",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.18,
+            0.14,
+            0.22
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_k",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.82,
+            0.14,
+            0.23
+          ],
+          "label": null
+        },
+        {
+          "id": "mors",
+          "qty": 2,
+          "unit": "l",
+          "at": [
+            0.5,
+            0.13,
+            0.12
+          ],
+          "label": null
+        },
+        {
+          "id": "tort",
+          "qty": 1,
+          "unit": "kg",
+          "gift": true,
+          "at": [
+            0.4,
+            0.87,
+            0.24
+          ],
+          "label": [
+            0.55,
+            0.84,
+            "l"
+          ],
+          "badge": [
+            0.0,
+            0.3
+          ]
+        }
+      ],
+      "built": {
+        "img": "img/promo/ny-set1.c9043e62.webp",
+        "img2x": "img/promo/ny-set1-2x.52e4665e.webp",
+        "w": 540,
+        "h": 675
+      }
+    },
+    {
+      "n": 2,
+      "by": {
+        "ru": "с мантами",
+        "kk": "мәнтімен",
+        "en": "with manti"
+      },
+      "price": 30000,
+      "items": [
+        {
+          "id": "manty",
+          "qty": 50,
+          "unit": "pcs",
+          "at": [
+            0.5,
+            0.5,
+            0.36
+          ],
+          "label": null
+        },
+        {
+          "id": "olivie",
+          "qty": 1,
+          "unit": "kg",
+          "at": [
+            0.16,
+            0.52,
+            0.21
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_g",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.26,
+            0.14,
+            0.24
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_k",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.74,
+            0.14,
+            0.25
+          ],
+          "label": null
+        },
+        {
+          "id": "mors",
+          "qty": 2,
+          "unit": "l",
+          "at": [
+            0.85,
+            0.5,
+            0.12
+          ],
+          "label": null
+        },
+        {
+          "id": "tort",
+          "qty": 1,
+          "unit": "kg",
+          "gift": true,
+          "at": [
+            0.4,
+            0.87,
+            0.24
+          ],
+          "label": [
+            0.55,
+            0.84,
+            "l"
+          ],
+          "badge": [
+            0.0,
+            0.3
+          ]
+        }
+      ],
+      "built": {
+        "img": "img/promo/ny-set2.bb435747.webp",
+        "img2x": "img/promo/ny-set2-2x.cd4fcf62.webp",
+        "w": 540,
+        "h": 675
+      }
+    },
+    {
+      "n": 3,
+      "by": {
+        "ru": "со стейками",
+        "kk": "стейктермен",
+        "en": "with steaks"
+      },
+      "price": 30000,
+      "items": [
+        {
+          "id": "kurica",
+          "qty": 1,
+          "unit": "kg",
+          "at": [
+            0.5,
+            0.41,
+            0.28
+          ],
+          "label": null
+        },
+        {
+          "id": "tibon",
+          "qty": 1,
+          "unit": "pcs",
+          "at": [
+            0.18,
+            0.42,
+            0.24
+          ],
+          "label": null
+        },
+        {
+          "id": "ribaj",
+          "qty": 1,
+          "unit": "pcs",
+          "at": [
+            0.82,
+            0.42,
+            0.24
+          ],
+          "label": null
+        },
+        {
+          "id": "kartoshka",
+          "qty": 400,
+          "unit": "g",
+          "at": [
+            0.22,
+            0.76,
+            0.14
+          ],
+          "label": null
+        },
+        {
+          "id": "olivie",
+          "qty": 1,
+          "unit": "kg",
+          "at": [
+            0.78,
+            0.76,
+            0.17
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_g",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.18,
+            0.11,
+            0.2
+          ],
+          "label": null
+        },
+        {
+          "id": "samsa_k",
+          "qty": 8,
+          "unit": "pcs",
+          "at": [
+            0.82,
+            0.11,
+            0.21
+          ],
+          "label": null
+        },
+        {
+          "id": "mors",
+          "qty": 2,
+          "unit": "l",
+          "at": [
+            0.5,
+            0.1,
+            0.1
+          ],
+          "label": null
+        },
+        {
+          "id": "tort",
+          "qty": 1,
+          "unit": "kg",
+          "gift": true,
+          "at": [
+            0.5,
+            0.765,
+            0.19
+          ],
+          "label": null
+        }
+      ],
+      "built": {
+        "img": "img/promo/ny-set3.6e6e722c.webp",
+        "img2x": "img/promo/ny-set3-2x.be878007.webp",
+        "w": 540,
+        "h": 675
+      }
+    }
+  ],
+  "poster": {
+    "ru": {
+      "gift": "в подарок",
+      "price": "Стоимость сета",
+      "ai": "Изображения созданы ИИ"
+    },
+    "kk": {
+      "gift": "сыйлыққа",
+      "price": "Сет бағасы",
+      "ai": "Суреттер ЖИ көмегімен жасалған"
+    },
+    "en": {
+      "gift": "free",
+      "price": "Set price",
+      "ai": "Images made with AI"
+    }
+  },
+  "layout_note": "set items: at [cx, cy, w] — the dish centre (x of the width, y of the free middle «stage» under the title and above the price) and its width, fractions; label null = name and amount right under the dish, or [x, y, l|r|c] beside it with a thin line; badge [x, y] — where the «в подарок» sticker sits on the gift dish (fractions of the dish). The build refuses a layout where text lies on a dish or other text or runs into the title or the price."
+}
