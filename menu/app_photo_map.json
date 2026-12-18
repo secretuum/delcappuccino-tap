@@ -339,6 +339,21 @@
   "photo": "v13/tomlenye-rebra.jpg",
   "ai": true
  },
+ "Самса с курицей @ Домашние блюда": {
+  "app": "самса с курицей",
+  "photo": "v15/samsa-s-kuricej.jpg",
+  "ai": true
+ },
+ "Самса с говядиной @ Домашние блюда": {
+  "app": "самса с говядиной",
+  "photo": "v15/samsa-s-govyadinoj.jpg",
+  "ai": true
+ },
+ "Вареники @ Домашние блюда": {
+  "app": "вареники",
+  "photo": "v15/vareniki.jpg",
+  "ai": true
+ },
  "Манты с рубленой говядиной и тыквой": {
   "app": "манты с рубленой говядиной и тыквой",
   "photo": "v13/manty-s-rublenoj-govyadinoj-i-tykvoj.jpg",

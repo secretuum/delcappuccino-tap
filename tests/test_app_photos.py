@@ -88,7 +88,7 @@ class TestAppPhotoMap(unittest.TestCase):
         for key in ('Классический @ Ice tea', 'Медовик @ Торты (целиком)', 'Чизкейк испанский', 'Рибай', 'Манты с говядиной',
                     'Капучино 0.3 + синнабон', 'Малина-лимон', 'Курица гриль'):
             self.assertNotIn(key, self.map, '%s: doubtful or not the same product — not applied' % key)
-        self.assertEqual(len(self.map), 144)
+        self.assertEqual(len(self.map), 147)          # 144 (#107) + v15 samsa ×2, vareniki (#114)
 
 
 @unittest.skipIf(Image is None, 'needs Pillow')
