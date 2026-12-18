@@ -1560,15 +1560,18 @@ def promo_card(html, lang):
     root = '' if lang == 'ru' else '/'
     href, click = ('%s-%s' % ('/' + GRILL_HASH, lang), "track('cta_grill')") if lang != 'ru' else (GRILL_HASH, 'event.preventDefault();openGrill()')
     V = GRILL_VIDEO
-    return ('    <a class="promo-card grill-promo" href="%s" onclick="%s" aria-label="%s">\n'
+    return ('    <div id="%s">\n' % PROMO_NY_ID +
+            '    <a class="promo-card grill-promo" href="%s" onclick="%s" aria-label="%s">\n'
             '      <video class="grill-video" poster="%s%s" width="%d" height="%d" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true">'
             '<source src="%s%s" type="video/mp4"></video>\n'
             '      <span class="sticker">%s</span>\n'
             '      <span class="pc-cap" aria-hidden="true"><span><b class="t-big">%s</b><small>%s</small></span>'
             '<span class="grill-price">%s<span class="sale">%s</span></span></span>\n'
             '    </a>\n'
+            '    </div>\n'
+            '%s\n'
             % (href, click, H.escape(label), root, V['poster'], V['w'], V['h'], root, V['mp4'], e(d['sticker']), e(name), e(d['more']),
-               '<s>%s</s>' % old if old else '', new))
+               '<s>%s</s>' % old if old else '', new, promo_tag(html)))
 
 
 def with_promo(html):
@@ -1576,6 +1579,126 @@ def with_promo(html):
     if not m:
         sys.exit('seo_jsonld: в блоке «акции» главной нет маркеров «%s … <!-- /акция -->»' % PROMO_MARK[:40])
     return html[:m.start()] + PROMO_MARK + '\n' + promo_card(html, 'ru') + '<!-- /акция -->\n' + html[m.end():]
+
+
+# ── New Year sets in «акции» (owner 18.12.2026) — data tools/promo_ny.json, pictures tools/build_promo_ny.py, code tools/promo.js
+# The page gets only the row <div id="novyi-god"> around the grill card and the tag of assets/promo.<hash>.js right after it
+# (/kk/ has ~200 B left): the cards, their CSS and the dates live in that file and appear only while the promo runs. The id is
+# the direct link https://tap.delcappuccino.kz/#novyi-god (owner 18.12: it runs in paid ads — frozen, never rename it): it
+# lands on «акции» with or without JS, before, during and after the promo. The build refuses while a set has no price or
+# items, an item has no name or amount, or a picture is not built (python3 tools/build_promo_ny.py).
+PROMO_NY_JSON = os.path.join(ROOT, 'tools', 'promo_ny.json')
+PROMO_NY_SRC = os.path.join(ROOT, 'tools', 'promo.js')
+PROMO_NY_ID = 'novyi-god'
+PROMO_NY_CSS = (
+    '#novyi-god.ny{display:flex;gap:var(--s-12);overflow-x:auto;scroll-snap-type:x mandatory;margin:var(--s-12) calc(-1 * var(--s-24)) 0;'
+    'padding:0 var(--s-24) var(--s-4);scroll-padding:0 var(--s-24);scrollbar-width:none;overscroll-behavior-x:contain}'
+    '#novyi-god.ny::-webkit-scrollbar{display:none}'
+    '#novyi-god.ny>*{flex:0 0 min(86%,380px);margin-top:0;scroll-snap-align:start}'
+    '#novyi-god.ny .promo-card{height:auto;min-height:240px}'
+    '.ny-card{display:flex;flex-direction:column;overflow:hidden;border-radius:var(--r-lg);background:var(--c-surface)}'
+    '.ny-pic{position:relative;aspect-ratio:4/5;background:#5A0C12}'
+    '.ny-pic img{position:absolute;inset:0;width:100%;height:100%;display:block}'
+    '.ny-b{flex:1;display:flex;flex-direction:column;padding:var(--s-16)}'
+    '.ny-b h3{display:flex;align-items:center;gap:var(--s-8);font-size:var(--fs-title);line-height:var(--lh-title)}'
+    '.ny-sf{flex:none;width:20px;height:20px;fill:none;stroke:var(--c-danger);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}'
+    '.ny-by{color:var(--c-muted);font-size:var(--fs-small);line-height:var(--lh-small)}'
+    '.ny-list{margin:var(--s-8) 0 0;padding:0;list-style:none;font-size:var(--fs-small);line-height:var(--lh-small)}'
+    '.ny-list li{display:inline}'
+    ".ny-list li+li::before{content:' · ';color:var(--c-muted)}"
+    '.ny-list b{font-weight:500;color:var(--c-muted);white-space:nowrap}'
+    '.ny-list .g b{color:var(--c-danger)}'
+    '.ny-pr{margin-top:auto;padding-top:var(--s-16)}'
+    '.ny-pr b{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:var(--r-pill);background:var(--c-highlight);'
+    'color:var(--c-on-highlight);font-size:var(--fs-price);line-height:var(--lh-price);font-weight:600}'
+    '.ny-wa{width:100%;margin-top:var(--s-12);text-transform:none}'
+    '.ny-br{min-height:var(--h-touch);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 var(--s-4);'
+    'color:var(--c-muted);font-size:var(--fs-small);line-height:var(--lh-small);text-align:center}'
+    '.ny-br b{color:var(--c-text);font-weight:500}'
+    '.ny-ch{min-height:var(--h-touch);padding:0 var(--s-4);border:0;background:none;color:var(--c-accent);font:inherit;font-weight:500;cursor:pointer}'
+    '.ny-dots{display:flex;justify-content:center;margin-top:var(--s-4)}'
+    '.ny-dots button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}'
+    ".ny-dots button::after{content:'';width:8px;height:8px;border-radius:var(--r-pill);background:var(--c-text-disabled)}"
+    '.ny-dots button[aria-current]::after{width:20px;background:var(--c-accent)}'
+    '.ny-dlg{width:100%;max-width:480px;margin:auto auto 0;padding:0;border:0;border-radius:var(--r-sheet) var(--r-sheet) 0 0;'
+    'background:var(--c-bg);color:var(--c-text)}'
+    '.ny-dlg::backdrop{background:var(--c-scrim)}'
+    '.ny-dlg>div{display:grid;gap:var(--s-8);padding:var(--s-24) var(--s-16) calc(var(--s-16) + env(safe-area-inset-bottom))}'
+    '.ny-dlg h3{margin-bottom:var(--s-8);font-size:var(--fs-title);line-height:var(--lh-title)}'
+    '.ny-dlg .btn.secondary{flex-direction:column;align-items:flex-start;gap:0;text-align:left;text-transform:none}'
+    '.ny-dlg small{color:var(--c-muted);font-size:var(--fs-small);line-height:var(--lh-small)}'
+    '@media(max-width:680px){#novyi-god.ny{margin:var(--s-12) calc(-1 * var(--s-16)) 0;padding:0 var(--s-16) var(--s-4);scroll-padding:0 var(--s-16)}}'
+    '@media(min-width:640px){.ny-dlg{margin:auto;border-radius:var(--r-sheet)}}'
+    '@media(min-width:1024px){#novyi-god.ny{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-16);overflow:visible;'
+    'margin:var(--s-16) 0 0;padding:0}#novyi-god.ny .promo-card{grid-column:1/-1;height:380px}.ny-dots{display:none}}')
+PROMO_NY_CSS_END = ('.ny-end{margin:var(--s-12) 0 0;padding:var(--s-12) var(--s-16);border-radius:var(--r-md);background:var(--c-surface);'
+                    'color:var(--c-muted);font-size:var(--fs-small);line-height:var(--lh-small)}')
+
+
+def promo_ny():
+    """tools/promo_ny.json, checked: exit while a set has no price or items, an item has no name or amount, a picture is missing"""
+    import build_promo_ny as bp
+    with open(PROMO_NY_JSON, encoding='utf-8') as f:
+        data = json.load(f)
+    bad = bp.problems(data)
+    for s in data.get('sets') or []:
+        b = s.get('built') or {}
+        for k in ('img', 'img2x'):
+            if not b.get(k) or not os.path.isfile(os.path.join(ROOT, b[k])):
+                bad.append('set %s: picture %s is not built — python3 tools/build_promo_ny.py' % (s.get('n'), k))
+    for k in ('start', 'end'):
+        if data.get(k) is not None and not re.fullmatch(r'20\d\d-[01]\d-[0-3]\d', str(data[k])):
+            bad.append('%s: «YYYY-MM-DD» or null, not %r' % (k, data[k]))
+    if data.get('id') != PROMO_NY_ID:
+        bad.append('id: the direct link /#%s is frozen (paid ads) — not %r' % (PROMO_NY_ID, data.get('id')))
+    for l in LANGS:
+        for k, v in ((data.get('ui') or {}).get(l) or {'ui': None}).items():
+            if not v:
+                bad.append('ui.%s.%s is empty' % (l, k))
+    if bad:
+        sys.exit('seo_jsonld: the New Year promo is not ready to publish (tools/promo_ny.json):\n  ' + '\n  '.join(bad))
+    return data
+
+
+def promo_ny_data(html):
+    """the data of assets/promo.<hash>.js: texts in ru/kk/en, the set pictures and their size, branches with addresses on the
+    three languages (MENU_TR), phone and geo (BRANCHES)"""
+    data = promo_ny()
+    bs = {bnum(b): b for b in branches(html)}
+    ctx = {l: lang_ctx(html, l) for l in LANGS}
+    br = []
+    for n in data['branches']:
+        b = bs.get(n)
+        if not b:
+            sys.exit('seo_jsonld: tools/promo_ny.json branches: no branch %r in BRANCHES' % n)
+        for l in LANGS:
+            need(ctx[l], [short(b), b['addr']])
+        br.append([n, b['phone'], {l: T(ctx[l], b['addr']) for l in LANGS}, {l: T(ctx[l], short(b)) for l in LANGS}, b['geo']])
+    sets = [{'n': s['n'], 'p': s['price'], 'by': s['by'], 'img': s['built']['img'], 'img2x': s['built']['img2x'], 'w': s['built']['w'],
+             'h': s['built']['h'], 'it': [[it['id'], it['qty'], it['unit'], 1 if it.get('gift') else 0] for it in s['items']]}
+            for s in data['sets']]
+    used = {it[0] for s in sets for it in s['it']}
+    items = {k: {l: v[l] for l in LANGS} for k, v in data['items'].items() if k in used}
+    return {'id': data['id'], 'start': data['start'], 'end': data['end'], 'ui': data['ui'], 't': data['title'], 'o': data['order'],
+            'u': data['units'], 'it': items, 's': sets, 'br': br, 'css': PROMO_NY_CSS, 'css_end': PROMO_NY_CSS_END}
+
+
+def promo_js(html):
+    """(path, text) of assets/promo.<hash>.js: tools/promo.js without comments and indents, the data instead of __NY__"""
+    body = simple_js(read(PROMO_NY_SRC), 'tools/promo.js')
+    if body.count('__NY__') != 1:
+        sys.exit('seo_jsonld: tools/promo.js needs one place for the data __NY__')
+    data = promo_ny_data(html)
+    texts = [v for k, v in data.items() if k in ('ui', 't', 'o', 'it', 'br')]
+    for t in re.findall(r'"((?:[^"\\]|\\.)*)"', dumps(texts)):
+        if re.search(r'[<>&]', t):
+            sys.exit('seo_jsonld: tools/promo_ny.json — no <, > or & in texts (they go into the page as HTML): %r' % t)
+    return js_asset('promo', '/* New Year sets in «акции». Built by tools/seo_jsonld.py from tools/promo.js and tools/promo_ny.json — do not edit */\n'
+                    + body.replace('__NY__', dumps(data)) + '\n')
+
+
+def promo_tag(html):
+    return js_tag(promo_js(html)[0])
 
 
 # ── Хиты меню (owner 16.12: app style): полка на /, /kk/, /en/ — позиции с пометкой «хит» (m:['hit'] в MENU_*), у которых
@@ -1726,7 +1849,7 @@ MOTION_JS = ("<script>(function(){try{if(matchMedia('(prefers-reduced-motion: re
 # site — общий код /, /kk/, /en/: MOTION_JS (появление, параллакс, revealMenu), видео hero и акции (VIDEO_JS), загрузка
 #   gtag.js после load (GA_LOADER; gtag() и track() — в <head>, встроенные, как были). Тег — в конце <body>.
 HOME_SRC = os.path.join(ROOT, 'tools', 'home.js')
-HASHED_JS = ('near', 'home', 'site', 'hero')    # файлы кода с хэшем, которые собирает генератор
+HASHED_JS = ('near', 'home', 'site', 'hero', 'promo')    # файлы кода с хэшем, которые собирает генератор
 
 
 def js_asset(name, text):
@@ -1987,19 +2110,24 @@ def near_points(html):
     return {p: [lat, lon] for p, (lat, lon) in pts}
 
 
-def near_js(html, src=None):
-    """(путь, текст) общего файла: tools/near.js без комментариев-блоков, целых строк // и отступов, точки — вместо __POINTS__.
-    Сборка без разбора JS, поэтому в исходнике /* только в начале строки, */ только в конце, // только целой строкой —
-    иначе выход с ошибкой (строка 'assets/*' или хвостовой // … съели бы код молча)"""
-    src = read(NEAR_SRC) if src is None else src
+def simple_js(src, where):
+    """src without block comments, whole // lines and indents. No JS parsing, so in the source /* only starts a line, */ only
+    ends a line, // only as a whole line — else exit (a string 'assets/*' or a trailing // … would eat code silently)"""
     for n, l in enumerate((src or '').split('\n'), 1):
         if ('/*' in l and not l.lstrip().startswith('/*')) or ('*/' in l and not l.rstrip().endswith('*/')):
-            sys.exit('seo_jsonld: tools/near.js:%d — /* … */ только целыми строками (сборка снимает их регуляркой)' % n)
+            sys.exit('seo_jsonld: %s:%d — /* … */ только целыми строками (сборка снимает их регуляркой)' % (where, n))
     lines = [l.strip() for l in re.sub(r'/\*.*?\*/', '', src or '', flags=re.S).split('\n')]
     for l in lines:
         if '//' in l and not l.startswith('//'):
-            sys.exit('seo_jsonld: tools/near.js — // только целой строкой: «%s»' % l[:60])
-    body = '\n'.join(l for l in lines if l and not l.startswith('//'))
+            sys.exit('seo_jsonld: %s — // только целой строкой: «%s»' % (where, l[:60]))
+    return '\n'.join(l for l in lines if l and not l.startswith('//'))
+
+
+def near_js(html, src=None):
+    """(путь, текст) общего файла: tools/near.js без комментариев-блоков, целых строк // и отступов, точки — вместо __POINTS__
+    (simple_js: /* только в начале строки, */ только в конце, // только целой строкой)"""
+    src = read(NEAR_SRC) if src is None else src
+    body = simple_js(src, 'tools/near.js')
     if body.count('__POINTS__') != 1:
         sys.exit('seo_jsonld: в коде tools/near.js нужно одно место для точек __POINTS__')
     text = ('/* Ближайшая точка — сверху. Собран tools/seo_jsonld.py из tools/near.js, руками не править */\n'
@@ -2034,7 +2162,7 @@ def outputs(html):
     near_path, near_text = near_js(page)
     out = {INDEX: page, LLMS: llms(page), KK_REVIEW: kk_review(page), UGOLOK: with_analytics(read(UGOLOK), track_links=False),
            near_path: near_text,                                  # общий файл «ближайшая точка — сверху»
-           **dict([home_js(), site_js(), hero_js()]),             # код главной, общий код /, /kk/, /en/, слайды hero
+           **dict([home_js(), site_js(), hero_js(), promo_js(page)]),   # код главной, общий код /, /kk/, /en/, слайды hero, новогодние сеты
            NOT_FOUND: with_analytics(read(NOT_FOUND), on_load=NOT_FOUND_JS),
            feedback_page.FILE: feedback_page.page(page)}         # /otzyv: филиалы из BRANCHES + новая точка, кнопки главной
     for lang in LANGS:

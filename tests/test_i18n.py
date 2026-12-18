@@ -126,10 +126,12 @@ class TestVersions(unittest.TestCase):
             # the button shows as before (tests/test_redesign_home.py, TestFabAfterHero)
             # owner 17.12 (hero-carousel-1712): + the hero slideshow file (<script src=/assets/hero.<хэш>.js defer>, before the
             # shared code; tests/test_hero_slides.py); without JS slide 1 (its poster) stays, as before
-            self.assertEqual(len(re.findall(r'<script\b', page)), 9, 'аналитика, переход, язык, заставка, fio, JSON-LD, near, слайды, общий код')
+            # owner 18.12 (promo-ny-1812): + the New Year sets file (<script src=/assets/promo.<хэш>.js defer> right after the
+            # promo row; tests/test_promo_ny.py); without JS the row holds only the grill card, as before
+            self.assertEqual(len(re.findall(r'<script\b', page)), 10, 'аналитика, переход, язык, заставка, fio, JSON-LD, сеты, near, слайды, общий код')
             self.assertEqual(re.findall(r'<script\b[^>]*\bsrc=[^>]*>', page),
-                             [t.replace('</script>', '') for t in (seo.near_tag(self.main), seo.hero_tag(), seo.site_tag())],
-                             'внешние — near, слайды hero и общий код')
+                             [t.replace('</script>', '') for t in (seo.promo_tag(self.main), seo.near_tag(self.main), seo.hero_tag(), seo.site_tag())],
+                             'внешние — новогодние сеты, near, слайды hero и общий код')
             self.assertTrue(all('gtag' in s or '"@context"' in s or "classList.add('intro-on')" in s or s == seo.VT_JS or s == seo.LANG_JS
                                 or s == seo.script_body(seo.FIO_JS) for s in scripts))
             site = seo.site_js()[1]

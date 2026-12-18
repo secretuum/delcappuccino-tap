@@ -32,7 +32,7 @@ function track(n,p){if(typeof gtag!=='undefined')gtag('event',n,p||{})}</script>
 <!-- переход между страницами без view transitions — собирает tools/seo_jsonld.py -->
 <script>(function(){var d=document.documentElement;if('CSSViewTransitionRule'in window||matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('vt-in');addEventListener('pageshow',function(e){if(e.persisted)d.classList.remove('vt-out')});addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.target||a.hasAttribute('download')||a.origin!==location.origin||a.pathname===location.pathname)return;e.preventDefault();d.classList.add('vt-out');setTimeout(function(){location.href=a.href},160);setTimeout(function(){d.classList.remove('vt-out')},3000)})})();</script>
 <script>var dcLang;function dcSave(l){dcLang=l;try{localStorage.setItem('dc_lang',l)}catch(e){}}(function(){var d=document.documentElement,o=location,m=/^#(menu(-togo|-grill)?-?)?(kk|ru|en)?(\/|$)/.exec(o.hash),a;addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[hreflang]');a&&dcSave(a.hreflang)});try{dcLang=/^(kk|ru|en)$/.exec(localStorage.getItem('dc_lang'))[1]}catch(e){}if(m)m[3]&&dcSave(m[3]);else if(document.querySelector('link[hreflang]'))if(!dcLang||dcLang==d.lang)dcSave(d.lang);else try{a=document.querySelector('link[hreflang='+dcLang+']').href.replace('https://tap.delcappuccino.kz','');a!=o.pathname&&(d.hidden=1,o.replace(a+o.search+o.hash))}catch(e){}})();</script>
-<script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('dc_intro')||document.documentElement.hidden)return;sessionStorage.setItem('dc_intro','1');var d=document.documentElement;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},1500)}catch(e){}})();</script>
+<script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('dc_intro')||document.documentElement.hidden||location.hash=='#novyi-god')return;sessionStorage.setItem('dc_intro','1');var d=document.documentElement;d.classList.add('intro-on');setTimeout(function(){d.classList.remove('intro-on')},1500)}catch(e){}})();</script>
 <script>'IntersectionObserver'in window&&document.documentElement.classList.add('fio')</script>
 
 <!-- Built by tools/seo_jsonld.py: texts tools/pages_i18n.json, facts and styles from the home page. Do not edit -->
@@ -377,11 +377,14 @@ html{scroll-behavior:auto}
 
 <section class="promo sec shell" id="promo" aria-labelledby="promo-h">
 <h2 id="promo-h">акциялар</h2>
+<div id="novyi-god">
 <a class="promo-card grill-promo" href="/#menu-grill-kk" onclick="track('cta_grill')" aria-label="Грильдегі тауық, 4 500 ₸ — Мәзірді қарау">
 <video class="grill-video" poster="/assets/grill-poster.29bffe58.webp" width="910" height="512" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"><source src="/assets/grill-closeup.701739c2.mp4" type="video/mp4"></video>
 <span class="sticker">акция</span>
 <span class="pc-cap" aria-hidden="true"><span><b class="t-big">Грильдегі тауық</b><small>Мәзірді қарау</small></span><span class="grill-price"><s>6 000 ₸</s><span class="sale">4 500 ₸</span></span></span>
 </a>
+</div>
+<script src="/assets/promo.1f45c438.js" defer></script>
 </section>
 
 <section class="hits sec" id="hits" aria-labelledby="hits-h">

@@ -304,7 +304,8 @@ const vm = require('vm'); const js = %s; const out = {};
 function run(name, opts) {
   const cls = new Set(), timers = [], store = {};
   const ctx = { document: { documentElement: { classList: { add: c => cls.add(c), remove: c => cls.delete(c) } } },
-    matchMedia: () => ({ matches: !!opts.reduce }), setTimeout: (f, ms) => timers.push([f, ms]) };
+    matchMedia: () => ({ matches: !!opts.reduce }), setTimeout: (f, ms) => timers.push([f, ms]),
+    location: { hash: opts.hash || '' } };   // owner 18.12 (promo-ny-1812): no intro on the ad link /#novyi-god
   if (opts.storage !== 'none') ctx.sessionStorage = opts.storage === 'throw'
     ? { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('SecurityError'); } }
     : { getItem: k => store[k] || null, setItem: (k, v) => { store[k] = v; } };
@@ -321,6 +322,8 @@ run('first_then_second', { times: 2 });
 run('reduce', { reduce: true });
 run('storage_throws', { storage: 'throw' });
 run('no_storage', { storage: 'none' });
+run('ad_link', { hash: '#novyi-god' });
+run('other_hash', { hash: '#menu' });
 console.log(JSON.stringify(out));
 """ % json.dumps(js)
         with tempfile.TemporaryDirectory() as d:
@@ -333,8 +336,9 @@ console.log(JSON.stringify(out));
         first, second = got['first_then_second']
         self.assertTrue(first['shown'] and not first['after'] and first['timers'] == [1500], first)
         self.assertFalse(second['shown'], 'второй заход за сессию — без заставки')
-        for k in ('reduce', 'storage_throws', 'no_storage'):
+        for k in ('reduce', 'storage_throws', 'no_storage', 'ad_link'):
             self.assertEqual(got[k], [{'shown': False, 'timers': [], 'after': False}], k)
+        self.assertTrue(got['other_hash'][0]['shown'], 'other links keep the intro')
 
 
 class TestPage(unittest.TestCase):
