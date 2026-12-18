@@ -119,7 +119,7 @@ V13 = os.path.join(APP, 'v13')   # 92 фото блюд кухни (15.12, kuhny
 # app reads only menu-media.json; kofe-app code has no link to them).
 V13_RETIRED = []
 MENU_MEDIA = 'menu-media.json'   # список медиа меню (06.11.2026), адрес https://tap.delcappuccino.kz/media/app/menu-media.json
-ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12', 'v13']   # состав корня media/app/ (новая папка v14/ — дописать сюда)
+ROOT_LIST = FILES + [MENU_MEDIA, 'v2', 'v3', 'v4', 'v5', 'v9', 'v10', 'v11', 'v12', 'v13', 'v15']   # состав корня media/app/ (новая папка — дописать сюда)
 # формат 1 menu-media.json — те же правила, что в check.py «дизайна» (~/kofe-design-export/media/menu-media/check.py)
 MM_BASE = 'https://tap.delcappuccino.kz/media/app/'
 MM_PATH = re.compile(r'^[a-z0-9][a-z0-9/_-]*\.(mp4|jpg)$')    # относительный путь латиницей, без «..», без пробелов
@@ -492,6 +492,11 @@ PINNED = {
     'v13/yaichnica-glazunya-s-sosiskami-i-sousom-relish.jpg': 'f3a59557bfb1bbb5',
     'v13/zavtrak-s-lososem.jpg': 'cb89d35eb8ef9d50',
     'v13/zharenyj-ris-s-hrustyaschej-kurochkoj.jpg': '0d597db53acb6a78',
+    # v15 (18.12.2026, #114 app-foto-1812 of the app window): photos for dishes the app had none for — samsa one piece, vareniki;
+    # the v15 syrniki photo was held back in the same PR (never live). Pinned after the merge: the bytes of a6d53e1
+    'v15/samsa-s-govyadinoj.jpg': 'ed856b8865c43bba',
+    'v15/samsa-s-kuricej.jpg': '40b3ae41d61c7222',
+    'v15/vareniki.jpg': '90f246860a0002f3',
 }
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import xmp_ai  # noqa: E402  — метка «создано ИИ» в файлах (v11)
@@ -830,7 +835,7 @@ class TestAppMediaFiles(unittest.TestCase):
 
     def test_root_listing(self):
         self.assertEqual(sorted(os.listdir(APP)), sorted(ROOT_LIST),
-                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v13/ (новая папка v14/ — дописать в ROOT_LIST)')
+                         'media/app/: только три ролика v1, menu-media.json и папки v2/–v5/, v9/–v13/, v15/ (новая папка — дописать в ROOT_LIST)')
 
 
 class TestAppMediaImmutable(unittest.TestCase):
